@@ -1,11 +1,11 @@
-import { el, boutonConfirmation } from "../outils.js?v=8";
-import * as stock from "../stockage.js?v=8";
-import { champDossier } from "./dossier.js?v=8";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=8";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=8";
-import { dessinOcarina } from "../dessin.js?v=8";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=8";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=8";
+import { el, boutonConfirmation } from "../outils.js?v=9";
+import * as stock from "../stockage.js?v=9";
+import { champDossier } from "./dossier.js?v=9";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=9";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=9";
+import { dessinOcarina } from "../dessin.js?v=9";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=9";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=9";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -15,7 +15,7 @@ const STYLES = [
   { id: "solfege", nom: "Solfège" },
   { id: "stl", nom: "Chiffres STL" },
 ];
-const VITESSES = [50, 75, 100, 125];
+const VITESSES = [40, 50, 60, 75, 90, 100, 125];
 const PREF = "ocarina-studio.preferences";
 
 function preferences() {
@@ -107,8 +107,14 @@ export function vueChanson(racine, id) {
     visuel = preparer(abcAffiche, portee, { add_classes: true });
     notes = mesures(visuel);
     grille.replaceChildren(
-      ...notes.map((m) => el("div", { class: "mesure" }, m.map((n) => cellule(n, style === "portee" ? "combine" : style)))),
+      ...notes.map((m, i) =>
+        el("div", { class: "mesure", dataset: { mesure: i } },
+          el("span", { class: "numero", text: String(i + 1) }),
+          m.map((n) => cellule(n, style === "portee" ? "combine" : style)))),
     );
+    finBoucle.max = debutBoucle.max = String(notes.length);
+    if (+finBoucle.value > notes.length || !+finBoucle.value) finBoucle.value = String(Math.min(notes.length, 4));
+    marquerBoucle();
     grille.className = `grille style-${style}`;
     const qpm = tempoQpm(visuel);
     const mes = lireMesure(visuel);
@@ -157,6 +163,7 @@ export function vueChanson(racine, id) {
         instrument: prefs.instrument,
         metronome: prefs.metronome,
         mesure: lireMesure(visuel),
+        boucle: caseBoucle.checked ? bornesBoucle() : null,
       });
     } catch (e) {
       console.error(e);
@@ -198,6 +205,56 @@ export function vueChanson(racine, id) {
     prefs.metronome = caseMetro.checked;
     sauverPreferences(prefs);
   });
+
+  // Boucle sur un passage : de la mesure A à la mesure B (on peut aussi cliquer sur les mesures).
+  const caseBoucle = el("input", { type: "checkbox" });
+  const debutBoucle = el("input", { type: "number", min: 1, value: 1, class: "num-mesure", "aria-label": "Première mesure de la boucle" });
+  const finBoucle = el("input", { type: "number", min: 1, value: 4, class: "num-mesure", "aria-label": "Dernière mesure de la boucle" });
+  let clicBoucle = 0;
+  function bornesBoucle() {
+    let a = Math.max(1, Math.min(notes.length, +debutBoucle.value || 1));
+    let b = Math.max(1, Math.min(notes.length, +finBoucle.value || a));
+    if (b < a) [a, b] = [b, a];
+    return { debut: a - 1, fin: b - 1 };
+  }
+  function marquerBoucle() {
+    const { debut, fin } = bornesBoucle();
+    grille.classList.toggle("avec-boucle", caseBoucle.checked);
+    grille.querySelectorAll(".mesure").forEach((m) => {
+      const i = +m.dataset.mesure;
+      m.classList.toggle("dans-boucle", caseBoucle.checked && i >= debut && i <= fin);
+    });
+  }
+  function boucleChangee() {
+    marquerBoucle();
+    if (enLecture) {
+      lecteur.arreter();
+      finLecture();
+    }
+  }
+  caseBoucle.addEventListener("change", () => {
+    clicBoucle = 0;
+    boucleChangee();
+  });
+  debutBoucle.addEventListener("change", boucleChangee);
+  finBoucle.addEventListener("change", boucleChangee);
+  grille.addEventListener("click", (e) => {
+    if (!caseBoucle.checked) return;
+    const m = e.target.closest(".mesure");
+    if (!m) return;
+    const i = +m.dataset.mesure + 1;
+    if (clicBoucle === 0) {
+      debutBoucle.value = finBoucle.value = String(i);
+    } else {
+      finBoucle.value = String(i);
+    }
+    clicBoucle = 1 - clicBoucle;
+    boucleChangee();
+  });
+  const zoneBoucle = el("div", { class: "boucle" },
+    el("label", { class: "case" }, caseBoucle, " 🔁 Boucle de la mesure "), debutBoucle,
+    el("span", { text: " à " }), finBoucle,
+    el("span", { class: "detail", text: "Astuce : coche la boucle, puis clique sur la première et la dernière mesure du passage." }));
 
   const onglets = el("div", { class: "onglets", role: "tablist" },
     STYLES.map((s) =>
@@ -264,6 +321,7 @@ export function vueChanson(racine, id) {
         boutonMetro,
         temoins,
       ),
+      zoneBoucle,
       infos,
       onglets,
       alerte,

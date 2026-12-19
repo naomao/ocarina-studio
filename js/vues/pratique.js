@@ -1,10 +1,11 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, boutonConfirmation } from "../outils.js?v=8";
-import * as stock from "../stockage.js?v=8";
-import * as journal from "../journal.js?v=8";
-import * as chrono from "../chrono.js?v=8";
-import * as enr from "../enregistrements.js?v=8";
+import { el, boutonConfirmation } from "../outils.js?v=9";
+import * as stock from "../stockage.js?v=9";
+import * as journal from "../journal.js?v=9";
+import * as chrono from "../chrono.js?v=9";
+import * as enr from "../enregistrements.js?v=9";
+import * as diff from "../difficulte.js?v=9";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {
@@ -18,6 +19,42 @@ export function barrePratique(chanson) {
     resume.textContent = stats
       ? `Travaillée ${stats.nombre} fois · ${journal.texteDuree(stats.duree)} au total · dernière fois : ${journal.texteJour(stats.derniere).toLowerCase()}`
       : "Pas encore travaillée avec le chronomètre.";
+  }
+
+  const zoneNiveau = el("div", { class: "niveau" });
+  const zoneConseil = el("div", { class: "conseil", hidden: true });
+
+  function majNiveau() {
+    const a = diff.analyser(chanson.abc);
+    const choix = el("select", { "aria-label": "Niveau de difficulté" },
+      el("option", { value: "", text: `Auto (${a.niveau})`, selected: !chanson.niveauPerso }),
+      [1, 2, 3, 4, 5].map((n) => el("option", { value: n, text: String(n), selected: chanson.niveauPerso === n })));
+    choix.addEventListener("change", () => {
+      chanson.niveauPerso = choix.value ? +choix.value : undefined;
+      stock.mettreAJour(chanson.id, { niveauPerso: chanson.niveauPerso });
+      majNiveau();
+    });
+    zoneNiveau.replaceChildren(
+      el("span", { class: "etoiles", title: `Niveau ${diff.niveau(chanson)} sur 5`, text: diff.etoiles(diff.niveau(chanson)) }),
+      el("label", { class: "case" }, "Niveau ", choix),
+      a.notions.length ? el("span", { class: "detail", text: `Travaille : ${a.notions.map((x) => x.nom).join(", ")}` }) : null,
+    );
+  }
+
+  function majConseil() {
+    if (stock.statut(chanson).id !== "maitrisee") {
+      zoneConseil.hidden = true;
+      return;
+    }
+    const r = diff.recommandation(chanson);
+    zoneConseil.hidden = !r;
+    if (!r) return;
+    zoneConseil.replaceChildren(
+      "🎯 Chanson suivante conseillée : ",
+      el("a", { href: `#/chanson/${encodeURIComponent(r.chanson.id)}`, text: stock.titreDepuisAbc(r.chanson.abc) }),
+      el("span", { class: "etoiles", text: ` ${diff.etoiles(r.niveau)}` }),
+      r.nouvelles.length ? el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
+    );
   }
 
   const statuts = el("div", { class: "statuts", role: "radiogroup", "aria-label": "Statut" });
@@ -35,6 +72,7 @@ export function barrePratique(chanson) {
             chanson.statut = s.id;
             stock.mettreAJour(chanson.id, { statut: s.id });
             majStatuts();
+            majConseil();
             message.textContent = s.id === "maitrisee" ? "Bravo ! 🎉" : "";
           },
         }),
@@ -143,8 +181,10 @@ export function barrePratique(chanson) {
   majStatuts();
   majResume();
   majChrono();
+  majNiveau();
+  majConseil();
   return {
-    element: el("div", { class: "pratique" }, el("div", { class: "ligne" }, statuts, zoneChrono), resume, message),
+    element: el("div", { class: "pratique" }, el("div", { class: "ligne" }, statuts, zoneChrono), zoneNiveau, resume, message, zoneConseil),
     nettoyer: () => clearInterval(minuteur),
   };
 }

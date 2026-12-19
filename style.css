@@ -222,3 +222,21 @@ button.petit { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 .groupe-doublons li.proposee { background: #e9f6ee; }
 .groupe-doublons .infos-version { flex: 1; min-width: 14rem; display: flex; flex-direction: column; gap: 0.15rem; }
 .groupe-doublons code { font-size: 0.8rem; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32rem; }
+
+/* Niveau, conseil, tri */
+.etoiles { color: #e0a800; letter-spacing: 0.05em; }
+.carte-chanson .etoiles { font-size: 0.85rem; }
+.niveau { display: flex; flex-wrap: wrap; gap: 0.4rem 0.9rem; align-items: center; margin-top: 0.5rem; }
+.niveau select { padding: 0.1rem 0.3rem; }
+.conseil { background: #e9f6ee; border-radius: 12px; padding: 0.6rem 0.9rem; margin: 0.6rem 0 0; }
+.barre-recherche { display: flex; gap: 0.5rem; align-items: center; }
+.barre-recherche .recherche { flex: 1; }
+.barre-recherche .tri { padding: 0.55rem; border-radius: 10px; font: inherit; }
+
+/* Boucle sur un passage */
+.boucle { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.3rem 0; }
+.num-mesure { width: 3.6rem; padding: 0.3rem; border-radius: 8px; border: 1px solid #d0d3da; font: inherit; }
+.mesure { position: relative; }
+.mesure .numero { position: absolute; top: -0.1rem; left: 0.15rem; font-size: 0.65rem; color: var(--doux); }
+.grille.avec-boucle .mesure { cursor: pointer; }
+.grille .mesure.dans-boucle { background: #e3f0f6; border-radius: 8px; }

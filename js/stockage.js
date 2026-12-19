@@ -1,5 +1,5 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=8";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=9";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";

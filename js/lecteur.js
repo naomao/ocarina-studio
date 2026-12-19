@@ -34,28 +34,63 @@ export class Lecteur {
     this.minuteur = null;
   }
 
-  async jouer({ qpm, instrument, metronome, mesure }) {
+  // boucle : { debut, fin } en numéros de mesure (0 = première), ou null pour tout jouer.
+  async jouer({ qpm, instrument, metronome, mesure, boucle = null }) {
     this.arreter();
     contexteAudio();
     const synth = new ABCJS.synth.CreateSynth();
     const options = { program: instrument, midiTranspose: 12, qpm, chordsOff: true };
-    if (metronome) Object.assign(options, { drum: motifBatterie(mesure), drumBars: 1, drumIntro: 1 });
+    const intro = metronome && !boucle;
+    if (metronome) Object.assign(options, { drum: motifBatterie(mesure), drumBars: 1, drumIntro: intro ? 1 : 0 });
     await synth.init({ visualObj: this.visuel, options });
     await synth.prime();
     this.synth = synth;
+    let debutMs = 0;
+    let finMs = null;
     this.minuteur = new ABCJS.TimingCallbacks(this.visuel, {
       qpm,
-      extraMeasuresAtBeginning: metronome ? 1 : 0,
+      extraMeasuresAtBeginning: intro ? 1 : 0,
       eventCallback: (ev) => {
         if (!ev) {
+          if (boucle) {
+            this.recommencer(debutMs);
+            return "continue";
+          }
           this.surFin?.();
           return "continue";
+        }
+        if (boucle && finMs !== null && ev.milliseconds >= finMs - 5) {
+          this.allerA(debutMs);
+          return;
         }
         this.surNote?.(ev);
       },
     });
+    if (boucle) {
+      const evs = (this.minuteur.noteTimings || []).filter((e) => e.type === "event" && e.measureNumber !== undefined);
+      const premier = evs.find((e) => e.measureNumber >= boucle.debut);
+      const apres = evs.find((e) => e.measureNumber > boucle.fin);
+      debutMs = premier ? premier.milliseconds : 0;
+      finMs = apres ? apres.milliseconds : null;
+    }
     synth.start();
     this.minuteur.start();
+    if (debutMs > 0) this.allerA(debutMs);
+  }
+
+  allerA(ms) {
+    const s = ms / 1000;
+    this.synth?.seek(s, "seconds");
+    this.minuteur?.setProgress(s, "seconds");
+  }
+
+  recommencer(ms) {
+    if (!this.synth) return;
+    this.synth.stop();
+    this.minuteur.stop();
+    this.synth.start();
+    this.minuteur.start();
+    this.allerA(ms);
   }
 
   arreter() {

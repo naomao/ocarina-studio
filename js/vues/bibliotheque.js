@@ -1,7 +1,8 @@
-import { el, telecharger } from "../outils.js?v=8";
-import * as stock from "../stockage.js?v=8";
-import { rendreGlissable } from "../glisser.js?v=8";
-import * as journal from "../journal.js?v=8";
+import { el, telecharger } from "../outils.js?v=9";
+import * as stock from "../stockage.js?v=9";
+import { rendreGlissable } from "../glisser.js?v=9";
+import * as journal from "../journal.js?v=9";
+import * as diff from "../difficulte.js?v=9";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
@@ -12,6 +13,20 @@ export function vueBibliotheque(racine, chemin = "") {
     "aria-label": "Rechercher une chanson",
   });
   const message = el("p", { class: "message", role: "status" });
+  const CLE_TRI = "ocarina-studio.tri";
+  const tri = el("select", { "aria-label": "Trier les chansons", class: "tri" },
+    [["titre", "Trier par titre"], ["niveau", "Trier par niveau"], ["statut", "Trier par statut"]].map(([v, t]) =>
+      el("option", { value: v, text: t, selected: (localStorage.getItem(CLE_TRI) || "titre") === v })));
+  tri.addEventListener("change", () => {
+    localStorage.setItem(CLE_TRI, tri.value);
+    afficher();
+  });
+  const ORDRE_STATUT = { "en-cours": 0, decouvrir: 1, maitrisee: 2 };
+  function trier(liste) {
+    if (tri.value === "niveau") return [...liste].sort((a, b) => diff.niveau(a) - diff.niveau(b) || diff.analyser(a.abc).score - diff.analyser(b.abc).score);
+    if (tri.value === "statut") return [...liste].sort((a, b) => ORDRE_STATUT[stock.statut(a).id] - ORDRE_STATUT[stock.statut(b).id]);
+    return liste;
+  }
 
   const sansAccents = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const lienDossier = (c) => (c ? `#/dossier/${encodeURIComponent(c)}` : "#/");
@@ -23,6 +38,7 @@ export function vueBibliotheque(racine, chemin = "") {
       { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
       el("span", { class: "titre" }, titre, c.statut && c.statut !== "decouvrir" ? el("span", { class: `badge statut-${c.statut}`, text: stock.statut(c).nom }) : null),
       el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
+      el("span", { class: "etoiles", title: `Niveau ${diff.niveau(c)} sur 5`, text: diff.etoiles(diff.niveau(c)) }),
       avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
     );
     rendreGlissable(lien, {
@@ -82,7 +98,7 @@ export function vueBibliotheque(racine, chemin = "") {
       );
       liste.replaceChildren(
         trouvees.length
-          ? el("ul", { class: "liste-chansons" }, trouvees.map((c) => carte(c, true)))
+          ? el("ul", { class: "liste-chansons" }, trier(trouvees).map((c) => carte(c, true)))
           : el("p", { class: "vide", text: "Aucune chanson trouvée." }),
       );
       return;
@@ -108,7 +124,7 @@ export function vueBibliotheque(racine, chemin = "") {
     }
     if (ici.length) {
       if (sousDossiers.size) blocs.push(el("h3", { class: "sous-titre", text: chemin ? "Dans ce dossier" : "Sans dossier", "data-cible": chemin }));
-      blocs.push(el("ul", { class: "liste-chansons" }, ici.map((c) => carte(c))));
+      blocs.push(el("ul", { class: "liste-chansons" }, trier(ici).map((c) => carte(c))));
     }
     if (!blocs.length) blocs.push(el("p", { class: "vide", text: "Ce dossier est vide." }));
     else if (ici.length && (sousDossiers.size || chemin)) {
@@ -154,7 +170,7 @@ export function vueBibliotheque(racine, chemin = "") {
           ? el("p", { class: "encart" }, `Tu as ${n} chanson${n > 1 ? "s" : ""} en double. `, el("a", { href: "#/doublons", text: "Voir et nettoyer" }))
           : null;
       })(),
-      recherche,
+      el("div", { class: "barre-recherche" }, recherche, tri),
       liste,
       el("div", { class: "sauvegarde" },
         el("h3", { text: "Sauvegarde" }),

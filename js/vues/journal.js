@@ -1,8 +1,9 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=8";
-import * as stock from "../stockage.js?v=8";
-import * as journal from "../journal.js?v=8";
-import * as chrono from "../chrono.js?v=8";
+import { el, boutonConfirmation } from "../outils.js?v=9";
+import * as stock from "../stockage.js?v=9";
+import * as journal from "../journal.js?v=9";
+import * as chrono from "../chrono.js?v=9";
+import * as diff from "../difficulte.js?v=9";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 
@@ -79,6 +80,17 @@ export function vueJournal(racine) {
           el("span", { class: "nom", text: j.date.toLocaleDateString("fr-FR", { weekday: "short" }).replace(".", "") }),
         ),
       ));
+  }
+
+  function conseil() {
+    const r = diff.recommandation();
+    if (!r) return null;
+    return el("p", { class: "conseil" },
+      "🎯 Chanson conseillée pour la suite : ",
+      el("a", { href: `#/chanson/${encodeURIComponent(r.chanson.id)}`, text: stock.titreDepuisAbc(r.chanson.abc) }),
+      el("span", { class: "etoiles", text: ` ${diff.etoiles(r.niveau)}` }),
+      r.nouvelles.length ? el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
+    );
   }
 
   function formulaireManuel() {
@@ -174,6 +186,7 @@ export function vueJournal(racine) {
         el("h2", { text: "Mon journal" }),
         enCours(),
         cartes(liste),
+        conseil(),
         semaineGraphique(liste),
         formulaireManuel(),
         plusTravaillees(liste),

@@ -1,9 +1,9 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=8";
-import { vueAjouter } from "./vues/ajouter.js?v=8";
-import { vueChanson } from "./vues/chanson.js?v=8";
-import { vueDoigtes } from "./vues/doigtes.js?v=8";
-import { vueJournal } from "./vues/journal.js?v=8";
-import { vueDoublons } from "./vues/doublons.js?v=8";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=9";
+import { vueAjouter } from "./vues/ajouter.js?v=9";
+import { vueChanson } from "./vues/chanson.js?v=9";
+import { vueDoigtes } from "./vues/doigtes.js?v=9";
+import { vueJournal } from "./vues/journal.js?v=9";
+import { vueDoublons } from "./vues/doublons.js?v=9";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};

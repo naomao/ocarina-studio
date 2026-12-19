@@ -1,10 +1,10 @@
-import { el, boutonConfirmation } from "../outils.js?v=3";
-import * as stock from "../stockage.js?v=3";
-import { champDossier } from "./dossier.js?v=3";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=3";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=3";
-import { dessinOcarina } from "../dessin.js?v=3";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=3";
+import { el, boutonConfirmation } from "../outils.js?v=4";
+import * as stock from "../stockage.js?v=4";
+import { champDossier } from "./dossier.js?v=4";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=4";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=4";
+import { dessinOcarina } from "../dessin.js?v=4";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=4";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -244,7 +244,10 @@ export function vueChanson(racine, id) {
     el(
       "section",
       { class: "page-chanson" },
-      el("p", {}, el("a", { href: "#/", text: "← Bibliothèque" })),
+      el("p", {}, el("a", {
+        href: chanson.dossier ? `#/dossier/${encodeURIComponent(chanson.dossier)}` : "#/",
+        text: "← " + (chanson.dossier ? chanson.dossier.split("/").pop() : "Bibliothèque"),
+      })),
       el("h2", { text: stock.titreDepuisAbc(chanson.abc) }),
       el("p", { class: "compositeur", text: stock.compositeurDepuisAbc(chanson.abc) }),
       rangement,

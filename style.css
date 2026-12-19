@@ -123,13 +123,22 @@ button.ecouter { border-color: var(--accent); color: var(--accent); }
 .trou.bouche { fill: var(--encre); }
 .trou.ouvert { fill: #fff; }
 
-/* Dossiers */
-.dossier { margin: 0.4rem 0 0.4rem 0; }
-.dossier .dossier { margin-left: 1.2rem; }
-.dossier > summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; padding: 0.4rem 0; }
-.dossier > .liste-chansons { margin: 0.3rem 0 0.6rem 1.2rem; }
-.compte { color: var(--doux); font-weight: 400; font-size: 0.95rem; }
-.sans-dossier h3 { color: var(--doux); font-size: 1.05rem; }
+/* Dossiers : grandes cases cliquables */
+.grille-dossiers { list-style: none; padding: 0; margin: 0.6rem 0 1.2rem; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.case-dossier {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 0.25rem;
+  min-height: 7rem; padding: 1rem; border-radius: 18px; text-decoration: none;
+  color: hsl(var(--teinte) 45% 22%);
+  background: linear-gradient(135deg, hsl(var(--teinte) 70% 88%), hsl(var(--teinte) 60% 78%));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  transition: transform 0.1s ease;
+}
+.case-dossier:hover { transform: translateY(-2px); }
+.case-dossier .nom { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+.case-dossier .compte { font-size: 0.9rem; opacity: 0.8; }
+.sous-titre { color: var(--doux); font-size: 1.05rem; margin: 0.4rem 0; }
+.fil { font-size: 0.95rem; margin-bottom: 0.2rem; }
+.fil .sep, .fil .ici { color: var(--doux); }
 .chemin { color: var(--doux); font-size: 0.85rem; }
 .rangement { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
 .rangement .champ-dossier { flex: 1 1 20rem; }

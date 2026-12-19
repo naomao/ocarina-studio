@@ -9,7 +9,7 @@ export function el(tag, attrs = {}, ...enfants) {
     else if (k === "dataset") Object.assign(e.dataset, v);
     else e.setAttribute(k, v === true ? "" : v);
   }
-  for (const enfant of enfants.flat()) {
+  for (const enfant of enfants.flat(Infinity)) {
     if (enfant === null || enfant === undefined || enfant === false) continue;
     e.append(enfant instanceof Node ? enfant : document.createTextNode(String(enfant)));
   }

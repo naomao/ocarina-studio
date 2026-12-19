@@ -1,7 +1,7 @@
-import { el } from "../outils.js?v=3";
-import { NOTES } from "../notes.js?v=3";
-import { dessinOcarina } from "../dessin.js?v=3";
-import { contexteAudio } from "../lecteur.js?v=3";
+import { el } from "../outils.js?v=4";
+import { NOTES } from "../notes.js?v=4";
+import { dessinOcarina } from "../dessin.js?v=4";
+import { contexteAudio } from "../lecteur.js?v=4";
 
 function jouerNote(midiEcrit) {
   const ctx = contexteAudio();

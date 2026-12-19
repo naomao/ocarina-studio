@@ -1,7 +1,7 @@
-import { el, telecharger } from "../outils.js?v=3";
-import * as stock from "../stockage.js?v=3";
+import { el, telecharger } from "../outils.js?v=4";
+import * as stock from "../stockage.js?v=4";
 
-export function vueBibliotheque(racine) {
+export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
   const recherche = el("input", {
     type: "search",
@@ -11,10 +11,8 @@ export function vueBibliotheque(racine) {
   });
   const message = el("p", { class: "message", role: "status" });
 
-  const FERMES = "ocarina-studio.dossiers-fermes";
-  const fermes = new Set(JSON.parse(localStorage.getItem(FERMES) || "[]"));
-
   const sansAccents = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const lienDossier = (c) => (c ? `#/dossier/${encodeURIComponent(c)}` : "#/");
 
   function carte(c, avecDossier = false) {
     return el(
@@ -25,41 +23,45 @@ export function vueBibliotheque(racine) {
         { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
         el("span", { class: "titre", text: stock.titreDepuisAbc(c.abc) }),
         el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
-        avecDossier && c.dossier ? el("span", { class: "chemin", text: "📁 " + c.dossier.replaceAll("/", " › ") }) : null,
+        avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
       ),
     );
   }
 
-  // Arbre : { nom, chemin, enfants: Map, chansons: [] }
-  function arbre(chansons) {
-    const racineArbre = { nom: "", chemin: "", enfants: new Map(), chansons: [] };
-    for (const c of chansons) {
-      let noeud = racineArbre;
-      for (const partie of (c.dossier || "").split("/").filter(Boolean)) {
-        const chemin = noeud.chemin ? `${noeud.chemin}/${partie}` : partie;
-        if (!noeud.enfants.has(partie)) noeud.enfants.set(partie, { nom: partie, chemin, enfants: new Map(), chansons: [] });
-        noeud = noeud.enfants.get(partie);
-      }
-      noeud.chansons.push(c);
-    }
-    return racineArbre;
+  // Couleur stable par nom de dossier.
+  const TEINTES = [200, 150, 25, 280, 340, 45, 175, 230];
+  function teinte(nom) {
+    let h = 0;
+    for (const ch of nom) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    return TEINTES[h % TEINTES.length];
   }
 
-  const total = (n) => n.chansons.length + [...n.enfants.values()].reduce((s, e) => s + total(e), 0);
-
-  function blocDossier(noeud) {
-    const details = el(
-      "details",
-      { class: "dossier", open: !fermes.has(noeud.chemin) },
-      el("summary", {}, el("span", { class: "nom-dossier", text: "📁 " + noeud.nom }), el("span", { class: "compte", text: ` ${total(noeud)}` })),
-      [...noeud.enfants.values()].sort((a, b) => a.nom.localeCompare(b.nom, "fr")).map(blocDossier),
-      noeud.chansons.length ? el("ul", { class: "liste-chansons" }, noeud.chansons.map((c) => carte(c))) : null,
+  function caseDossier(nom, cheminComplet, nb) {
+    return el(
+      "li",
+      {},
+      el(
+        "a",
+        { href: lienDossier(cheminComplet), class: "case-dossier", style: `--teinte:${teinte(nom)}` },
+        el("span", { class: "nom", text: nom }),
+        el("span", { class: "compte", text: `${nb} chanson${nb > 1 ? "s" : ""}` }),
+      ),
     );
-    details.addEventListener("toggle", () => {
-      details.open ? fermes.delete(noeud.chemin) : fermes.add(noeud.chemin);
-      localStorage.setItem(FERMES, JSON.stringify([...fermes]));
-    });
-    return details;
+  }
+
+  function filAriane() {
+    const parties = chemin ? chemin.split("/") : [];
+    return el(
+      "div",
+      { class: "fil", role: "navigation", "aria-label": "Dossiers" },
+      el("a", { href: "#/", text: "Toutes" }),
+      parties.map((p, i) => [
+        el("span", { class: "sep", text: " › " }),
+        i === parties.length - 1
+          ? el("span", { class: "ici", text: p })
+          : el("a", { href: lienDossier(parties.slice(0, i + 1).join("/")), text: p }),
+      ]),
+    );
   }
 
   function afficher() {
@@ -76,13 +78,31 @@ export function vueBibliotheque(racine) {
       );
       return;
     }
-    const a = arbre(chansons);
-    liste.replaceChildren(
-      ...[...a.enfants.values()].sort((x, y) => x.nom.localeCompare(y.nom, "fr")).map(blocDossier),
-      a.chansons.length
-        ? el("div", { class: "sans-dossier" }, el("h3", { text: "Sans dossier" }), el("ul", { class: "liste-chansons" }, a.chansons.map((c) => carte(c))))
-        : null,
-    );
+    // Sous-dossiers directs du dossier courant, et chansons rangées ici.
+    const prefixe = chemin ? chemin + "/" : "";
+    const sousDossiers = new Map();
+    const ici = [];
+    for (const c of chansons) {
+      const d = c.dossier || "";
+      if (d === chemin) ici.push(c);
+      else if (!chemin || d.startsWith(prefixe)) {
+        const nom = d.slice(prefixe.length).split("/")[0];
+        sousDossiers.set(nom, (sousDossiers.get(nom) || 0) + 1);
+      }
+    }
+    const blocs = [];
+    if (sousDossiers.size) {
+      blocs.push(
+        el("ul", { class: "grille-dossiers" },
+          [...sousDossiers.entries()].sort((a, b) => a[0].localeCompare(b[0], "fr")).map(([nom, nb]) => caseDossier(nom, prefixe + nom, nb))),
+      );
+    }
+    if (ici.length) {
+      if (sousDossiers.size) blocs.push(el("h3", { class: "sous-titre", text: chemin ? "Dans ce dossier" : "Sans dossier" }));
+      blocs.push(el("ul", { class: "liste-chansons" }, ici.map((c) => carte(c))));
+    }
+    if (!blocs.length) blocs.push(el("p", { class: "vide", text: "Ce dossier est vide." }));
+    liste.replaceChildren(...blocs);
   }
   recherche.addEventListener("input", afficher);
 
@@ -108,9 +128,10 @@ export function vueBibliotheque(racine) {
       "section",
       {},
       el("div", { class: "barre" },
-        el("h2", { text: "Ma bibliothèque" }),
+        el("h2", { text: chemin ? chemin.split("/").pop() : "Ma bibliothèque" }),
         el("a", { href: "#/ajouter", class: "bouton principal", text: "+ Ajouter une chanson" }),
       ),
+      chemin ? filAriane() : null,
       recherche,
       liste,
       el("div", { class: "sauvegarde" },

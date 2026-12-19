@@ -1,11 +1,11 @@
-import { el, boutonConfirmation } from "../outils.js?v=10";
-import * as stock from "../stockage.js?v=10";
-import { champDossier } from "./dossier.js?v=10";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=10";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=10";
-import { dessinOcarina } from "../dessin.js?v=10";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=10";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=10";
+import { el, boutonConfirmation } from "../outils.js?v=11";
+import * as stock from "../stockage.js?v=11";
+import { champDossier } from "./dossier.js?v=11";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=11";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=11";
+import { dessinOcarina } from "../dessin.js?v=11";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=11";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=11";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },

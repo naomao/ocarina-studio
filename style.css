@@ -25,7 +25,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
 .entete h1 { margin: 0; font-size: 1.3rem; }
 .entete h1 a { color: var(--encre); text-decoration: none; }
 nav { display: flex; gap: 0.25rem; }
-nav a { padding: 0.4rem 0.7rem; border-radius: 10px; text-decoration: none; font-weight: 600; }
+nav a { white-space: nowrap; padding: 0.4rem 0.7rem; border-radius: 10px; text-decoration: none; font-weight: 600; }
 nav a.actif { background: var(--accent-clair); }
 
 h2 { font-size: 1.7rem; margin: 0.4rem 0; }
@@ -259,3 +259,12 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .ligne-outils { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .acc-courbe { width: 100%; height: auto; background: #fafafa; border-radius: 10px; margin-top: 0.6rem; }
 .acc-resultat { font-weight: 600; }
+
+/* Chansons en cours */
+.entete nav .compteur {
+  display: inline-block; min-width: 1.3em; padding: 0 0.35em; margin-left: 0.15em; border-radius: 999px;
+  background: var(--accent); color: #fff; font-size: 0.75em; font-weight: 700; text-align: center; line-height: 1.5;
+}
+.entete nav .compteur[hidden] { display: none; }
+.carte-chanson .derniere { font-size: 0.85rem; color: var(--doux); }
+.aide-en-cours { color: var(--doux); font-size: 0.9rem; margin-top: 1.5rem; }

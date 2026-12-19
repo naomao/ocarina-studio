@@ -1,5 +1,5 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=4";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=5";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -143,6 +143,7 @@ export function importer(texte) {
   const dejaLa = new Map(chansons.map((c) => [c.abc.trim(), c]));
   let ajoutees = 0;
   let rangees = 0;
+  let remplacees = 0;
   for (const c of donnees.chansons) {
     if (typeof c.abc !== "string") continue;
     const existante = dejaLa.get(c.abc.trim());
@@ -153,6 +154,17 @@ export function importer(texte) {
       }
       continue;
     }
+    // Une chanson marquée « remplace » met à jour celle qui a le même identifiant
+    // (par exemple la version longue qui prend la place de la version courte).
+    const memeId = c.remplace && typeof c.id === "string" ? chansons.find((x) => x.id === slug(c.id)) : null;
+    if (memeId) {
+      dejaLa.delete(memeId.abc.trim());
+      memeId.abc = c.abc;
+      if (!memeId.dossier && c.dossier) memeId.dossier = nettoyerDossier(c.dossier);
+      dejaLa.set(c.abc.trim(), memeId);
+      remplacees++;
+      continue;
+    }
     let id = typeof c.id === "string" && c.id ? slug(c.id) : slug(titreDepuisAbc(c.abc));
     if (chansons.some((x) => x.id === id)) id += "-" + Date.now().toString(36) + ajoutees;
     const nouvelle = { id, abc: c.abc, dossier: nettoyerDossier(c.dossier), ajoutee: c.ajoutee || new Date().toISOString() };
@@ -161,5 +173,5 @@ export function importer(texte) {
     ajoutees++;
   }
   ecrire(chansons);
-  return { ajoutees, rangees };
+  return { ajoutees, rangees, remplacees };
 }

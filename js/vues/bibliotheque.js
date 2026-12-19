@@ -1,5 +1,5 @@
-import { el, telecharger } from "../outils.js?v=4";
-import * as stock from "../stockage.js?v=4";
+import { el, telecharger } from "../outils.js?v=5";
+import * as stock from "../stockage.js?v=5";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
@@ -111,9 +111,10 @@ export function vueBibliotheque(racine, chemin = "") {
     const f = fichier.files[0];
     if (!f) return;
     try {
-      const { ajoutees: n, rangees: r } = stock.importer(await f.text());
+      const { ajoutees: n, rangees: r, remplacees: m } = stock.importer(await f.text());
       const morceaux = [];
       if (n) morceaux.push(`${n} chanson${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}`);
+      if (m) morceaux.push(`${m} mise${m > 1 ? "s" : ""} à jour`);
       if (r) morceaux.push(`${r} rangée${r > 1 ? "s" : ""} dans leur dossier`);
       message.textContent = morceaux.length ? morceaux.join(", ") + "." : "Rien de nouveau : ces chansons sont déjà là.";
       afficher();

@@ -4,6 +4,14 @@ Site perso pour apprendre et pratiquer l'ocarina STL 12 trous en Do.
 
 En ligne : https://naomao.github.io/ocarina-studio
 
-- `js/notes.js` : la table des 21 doigtés (source de vérité).
-- `js/dessin.js` : le dessin SVG de l'ocarina.
-- `js/app.js` : la page de vérification des doigtés.
+## Organisation
+
+- `index.html`, `style.css` : la page et son style.
+- `js/app.js` : navigation entre les pages (Bibliothèque, Ajouter, Doigtés, page d'une chanson).
+- `js/notes.js` : la table des 21 doigtés, vérifiée à l'accordeur.
+- `js/notation.js` : conversions vers le solfège, les lettres et les chiffres STL.
+- `js/partition.js` : lecture des partitions ABC (avec abcjs).
+- `js/lecteur.js` : écoute et métronome.
+- `js/stockage.js` : bibliothèque gardée dans le navigateur, export / import.
+- `js/chansons-domaine-public.js` : chansons de départ (domaine public uniquement : le dépôt est public).
+- `vendor/` : abcjs (licence MIT).

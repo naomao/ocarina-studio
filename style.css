@@ -1,52 +1,124 @@
+[hidden] { display: none !important; }
 :root {
   --fond: #f6f4ef;
   --carte: #ffffff;
   --encre: #1f2430;
   --doux: #6b7080;
   --accent: #2f6f8f;
+  --accent-clair: #e3f0f6;
   --ok: #2e8b57;
   --ko: #c0392b;
+  --joue: #ffd54f;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color: var(--encre);
   background: var(--fond);
 }
 body { margin: 0; }
-header, main, footer { max-width: 1100px; margin: 0 auto; padding: 1rem; }
-h1 { margin: 0.5rem 0 0.25rem; font-size: 1.8rem; }
-header p { color: var(--doux); margin: 0.25rem 0; line-height: 1.4; }
-#resume { font-weight: 600; color: var(--accent); }
+a { color: var(--accent); }
+main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
 
-#notes {
-  list-style: none; padding: 0; margin: 0;
-  display: grid; gap: 1rem;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+.entete {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+  padding: 0.6rem 1rem; background: var(--carte); box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
-.carte {
-  background: var(--carte); border-radius: 14px; padding: 0.9rem;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-  border: 3px solid transparent;
+.entete h1 { margin: 0; font-size: 1.3rem; }
+.entete h1 a { color: var(--encre); text-decoration: none; }
+nav { display: flex; gap: 0.25rem; }
+nav a { padding: 0.4rem 0.7rem; border-radius: 10px; text-decoration: none; font-weight: 600; }
+nav a.actif { background: var(--accent-clair); }
+
+h2 { font-size: 1.7rem; margin: 0.4rem 0; }
+.aide, .compositeur, .infos { color: var(--doux); line-height: 1.4; }
+.compositeur { margin-top: 0; }
+.message { color: var(--accent); font-weight: 600; min-height: 1.2em; }
+.alerte { color: var(--ko); background: #fdecea; padding: 0.5rem 0.7rem; border-radius: 10px; }
+
+button, .bouton, select {
+  font: inherit; font-size: 1rem; padding: 0.5rem 0.8rem;
+  border-radius: 10px; border: 1px solid #d0d3da; background: #fff; color: var(--encre);
+  cursor: pointer; text-decoration: none; display: inline-block;
 }
-.carte[data-etat="ok"] { border-color: var(--ok); }
-.carte[data-etat="ko"] { border-color: var(--ko); }
+button.principal, .bouton.principal { background: var(--accent); color: #fff; border-color: var(--accent); }
+button.danger { background: var(--ko); color: #fff; border-color: var(--ko); }
+button:disabled { opacity: 0.6; }
+
+.barre { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+.recherche, .champ { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 0.6rem 0.8rem; border-radius: 10px; border: 1px solid #d0d3da; margin: 0.6rem 0; }
+.liste-chansons { list-style: none; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.carte-chanson {
+  display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1rem; border-radius: 14px;
+  background: var(--carte); box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-decoration: none; color: var(--encre);
+}
+.carte-chanson:hover { outline: 2px solid var(--accent-clair); }
+.carte-chanson .titre { font-weight: 700; font-size: 1.15rem; }
+.carte-chanson .compositeur { font-size: 0.9rem; }
+.vide { color: var(--doux); }
+.sauvegarde { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e2e0da; }
+.sauvegarde button { margin: 0 0.4rem 0.4rem 0; }
+
+.zone-abc { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 0.95rem; padding: 0.6rem; border-radius: 10px; border: 1px solid #d0d3da; }
+.apercu { background: var(--carte); border-radius: 12px; margin: 0.6rem 0; }
+
+/* Page chanson */
+.commandes {
+  position: sticky; top: 3.4rem; z-index: 5;
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  background: var(--fond); padding: 0.5rem 0;
+}
+.case { display: inline-flex; align-items: center; gap: 0.3rem; }
+.temoins { display: inline-flex; gap: 0.3rem; }
+.temoin { width: 14px; height: 14px; border-radius: 50%; background: #d0d3da; }
+.temoin.actif { background: var(--accent); }
+.onglets { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0 0.8rem; }
+.onglet.actif { background: var(--encre); color: #fff; border-color: var(--encre); }
+
+.portee { background: var(--carte); border-radius: 12px; padding: 0.4rem; margin-bottom: 0.8rem; }
+.portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--ko); }
+
+.grille { display: flex; flex-wrap: wrap; gap: 0.6rem 0; }
+.mesure {
+  display: flex; align-items: stretch; flex: 0 0 auto;
+  border-left: 2px solid var(--encre); padding: 0 0.3rem; min-height: 3rem;
+}
+.note {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 0.2rem;
+  min-width: 2.2rem; padding: 0.3rem 0.2rem; border-radius: 10px; flex-basis: 0;
+}
+.note.joue { background: var(--joue); }
+.note.hors-etendue .nom, .note.hors-etendue .valeur { color: var(--ko); }
+.note.lie { opacity: 0.55; }
+.note .nom { font-size: 1.6rem; font-weight: 700; }
+.note .nom.petit { font-size: 1rem; }
+.note .hors { font-size: 0.75rem; color: var(--ko); text-align: center; }
+.style-ocarina .note, .style-combine .note { min-width: 5.8rem; }
+.style-ocarina .ocarina, .style-combine .ocarina { width: 5.6rem; }
+.style-lettres .note, .style-solfege .note, .style-stl .note { min-width: 2.6rem; }
+
+.stl-note { display: inline-flex; align-items: center; font-size: 1.5rem; font-weight: 600; color: var(--accent); }
+.style-combine .stl-note { font-size: 1.1rem; }
+.chiffre { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding-bottom: 2px; }
+.chiffre .point-dessus, .chiffre .point-dessous { font-size: 0.45em; height: 0.6em; line-height: 0.6em; }
+.chiffre.souligne-1 { border-bottom: 2px solid currentColor; }
+.chiffre.souligne-2 { border-bottom: 5px double currentColor; }
+.duree { white-space: pre; margin-left: 0.15em; }
+
+.edition { margin-top: 2rem; }
+.edition summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+
+/* Doigtés */
+.grille-doigtes { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.carte { background: var(--carte); border-radius: 14px; padding: 0.9rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
 .tete { display: flex; justify-content: space-between; align-items: baseline; }
 .solfege { font-size: 1.5rem; font-weight: 700; }
 .stl { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .lettre { color: var(--doux); font-size: 0.95rem; }
 .remarque { font-size: 0.85rem; color: #8a5a00; background: #fff4d6; padding: 0.4rem 0.5rem; border-radius: 8px; }
+button.ecouter { border-color: var(--accent); color: var(--accent); }
 
-.ocarina { width: 100%; height: auto; margin: 0.4rem 0; }
+.ocarina { width: 100%; height: auto; }
 .corps { fill: #fff; stroke: var(--encre); stroke-width: 2.2; }
 .trou { stroke: var(--encre); stroke-width: 2; }
 .trou.bouche { fill: var(--encre); }
 .trou.ouvert { fill: #fff; }
-
-.actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
-button {
-  font: inherit; font-size: 0.95rem; padding: 0.45rem 0.7rem;
-  border-radius: 10px; border: 1px solid #d0d3da; background: #fff; cursor: pointer;
-}
-button.ecouter { border-color: var(--accent); color: var(--accent); }
-.carte[data-etat="ok"] button.ok { background: var(--ok); color: #fff; border-color: var(--ok); }
-.carte[data-etat="ko"] button.ko { background: var(--ko); color: #fff; border-color: var(--ko); }
-#copier { background: var(--accent); color: #fff; border-color: var(--accent); }
-#copie-texte { white-space: pre-wrap; user-select: all; }

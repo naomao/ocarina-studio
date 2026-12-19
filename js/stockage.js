@@ -1,0 +1,115 @@
+// Bibliothèque de chansons, gardée dans le navigateur (localStorage).
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js";
+
+const CLE = "ocarina-studio.chansons";
+const FORMAT = "ocarina-studio";
+
+function lire() {
+  const brut = localStorage.getItem(CLE);
+  if (brut === null) {
+    const depart = CHANSONS_DE_DEPART.map((c) => ({ ...c, ajoutee: new Date().toISOString() }));
+    ecrire(depart);
+    return depart;
+  }
+  try {
+    return JSON.parse(brut);
+  } catch {
+    return [];
+  }
+}
+
+function ecrire(chansons) {
+  localStorage.setItem(CLE, JSON.stringify(chansons));
+}
+
+export function titreDepuisAbc(abc) {
+  const m = abc.match(/^T:\s*(.+)$/m);
+  return m ? m[1].trim() : "Sans titre";
+}
+
+export function compositeurDepuisAbc(abc) {
+  const m = abc.match(/^C:\s*(.+)$/m);
+  return m ? m[1].trim() : "";
+}
+
+function slug(texte) {
+  return (
+    texte
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "") || "chanson"
+  );
+}
+
+export function toutes() {
+  return lire().sort((a, b) => titreDepuisAbc(a.abc).localeCompare(titreDepuisAbc(b.abc), "fr"));
+}
+
+export function trouver(id) {
+  return lire().find((c) => c.id === id) || null;
+}
+
+export function ajouter(abc) {
+  const chansons = lire();
+  let id = slug(titreDepuisAbc(abc));
+  if (chansons.some((c) => c.id === id)) id += "-" + Date.now().toString(36);
+  chansons.push({ id, abc, ajoutee: new Date().toISOString() });
+  ecrire(chansons);
+  return id;
+}
+
+export function modifier(id, abc) {
+  const chansons = lire();
+  const c = chansons.find((x) => x.id === id);
+  if (c) {
+    c.abc = abc;
+    c.modifiee = new Date().toISOString();
+    ecrire(chansons);
+  }
+}
+
+export function supprimer(id) {
+  ecrire(lire().filter((c) => c.id !== id));
+}
+
+// Sépare un texte ABC contenant plusieurs morceaux (plusieurs lignes X:).
+export function separerMorceaux(texte) {
+  const morceaux = texte.split(/^(?=X:)/m).map((m) => m.trim()).filter((m) => /^X:/m.test(m) || /^[A-Za-z]:/m.test(m));
+  return morceaux.length ? morceaux : [texte.trim()];
+}
+
+// Complète un ABC sans en-têtes pour qu'abcjs puisse le lire.
+export function completerAbc(abc, titre = "") {
+  let texte = abc.trim();
+  if (!/^K:/m.test(texte)) texte = "K:C\n" + texte;
+  if (!/^T:/m.test(texte)) texte = `T:${titre || "Sans titre"}\n` + texte;
+  if (!/^X:/m.test(texte)) texte = "X:1\n" + texte;
+  return texte;
+}
+
+export function exporter() {
+  return JSON.stringify({ format: FORMAT, version: 1, exporte: new Date().toISOString(), chansons: lire() }, null, 2);
+}
+
+// Ajoute les chansons d'un fichier exporté ; ignore celles déjà présentes (même ABC).
+export function importer(texte) {
+  const donnees = JSON.parse(texte);
+  if (donnees.format !== FORMAT || !Array.isArray(donnees.chansons)) {
+    throw new Error("Ce fichier ne vient pas d'Ocarina Studio.");
+  }
+  const chansons = lire();
+  const dejaLa = new Set(chansons.map((c) => c.abc.trim()));
+  let ajoutees = 0;
+  for (const c of donnees.chansons) {
+    if (typeof c.abc !== "string" || dejaLa.has(c.abc.trim())) continue;
+    let id = typeof c.id === "string" && c.id ? slug(c.id) : slug(titreDepuisAbc(c.abc));
+    if (chansons.some((x) => x.id === id)) id += "-" + Date.now().toString(36) + ajoutees;
+    chansons.push({ id, abc: c.abc, ajoutee: c.ajoutee || new Date().toISOString() });
+    dejaLa.add(c.abc.trim());
+    ajoutees++;
+  }
+  ecrire(chansons);
+  return ajoutees;
+}

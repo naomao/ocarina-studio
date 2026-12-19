@@ -24,7 +24,7 @@ main { max-width: 1100px; margin: 0 auto; padding: 1rem; }
 }
 .entete h1 { margin: 0; font-size: 1.3rem; }
 .entete h1 a { color: var(--encre); text-decoration: none; }
-nav { display: flex; gap: 0.25rem; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 nav a { white-space: nowrap; padding: 0.4rem 0.7rem; border-radius: 10px; text-decoration: none; font-weight: 600; }
 nav a.actif { background: var(--accent-clair); }
 

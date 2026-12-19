@@ -1,11 +1,11 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=11";
-import { vueAjouter } from "./vues/ajouter.js?v=11";
-import { vueChanson } from "./vues/chanson.js?v=11";
-import { vueDoigtes } from "./vues/doigtes.js?v=11";
-import { vueJournal } from "./vues/journal.js?v=11";
-import { vueAccordeur } from "./vues/accordeur.js?v=11";
-import { vueDoublons } from "./vues/doublons.js?v=11";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=11";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=12";
+import { vueAjouter } from "./vues/ajouter.js?v=12";
+import { vueChanson } from "./vues/chanson.js?v=12";
+import { vueDoigtes } from "./vues/doigtes.js?v=12";
+import { vueJournal } from "./vues/journal.js?v=12";
+import { vueAccordeur } from "./vues/accordeur.js?v=12";
+import { vueDoublons } from "./vues/doublons.js?v=12";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=12";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};

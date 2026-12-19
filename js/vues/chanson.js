@@ -1,10 +1,11 @@
-import { el, boutonConfirmation } from "../outils.js?v=6";
-import * as stock from "../stockage.js?v=6";
-import { champDossier } from "./dossier.js?v=6";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=6";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=6";
-import { dessinOcarina } from "../dessin.js?v=6";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=6";
+import { el, boutonConfirmation } from "../outils.js?v=7";
+import * as stock from "../stockage.js?v=7";
+import { champDossier } from "./dossier.js?v=7";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=7";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=7";
+import { dessinOcarina } from "../dessin.js?v=7";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=7";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=7";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -236,6 +237,9 @@ export function vueChanson(racine, id) {
     msgDossier,
   );
 
+  const pratique = barrePratique(chanson);
+  const enregistrements = blocEnregistrements(chanson);
+
   const editeur = el("textarea", { class: "zone-abc", rows: 10, spellcheck: "false" });
   editeur.value = chanson.abc;
   const msgEdition = el("p", { class: "message", role: "status" });
@@ -250,6 +254,7 @@ export function vueChanson(racine, id) {
       })),
       el("h2", { text: stock.titreDepuisAbc(chanson.abc) }),
       el("p", { class: "compositeur", text: stock.compositeurDepuisAbc(chanson.abc) }),
+      pratique.element,
       rangement,
       el("div", { class: "commandes" },
         boutonJouer,
@@ -264,6 +269,8 @@ export function vueChanson(racine, id) {
       alerte,
       portee,
       grille,
+      blocNotes(chanson),
+      enregistrements.element,
       el("details", { class: "edition" },
         el("summary", { text: "Modifier la partition (ABC)" }),
         editeur,
@@ -294,6 +301,8 @@ export function vueChanson(racine, id) {
   return () => {
     lecteur?.arreter();
     metronome.arreter();
+    pratique.nettoyer();
+    enregistrements.nettoyer();
   };
 }
 

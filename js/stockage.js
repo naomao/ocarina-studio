@@ -1,5 +1,5 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=6";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=7";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -109,6 +109,26 @@ export function modifier(id, abc) {
   }
 }
 
+// Met à jour des champs d'une chanson (statut, notes perso…).
+export function mettreAJour(id, champs) {
+  const chansons = lire();
+  const c = chansons.find((x) => x.id === id);
+  if (c) {
+    Object.assign(c, champs);
+    ecrire(chansons);
+  }
+  return c;
+}
+
+export const STATUTS = [
+  { id: "decouvrir", nom: "À découvrir" },
+  { id: "en-cours", nom: "En cours" },
+  { id: "maitrisee", nom: "Maîtrisée" },
+];
+export function statut(chanson) {
+  return STATUTS.find((s) => s.id === chanson.statut) || STATUTS[0];
+}
+
 export function supprimer(id) {
   ecrire(lire().filter((c) => c.id !== id));
 }
@@ -128,8 +148,8 @@ export function completerAbc(abc, titre = "") {
   return texte;
 }
 
-export function exporter() {
-  return JSON.stringify({ format: FORMAT, version: 1, exporte: new Date().toISOString(), chansons: lire() }, null, 2);
+export function exporter(journal = []) {
+  return JSON.stringify({ format: FORMAT, version: 2, exporte: new Date().toISOString(), chansons: lire(), journal }, null, 2);
 }
 
 // Ajoute les chansons d'un fichier exporté. Une chanson déjà présente (même ABC) n'est pas
@@ -152,6 +172,8 @@ export function importer(texte) {
         existante.dossier = nettoyerDossier(c.dossier);
         rangees++;
       }
+      // Une sauvegarde rapporte aussi le statut et les notes perso, s'ils manquent ici.
+      for (const k of ["statut", "notesPerso"]) if (c[k] && !existante[k]) existante[k] = c[k];
       continue;
     }
     // Une chanson marquée « remplace » met à jour celle qui a le même identifiant
@@ -160,6 +182,7 @@ export function importer(texte) {
     if (memeId) {
       dejaLa.delete(memeId.abc.trim());
       memeId.abc = c.abc;
+      for (const k of ["statut", "notesPerso"]) if (c[k] && !memeId[k]) memeId[k] = c[k];
       if (!memeId.dossier && c.dossier) memeId.dossier = nettoyerDossier(c.dossier);
       dejaLa.set(c.abc.trim(), memeId);
       remplacees++;
@@ -168,6 +191,8 @@ export function importer(texte) {
     let id = typeof c.id === "string" && c.id ? slug(c.id) : slug(titreDepuisAbc(c.abc));
     if (chansons.some((x) => x.id === id)) id += "-" + Date.now().toString(36) + ajoutees;
     const nouvelle = { id, abc: c.abc, dossier: nettoyerDossier(c.dossier), ajoutee: c.ajoutee || new Date().toISOString() };
+    if (c.statut) nouvelle.statut = c.statut;
+    if (c.notesPerso) nouvelle.notesPerso = c.notesPerso;
     chansons.push(nouvelle);
     dejaLa.set(c.abc.trim(), nouvelle);
     ajoutees++;

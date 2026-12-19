@@ -157,3 +157,59 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .cible-survolee { outline: 3px solid #2563eb; outline-offset: 3px; }
 .case-dossier.cible-survolee { transform: scale(1.04); }
 .astuce { color: #6b7280; font-size: 0.9rem; margin-top: 0.8rem; }
+
+/* V2 : pratique sur la page d'une chanson */
+.pratique { background: var(--carte); border-radius: 14px; padding: 0.7rem 0.9rem; margin: 0.6rem 0; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.pratique .ligne { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; justify-content: space-between; }
+.statuts { display: flex; gap: 0.3rem; flex-wrap: wrap; }
+.statut { border-radius: 999px; }
+.statut.actif.statut-decouvrir { background: #eceff3; border-color: #9aa3b2; }
+.statut.actif.statut-en-cours { background: #fff3cd; border-color: #e0a800; }
+.statut.actif.statut-maitrisee { background: #d9f2e3; border-color: var(--ok); }
+.chrono { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.chrono .temps { font-variant-numeric: tabular-nums; font-size: 1.5rem; font-weight: 800; min-width: 4.5ch; }
+.chrono.en-pause .temps { color: var(--doux); }
+.chrono .question { font-weight: 600; }
+.resume-pratique { margin: 0.5rem 0 0; color: var(--doux); font-size: 0.9rem; }
+.badge { display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; vertical-align: middle; }
+.badge.statut-en-cours { background: #fff3cd; color: #7a5a00; }
+.badge.statut-maitrisee { background: #d9f2e3; color: #1d6b40; }
+.badge.statut-decouvrir { background: #eceff3; color: #4b5563; }
+.bloc { background: var(--carte); border-radius: 14px; padding: 0.7rem 0.9rem; margin: 0.8rem 0; }
+.bloc summary { font-weight: 700; cursor: pointer; }
+.notes-perso { width: 100%; box-sizing: border-box; margin-top: 0.6rem; padding: 0.6rem; border-radius: 10px; border: 1px solid #d0d3da; font: inherit; }
+.enregistrer.actif { background: var(--ko); color: #fff; border-color: var(--ko); }
+.enregistrements { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.5rem; }
+.enregistrements li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.enregistrements .quand { min-width: 14rem; font-size: 0.9rem; }
+.enregistrements audio { height: 2.2rem; max-width: 100%; }
+button.discret { background: transparent; border-color: transparent; color: var(--doux); }
+button.petit { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
+
+/* V2 : page Journal */
+.encart { background: #fff3cd; padding: 0.6rem 0.9rem; border-radius: 12px; }
+.cartes-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.7rem; margin: 1rem 0; }
+.stat { background: var(--carte); border-radius: 14px; padding: 0.8rem 1rem; display: flex; flex-direction: column; gap: 0.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.stat.large { grid-column: span 2; }
+@media (max-width: 520px) { .stat.large { grid-column: 1 / -1; } }
+.stat .etiquette { color: var(--doux); font-size: 0.85rem; font-weight: 600; }
+.stat .valeur { font-size: 1.7rem; font-weight: 800; }
+.stat .detail, .detail { color: var(--doux); font-size: 0.85rem; }
+.stat select { font-size: 0.85rem; padding: 0.1rem 0.3rem; }
+.barre-progres { height: 10px; background: #eceff3; border-radius: 999px; overflow: hidden; }
+.barre-progres span { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
+.graphique-jours { display: flex; gap: 0.5rem; align-items: flex-end; background: var(--carte); border-radius: 14px; padding: 0.8rem 1rem; height: 140px; }
+.graphique-jours .jour { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; }
+.graphique-jours .colonne { flex: 1; width: 70%; display: flex; align-items: flex-end; background: #f1f2f4; border-radius: 6px; overflow: hidden; }
+.graphique-jours .colonne span { display: block; width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; }
+.graphique-jours .minutes { font-size: 0.75rem; color: var(--doux); min-height: 1rem; }
+.graphique-jours .nom { font-size: 0.8rem; color: var(--doux); margin-top: 0.2rem; }
+.formulaire-seance { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.formulaire-seance .minutes { width: 4.5rem; }
+.liste-travail { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.liste-travail li { background: var(--carte); border-radius: 12px; padding: 0.6rem 0.9rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.jour-historique h4 { margin: 1rem 0 0.4rem; }
+.seances { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.3rem; }
+.seances li { display: flex; align-items: center; gap: 0.7rem; background: var(--carte); border-radius: 10px; padding: 0.4rem 0.8rem; }
+.seances .titre-seance { flex: 1; }
+.seances .ressenti { width: 1.5rem; text-align: center; }

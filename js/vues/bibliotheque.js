@@ -1,6 +1,7 @@
-import { el, telecharger } from "../outils.js?v=6";
-import * as stock from "../stockage.js?v=6";
-import { rendreGlissable } from "../glisser.js?v=6";
+import { el, telecharger } from "../outils.js?v=7";
+import * as stock from "../stockage.js?v=7";
+import { rendreGlissable } from "../glisser.js?v=7";
+import * as journal from "../journal.js?v=7";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
@@ -20,7 +21,7 @@ export function vueBibliotheque(racine, chemin = "") {
     const lien = el(
       "a",
       { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
-      el("span", { class: "titre", text: titre }),
+      el("span", { class: "titre" }, titre, c.statut && c.statut !== "decouvrir" ? el("span", { class: `badge statut-${c.statut}`, text: stock.statut(c).nom }) : null),
       el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
       avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
     );
@@ -122,10 +123,13 @@ export function vueBibliotheque(racine, chemin = "") {
     const f = fichier.files[0];
     if (!f) return;
     try {
-      const { ajoutees: n, rangees: r, remplacees: m } = stock.importer(await f.text());
+      const texte = await f.text();
+      const { ajoutees: n, rangees: r, remplacees: m } = stock.importer(texte);
+      const s = journal.importerSeances(JSON.parse(texte).journal);
       const morceaux = [];
       if (n) morceaux.push(`${n} chanson${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}`);
       if (m) morceaux.push(`${m} mise${m > 1 ? "s" : ""} à jour`);
+      if (s) morceaux.push(`${s} séance${s > 1 ? "s" : ""} ajoutée${s > 1 ? "s" : ""} au journal`);
       if (r) morceaux.push(`${r} rangée${r > 1 ? "s" : ""} dans leur dossier`);
       message.textContent = morceaux.length ? morceaux.join(", ") + "." : "Rien de nouveau : ces chansons sont déjà là.";
       afficher();
@@ -148,13 +152,13 @@ export function vueBibliotheque(racine, chemin = "") {
       liste,
       el("div", { class: "sauvegarde" },
         el("h3", { text: "Sauvegarde" }),
-        el("p", { class: "aide", text: "Tes chansons sont gardées dans ce navigateur. Exporte-les de temps en temps pour ne rien perdre, ou pour les passer sur un autre appareil." }),
+        el("p", { class: "aide", text: "Tes chansons et ton journal sont gardés dans ce navigateur. Exporte-les de temps en temps pour ne rien perdre, ou pour les passer sur un autre appareil (les enregistrements audio restent sur l'appareil)." }),
         el("button", {
           type: "button",
-          text: "Exporter mes chansons",
+          text: "Exporter mes chansons et mon journal",
           onclick: () => {
             const date = new Date().toISOString().slice(0, 10);
-            telecharger(`ocarina-studio-${date}.json`, stock.exporter());
+            telecharger(`ocarina-studio-${date}.json`, stock.exporter(journal.seances()));
           },
         }),
         el("button", { type: "button", text: "Importer un fichier", onclick: () => fichier.click() }),

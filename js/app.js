@@ -1,7 +1,8 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=6";
-import { vueAjouter } from "./vues/ajouter.js?v=6";
-import { vueChanson } from "./vues/chanson.js?v=6";
-import { vueDoigtes } from "./vues/doigtes.js?v=6";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=7";
+import { vueAjouter } from "./vues/ajouter.js?v=7";
+import { vueChanson } from "./vues/chanson.js?v=7";
+import { vueDoigtes } from "./vues/doigtes.js?v=7";
+import { vueJournal } from "./vues/journal.js?v=7";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -19,6 +20,7 @@ function router() {
   else if (page === "dossier" && param) vueBibliotheque(racine, decodeURIComponent(param));
   else if (page === "ajouter") vueAjouter(racine);
   else if (page === "doigtes") vueDoigtes(racine);
+  else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
   else vueBibliotheque(racine);
   window.scrollTo(0, 0);
 }

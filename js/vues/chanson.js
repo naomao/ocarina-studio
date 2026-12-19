@@ -1,9 +1,10 @@
-import { el, boutonConfirmation } from "../outils.js";
-import * as stock from "../stockage.js";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js";
-import { dessinOcarina } from "../dessin.js";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js";
+import { el, boutonConfirmation } from "../outils.js?v=3";
+import * as stock from "../stockage.js?v=3";
+import { champDossier } from "./dossier.js?v=3";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=3";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=3";
+import { dessinOcarina } from "../dessin.js?v=3";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=3";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -218,6 +219,23 @@ export function vueChanson(racine, id) {
       }),
     ));
 
+  const champ = champDossier(chanson.dossier || "");
+  const msgDossier = el("span", { class: "message", role: "status" });
+  const rangement = el("div", { class: "rangement" },
+    champ,
+    el("button", {
+      type: "button",
+      text: "Ranger",
+      onclick: () => {
+        stock.deplacer(chanson.id, champ.querySelector("input").value);
+        chanson.dossier = stock.trouver(chanson.id).dossier;
+        champ.querySelector("input").value = chanson.dossier;
+        msgDossier.textContent = chanson.dossier ? `Rangée dans ${chanson.dossier.replaceAll("/", " › ")}.` : "Sortie de son dossier.";
+      },
+    }),
+    msgDossier,
+  );
+
   const editeur = el("textarea", { class: "zone-abc", rows: 10, spellcheck: "false" });
   editeur.value = chanson.abc;
   const msgEdition = el("p", { class: "message", role: "status" });
@@ -229,6 +247,7 @@ export function vueChanson(racine, id) {
       el("p", {}, el("a", { href: "#/", text: "← Bibliothèque" })),
       el("h2", { text: stock.titreDepuisAbc(chanson.abc) }),
       el("p", { class: "compositeur", text: stock.compositeurDepuisAbc(chanson.abc) }),
+      rangement,
       el("div", { class: "commandes" },
         boutonJouer,
         choixInstrument,

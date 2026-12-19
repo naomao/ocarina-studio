@@ -1,5 +1,5 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=3";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -12,9 +12,48 @@ function lire() {
     return depart;
   }
   try {
-    return JSON.parse(brut);
+    return ranger(JSON.parse(brut));
   } catch {
     return [];
+  }
+}
+
+// Range dans leur dossier les chansons de départ enregistrées avant l'arrivée des dossiers.
+function ranger(chansons) {
+  let change = false;
+  for (const c of chansons) {
+    if ("dossier" in c) continue;
+    c.dossier = CHANSONS_DE_DEPART.find((d) => d.id === c.id)?.dossier || "";
+    change = true;
+  }
+  if (change) ecrire(chansons);
+  return chansons;
+}
+
+// "Zelda / Majora's Mask" -> "Zelda/Majora's Mask" (le / sépare les sous-dossiers).
+export function nettoyerDossier(texte) {
+  return (texte || "")
+    .split("/")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join("/");
+}
+
+export function dossiers() {
+  const tous = new Set();
+  for (const c of lire()) {
+    const parties = (c.dossier || "").split("/").filter(Boolean);
+    parties.forEach((_, i) => tous.add(parties.slice(0, i + 1).join("/")));
+  }
+  return [...tous].sort((a, b) => a.localeCompare(b, "fr"));
+}
+
+export function deplacer(id, dossier) {
+  const chansons = lire();
+  const c = chansons.find((x) => x.id === id);
+  if (c) {
+    c.dossier = nettoyerDossier(dossier);
+    ecrire(chansons);
   }
 }
 
@@ -51,11 +90,11 @@ export function trouver(id) {
   return lire().find((c) => c.id === id) || null;
 }
 
-export function ajouter(abc) {
+export function ajouter(abc, dossier = "") {
   const chansons = lire();
   let id = slug(titreDepuisAbc(abc));
   if (chansons.some((c) => c.id === id)) id += "-" + Date.now().toString(36);
-  chansons.push({ id, abc, ajoutee: new Date().toISOString() });
+  chansons.push({ id, abc, dossier: nettoyerDossier(dossier), ajoutee: new Date().toISOString() });
   ecrire(chansons);
   return id;
 }
@@ -93,23 +132,34 @@ export function exporter() {
   return JSON.stringify({ format: FORMAT, version: 1, exporte: new Date().toISOString(), chansons: lire() }, null, 2);
 }
 
-// Ajoute les chansons d'un fichier exporté ; ignore celles déjà présentes (même ABC).
+// Ajoute les chansons d'un fichier exporté. Une chanson déjà présente (même ABC) n'est pas
+// dupliquée, mais elle est rangée dans le dossier du fichier si elle n'en avait pas.
 export function importer(texte) {
   const donnees = JSON.parse(texte);
   if (donnees.format !== FORMAT || !Array.isArray(donnees.chansons)) {
     throw new Error("Ce fichier ne vient pas d'Ocarina Studio.");
   }
   const chansons = lire();
-  const dejaLa = new Set(chansons.map((c) => c.abc.trim()));
+  const dejaLa = new Map(chansons.map((c) => [c.abc.trim(), c]));
   let ajoutees = 0;
+  let rangees = 0;
   for (const c of donnees.chansons) {
-    if (typeof c.abc !== "string" || dejaLa.has(c.abc.trim())) continue;
+    if (typeof c.abc !== "string") continue;
+    const existante = dejaLa.get(c.abc.trim());
+    if (existante) {
+      if (!existante.dossier && c.dossier) {
+        existante.dossier = nettoyerDossier(c.dossier);
+        rangees++;
+      }
+      continue;
+    }
     let id = typeof c.id === "string" && c.id ? slug(c.id) : slug(titreDepuisAbc(c.abc));
     if (chansons.some((x) => x.id === id)) id += "-" + Date.now().toString(36) + ajoutees;
-    chansons.push({ id, abc: c.abc, ajoutee: c.ajoutee || new Date().toISOString() });
-    dejaLa.add(c.abc.trim());
+    const nouvelle = { id, abc: c.abc, dossier: nettoyerDossier(c.dossier), ajoutee: c.ajoutee || new Date().toISOString() };
+    chansons.push(nouvelle);
+    dejaLa.set(c.abc.trim(), nouvelle);
     ajoutees++;
   }
   ecrire(chansons);
-  return ajoutees;
+  return { ajoutees, rangees };
 }

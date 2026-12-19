@@ -2,6 +2,7 @@
 export const CHANSONS_DE_DEPART = [
   {
     id: "frere-jacques",
+    dossier: "Traditionnel",
     abc: `X:1
 T:Frère Jacques
 C:Traditionnel
@@ -14,6 +15,7 @@ c/d/c/B/ A F | c/d/c/B/ A F | F C F2 | F C F2 |]`,
   },
   {
     id: "we-wish-you-a-merry-christmas",
+    dossier: "Chants de Noël",
     abc: `X:1
 T:We Wish You a Merry Christmas
 C:Traditionnel
@@ -28,6 +30,7 @@ B A G | d D D/2D/2 | E A F | G2 |]`,
   },
   {
     id: "twinkle-twinkle-little-star",
+    dossier: "Traditionnel",
     abc: `X:1
 T:Ah ! vous dirai-je, maman (Twinkle, Twinkle)
 C:Traditionnel

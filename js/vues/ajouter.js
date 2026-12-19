@@ -1,8 +1,10 @@
-import { el } from "../outils.js";
-import * as stock from "../stockage.js";
+import { el } from "../outils.js?v=3";
+import * as stock from "../stockage.js?v=3";
+import { champDossier } from "./dossier.js?v=3";
 
 export function vueAjouter(racine) {
   const titre = el("input", { type: "text", placeholder: "Titre (si l'ABC n'en a pas)", class: "champ" });
+  const dossier = champDossier();
   const zone = el("textarea", {
     class: "zone-abc",
     rows: 12,
@@ -44,7 +46,7 @@ export function vueAjouter(racine) {
       erreurs.textContent = "La partition est vide.";
       return;
     }
-    const ids = texteFinal().map((abc) => stock.ajouter(abc));
+    const ids = texteFinal().map((abc) => stock.ajouter(abc, dossier.querySelector("input").value));
     location.hash = ids.length === 1 ? `#/chanson/${encodeURIComponent(ids[0])}` : "#/";
   }
 
@@ -56,6 +58,7 @@ export function vueAjouter(racine) {
       el("h2", { text: "Ajouter une chanson" }),
       el("p", { class: "aide", text: "Colle une partition ABC, ou choisis un fichier .abc. L'aperçu s'affiche en dessous : écoute-la ensuite sur sa page pour vérifier." }),
       titre,
+      dossier,
       zone,
       el("label", { class: "aide" }, "Ou un fichier : ", fichier),
       erreurs,

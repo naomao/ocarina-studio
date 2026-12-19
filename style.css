@@ -122,3 +122,15 @@ button.ecouter { border-color: var(--accent); color: var(--accent); }
 .trou { stroke: var(--encre); stroke-width: 2; }
 .trou.bouche { fill: var(--encre); }
 .trou.ouvert { fill: #fff; }
+
+/* Dossiers */
+.dossier { margin: 0.4rem 0 0.4rem 0; }
+.dossier .dossier { margin-left: 1.2rem; }
+.dossier > summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; padding: 0.4rem 0; }
+.dossier > .liste-chansons { margin: 0.3rem 0 0.6rem 1.2rem; }
+.compte { color: var(--doux); font-weight: 400; font-size: 0.95rem; }
+.sans-dossier h3 { color: var(--doux); font-size: 1.05rem; }
+.chemin { color: var(--doux); font-size: 0.85rem; }
+.rangement { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 0.4rem; }
+.rangement .champ-dossier { flex: 1 1 20rem; }
+.rangement .champ { margin: 0; }

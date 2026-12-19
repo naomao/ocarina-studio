@@ -15,3 +15,8 @@ En ligne : https://naomao.github.io/ocarina-studio
 - `js/stockage.js` : bibliothèque gardée dans le navigateur, export / import.
 - `js/chansons-domaine-public.js` : chansons de départ (domaine public uniquement : le dépôt est public).
 - `vendor/` : abcjs (licence MIT).
+
+## Mettre à jour la version
+
+Après chaque modification, lancer `python3 outils/version.py <numéro>` (numéro suivant)
+pour que les navigateurs rechargent les nouveaux fichiers.

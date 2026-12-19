@@ -17,3 +17,8 @@ for fichier in [racine / "index.html", *sorted((racine / "js").rglob("*.js"))]:
     if nouveau != texte:
         fichier.write_text(nouveau, encoding="utf-8")
         print("version", version, "->", fichier.relative_to(racine))
+
+# Le service worker change de nom de cache à chaque version, pour jeter les anciens fichiers.
+sw = racine / "sw.js"
+texte = sw.read_text(encoding="utf-8")
+sw.write_text(re.sub(r'const VERSION = "[^"]*";', f'const VERSION = "{version}";', texte), encoding="utf-8")

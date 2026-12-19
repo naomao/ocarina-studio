@@ -1,9 +1,10 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=9";
-import { vueAjouter } from "./vues/ajouter.js?v=9";
-import { vueChanson } from "./vues/chanson.js?v=9";
-import { vueDoigtes } from "./vues/doigtes.js?v=9";
-import { vueJournal } from "./vues/journal.js?v=9";
-import { vueDoublons } from "./vues/doublons.js?v=9";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=10";
+import { vueAjouter } from "./vues/ajouter.js?v=10";
+import { vueChanson } from "./vues/chanson.js?v=10";
+import { vueDoigtes } from "./vues/doigtes.js?v=10";
+import { vueJournal } from "./vues/journal.js?v=10";
+import { vueAccordeur } from "./vues/accordeur.js?v=10";
+import { vueDoublons } from "./vues/doublons.js?v=10";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -22,6 +23,7 @@ function router() {
   else if (page === "ajouter") vueAjouter(racine);
   else if (page === "doigtes") vueDoigtes(racine);
   else if (page === "doublons") vueDoublons(racine);
+  else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
   else vueBibliotheque(racine);
   window.scrollTo(0, 0);
@@ -29,3 +31,8 @@ function router() {
 
 window.addEventListener("hashchange", router);
 router();
+
+// Appli installable et utilisable hors connexion.
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  navigator.serviceWorker.register("sw.js").catch((e) => console.warn("Service worker :", e));
+}

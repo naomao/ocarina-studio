@@ -240,3 +240,22 @@ button.petit { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 .mesure .numero { position: absolute; top: -0.1rem; left: 0.15rem; font-size: 0.65rem; color: var(--doux); }
 .grille.avec-boucle .mesure { cursor: pointer; }
 .grille .mesure.dans-boucle { background: #e3f0f6; border-radius: 8px; }
+
+/* Accordeur */
+.acc-principal { background: var(--carte); border-radius: 16px; padding: 1rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
+.acc-note { font-size: 3.5rem; font-weight: 800; line-height: 1.1; margin-top: 0.4rem; }
+.acc-detail { color: var(--doux); }
+.acc-cadran { position: relative; width: min(100%, 460px); height: 56px; margin: 1.2rem 0 0.2rem; background: linear-gradient(90deg, #f3d6d2, #fff3cd 35%, #d9f2e3 45%, #d9f2e3 55%, #fff3cd 65%, #f3d6d2); border-radius: 12px; }
+.acc-zone-juste { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; border-left: 2px solid rgba(46,139,87,0.4); border-right: 2px solid rgba(46,139,87,0.4); }
+.acc-aiguille { position: absolute; left: 50%; top: -8px; bottom: -8px; width: 4px; margin-left: -2px; background: var(--encre); border-radius: 2px; transition: left 0.08s linear; }
+.acc-cadran.juste .acc-aiguille { background: var(--ok); }
+.acc-cadran.faux .acc-aiguille { background: var(--ko); }
+.acc-cadran .graduation { position: absolute; top: -1.3rem; font-size: 0.75rem; color: var(--doux); transform: translateX(-50%); }
+.g-50 { left: 0%; } .g0 { left: 50%; } .g50 { left: 100%; }
+.acc-cents { font-variant-numeric: tabular-nums; color: var(--doux); }
+.acc-conseil { font-weight: 700; font-size: 1.1rem; min-height: 1.4rem; margin: 0.2rem 0; }
+.acc-dessin svg { width: 220px; max-width: 70vw; }
+.ligne-outils { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.acc-courbe { width: 100%; height: auto; background: #fafafa; border-radius: 10px; margin-top: 0.6rem; }
+.acc-resultat { font-weight: 600; }

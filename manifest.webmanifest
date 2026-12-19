@@ -1,0 +1,15 @@
+{
+  "name": "Ocarina Studio",
+  "short_name": "Ocarina",
+  "description": "Apprendre l'ocarina 12 trous : partitions, journal, accordeur.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f4ef",
+  "theme_color": "#2f6f8f",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

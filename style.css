@@ -213,3 +213,12 @@ button.petit { padding: 0.2rem 0.5rem; font-size: 0.85rem; }
 .seances li { display: flex; align-items: center; gap: 0.7rem; background: var(--carte); border-radius: 10px; padding: 0.4rem 0.8rem; }
 .seances .titre-seance { flex: 1; }
 .seances .ressenti { width: 1.5rem; text-align: center; }
+
+/* Doublons */
+.groupe-doublons { background: var(--carte); border-radius: 14px; padding: 0.6rem 1rem; margin: 0.8rem 0; }
+.groupe-doublons h3 { margin: 0.3rem 0 0.5rem; }
+.groupe-doublons ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.4rem; }
+.groupe-doublons li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.5rem 0.6rem; border-radius: 10px; background: #f6f7f9; }
+.groupe-doublons li.proposee { background: #e9f6ee; }
+.groupe-doublons .infos-version { flex: 1; min-width: 14rem; display: flex; flex-direction: column; gap: 0.15rem; }
+.groupe-doublons code { font-size: 0.8rem; color: var(--doux); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 32rem; }

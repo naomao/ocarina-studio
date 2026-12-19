@@ -1,5 +1,5 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=7";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=8";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -127,6 +127,47 @@ export const STATUTS = [
 ];
 export function statut(chanson) {
   return STATUTS.find((s) => s.id === chanson.statut) || STATUTS[0];
+}
+
+// Nombre approximatif de notes d'une partition (pour repérer la version la plus longue).
+export function nombreDeNotes(abc) {
+  const corps = abc.split(/\r?\n/).filter((l) => !/^[A-Za-z]:/.test(l) && !l.startsWith("%")).join(" ");
+  return (corps.replace(/"[^"]*"|![^!]*!|\[[A-Za-z]:[^\]]*\]/g, "").match(/[A-Ga-g]/g) || []).length;
+}
+
+function cleDoublon(c) {
+  const titre = titreDepuisAbc(c.abc).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+  return `${(c.dossier || "").toLowerCase()}|${titre}`;
+}
+
+// Groupes de chansons qui ont le même titre dans le même dossier. Dans chaque groupe,
+// la première est celle qu'on propose de garder : celle avec un statut ou des notes perso,
+// sinon la plus longue.
+export function doublons() {
+  const groupes = new Map();
+  for (const c of lire()) {
+    const k = cleDoublon(c);
+    if (!groupes.has(k)) groupes.set(k, []);
+    groupes.get(k).push(c);
+  }
+  const score = (c) => (c.statut && c.statut !== "decouvrir" ? 1e6 : 0) + (c.notesPerso ? 1e5 : 0) + nombreDeNotes(c.abc);
+  return [...groupes.values()]
+    .filter((g) => g.length > 1)
+    .map((g) => g.sort((a, b) => score(b) - score(a)))
+    .sort((a, b) => titreDepuisAbc(a[0].abc).localeCompare(titreDepuisAbc(b[0].abc), "fr"));
+}
+
+// Garde une chanson et supprime les autres ; le statut et les notes perso des chansons
+// supprimées sont repris s'il en manque sur celle qu'on garde.
+export function garderSeulement(garderId, autresIds) {
+  const chansons = lire();
+  const garde = chansons.find((c) => c.id === garderId);
+  if (!garde) return;
+  for (const c of chansons.filter((x) => autresIds.includes(x.id))) {
+    if (c.statut && (!garde.statut || garde.statut === "decouvrir")) garde.statut = c.statut;
+    if (c.notesPerso && !garde.notesPerso) garde.notesPerso = c.notesPerso;
+  }
+  ecrire(chansons.filter((c) => !autresIds.includes(c.id)));
 }
 
 export function supprimer(id) {

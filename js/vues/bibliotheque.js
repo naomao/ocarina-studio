@@ -1,7 +1,7 @@
-import { el, telecharger } from "../outils.js?v=7";
-import * as stock from "../stockage.js?v=7";
-import { rendreGlissable } from "../glisser.js?v=7";
-import * as journal from "../journal.js?v=7";
+import { el, telecharger } from "../outils.js?v=8";
+import * as stock from "../stockage.js?v=8";
+import { rendreGlissable } from "../glisser.js?v=8";
+import * as journal from "../journal.js?v=8";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
@@ -148,6 +148,12 @@ export function vueBibliotheque(racine, chemin = "") {
         el("a", { href: "#/ajouter", class: "bouton principal", text: "+ Ajouter une chanson" }),
       ),
       chemin ? filAriane() : null,
+      (() => {
+        const n = stock.doublons().reduce((t, g) => t + g.length - 1, 0);
+        return n && !chemin
+          ? el("p", { class: "encart" }, `Tu as ${n} chanson${n > 1 ? "s" : ""} en double. `, el("a", { href: "#/doublons", text: "Voir et nettoyer" }))
+          : null;
+      })(),
       recherche,
       liste,
       el("div", { class: "sauvegarde" },

@@ -1,11 +1,13 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=12";
-import { vueAjouter } from "./vues/ajouter.js?v=12";
-import { vueChanson } from "./vues/chanson.js?v=12";
-import { vueDoigtes } from "./vues/doigtes.js?v=12";
-import { vueJournal } from "./vues/journal.js?v=12";
-import { vueAccordeur } from "./vues/accordeur.js?v=12";
-import { vueDoublons } from "./vues/doublons.js?v=12";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=12";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=13";
+import { vueAjouter } from "./vues/ajouter.js?v=13";
+import { vueChanson } from "./vues/chanson.js?v=13";
+import { vueDoigtes } from "./vues/doigtes.js?v=13";
+import { vueJournal } from "./vues/journal.js?v=13";
+import { vueAccordeur } from "./vues/accordeur.js?v=13";
+import { vueDoublons } from "./vues/doublons.js?v=13";
+import { vueReglages } from "./vues/reglages.js?v=13";
+import * as synchro from "./synchro.js?v=13";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=13";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -25,6 +27,7 @@ function router() {
   else if (page === "doigtes") vueDoigtes(racine);
   else if (page === "doublons") vueDoublons(racine);
   else if (page === "en-cours") vueEnCours(racine);
+  else if (page === "reglages") nettoyer = vueReglages(racine) || nettoyer;
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
   else vueBibliotheque(racine);
@@ -45,6 +48,22 @@ document.addEventListener("click", () => setTimeout(majCompteur, 0));
 
 window.addEventListener("hashchange", router);
 router();
+
+// Synchro entre appareils : petit indicateur dans l'en-tête, et la page se met à jour
+// quand des nouveautés arrivent (sauf si on est en train d'écrire).
+const indicateur = document.querySelector(".etat-synchro");
+window.addEventListener(synchro.EVENEMENT_ETAT, ({ detail }) => {
+  indicateur.hidden = !synchro.active();
+  indicateur.textContent = { "en-cours": "☁︎ …", ok: "☁︎ ✓", erreur: "☁︎ ⚠️" }[detail.etat] || "";
+  indicateur.title = detail.etat === "erreur" ? detail.message : "Synchronisation";
+});
+window.addEventListener("ocarina-recu", () => {
+  const actif = document.activeElement;
+  if (actif && ["INPUT", "TEXTAREA", "SELECT"].includes(actif.tagName)) return;
+  if ((location.hash || "").startsWith("#/reglages")) return majCompteur();
+  router();
+});
+synchro.demarrerAuto();
 
 // Appli installable et utilisable hors connexion.
 if ("serviceWorker" in navigator && location.protocol === "https:") {

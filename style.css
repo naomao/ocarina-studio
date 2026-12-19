@@ -268,3 +268,11 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .entete nav .compteur[hidden] { display: none; }
 .carte-chanson .derniere { font-size: 0.85rem; color: var(--doux); }
 .aide-en-cours { color: var(--doux); font-size: 0.9rem; margin-top: 1.5rem; }
+
+/* Réglages et synchro */
+.etat-synchro { font-size: 0.8rem; font-weight: 600; color: var(--doux) !important; margin-left: 0.4rem; vertical-align: middle; }
+.reglages .etapes li { margin: 0.35rem 0; }
+.reglages .connexion { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+.reglages .connexion .champ { flex: 1 1 260px; margin: 0.3rem 0; }
+.reglages .actions button { margin: 0 0.4rem 0.4rem 0; }
+.reglages .aide { color: var(--doux); font-size: 0.9rem; }

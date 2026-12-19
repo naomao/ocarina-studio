@@ -1,4 +1,5 @@
 // Journal d'entraînement : les séances, gardées dans le navigateur (localStorage).
+import { horodater } from "./fusion.js?v=13";
 // Une séance = { id, debut (date ISO), duree (secondes), chanson (id ou ""), ressenti ("facile" | "moyen" | "dur" | "") }
 
 const CLE = "ocarina-studio.journal";
@@ -20,6 +21,12 @@ export function seances() {
 }
 
 function ecrire(liste) {
+  horodater(seances(), liste, "seances");
+  localStorage.setItem(CLE, JSON.stringify(liste));
+}
+
+// Pour la synchronisation : remplace toutes les séances telles quelles.
+export function remplacerTout(liste) {
   localStorage.setItem(CLE, JSON.stringify(liste));
 }
 
@@ -71,6 +78,15 @@ export function objectifMinutes() {
 }
 export function changerObjectif(minutes) {
   localStorage.setItem(CLE_OBJECTIF, String(minutes));
+  localStorage.setItem(CLE_OBJECTIF + "-maj", new Date().toISOString());
+  window.dispatchEvent(new Event("ocarina-modifie"));
+}
+export function objectifDate() {
+  return localStorage.getItem(CLE_OBJECTIF + "-maj") || "";
+}
+export function remplacerObjectif(minutes, date) {
+  localStorage.setItem(CLE_OBJECTIF, String(minutes));
+  localStorage.setItem(CLE_OBJECTIF + "-maj", date);
 }
 
 // --- Dates (heure locale) ---

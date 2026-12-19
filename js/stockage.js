@@ -1,5 +1,6 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=12";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=13";
+import { horodater } from "./fusion.js?v=13";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -7,8 +8,9 @@ const FORMAT = "ocarina-studio";
 function lire() {
   const brut = localStorage.getItem(CLE);
   if (brut === null) {
+    // Pas de date « maj » : les chansons de départ ne doivent pas écraser celles d'un autre appareil.
     const depart = CHANSONS_DE_DEPART.map((c) => ({ ...c, ajoutee: new Date().toISOString() }));
-    ecrire(depart);
+    remplacerTout(depart);
     return depart;
   }
   try {
@@ -26,7 +28,7 @@ function ranger(chansons) {
     c.dossier = CHANSONS_DE_DEPART.find((d) => d.id === c.id)?.dossier || "";
     change = true;
   }
-  if (change) ecrire(chansons);
+  if (change) remplacerTout(chansons);
   return chansons;
 }
 
@@ -58,7 +60,20 @@ export function deplacer(id, dossier) {
 }
 
 function ecrire(chansons) {
+  let anciennes = [];
+  try {
+    anciennes = JSON.parse(localStorage.getItem(CLE) || "[]");
+  } catch {}
+  horodater(anciennes, chansons, "chansons");
   localStorage.setItem(CLE, JSON.stringify(chansons));
+}
+
+// Pour la synchronisation : remplace toute la liste telle quelle (déjà fusionnée et datée).
+export function remplacerTout(chansons) {
+  localStorage.setItem(CLE, JSON.stringify(chansons));
+}
+export function listeBrute() {
+  return lire();
 }
 
 export function titreDepuisAbc(abc) {

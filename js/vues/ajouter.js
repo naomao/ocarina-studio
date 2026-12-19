@@ -1,6 +1,6 @@
-import { el } from "../outils.js?v=12";
-import * as stock from "../stockage.js?v=12";
-import { champDossier } from "./dossier.js?v=12";
+import { el } from "../outils.js?v=13";
+import * as stock from "../stockage.js?v=13";
+import { champDossier } from "./dossier.js?v=13";
 
 export function vueAjouter(racine) {
   const titre = el("input", { type: "text", placeholder: "Titre (si l'ABC n'en a pas)", class: "champ" });

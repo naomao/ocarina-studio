@@ -1,5 +1,6 @@
-import { el, telecharger } from "../outils.js?v=5";
-import * as stock from "../stockage.js?v=5";
+import { el, telecharger } from "../outils.js?v=6";
+import * as stock from "../stockage.js?v=6";
+import { rendreGlissable } from "../glisser.js?v=6";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
@@ -15,17 +16,24 @@ export function vueBibliotheque(racine, chemin = "") {
   const lienDossier = (c) => (c ? `#/dossier/${encodeURIComponent(c)}` : "#/");
 
   function carte(c, avecDossier = false) {
-    return el(
-      "li",
-      {},
-      el(
-        "a",
-        { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
-        el("span", { class: "titre", text: stock.titreDepuisAbc(c.abc) }),
-        el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
-        avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
-      ),
+    const titre = stock.titreDepuisAbc(c.abc);
+    const lien = el(
+      "a",
+      { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
+      el("span", { class: "titre", text: titre }),
+      el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
+      avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
     );
+    rendreGlissable(lien, {
+      etiquette: titre,
+      auDepot(dossier) {
+        if ((c.dossier || "") === dossier) return;
+        stock.deplacer(c.id, dossier);
+        message.textContent = `« ${titre} » rangée dans ${dossier ? dossier.replaceAll("/", " › ") : "Sans dossier"}.`;
+        afficher();
+      },
+    });
+    return el("li", {}, lien);
   }
 
   // Couleur stable par nom de dossier.
@@ -42,7 +50,7 @@ export function vueBibliotheque(racine, chemin = "") {
       {},
       el(
         "a",
-        { href: lienDossier(cheminComplet), class: "case-dossier", style: `--teinte:${teinte(nom)}` },
+        { href: lienDossier(cheminComplet), class: "case-dossier", style: `--teinte:${teinte(nom)}`, "data-cible": cheminComplet },
         el("span", { class: "nom", text: nom }),
         el("span", { class: "compte", text: `${nb} chanson${nb > 1 ? "s" : ""}` }),
       ),
@@ -54,12 +62,12 @@ export function vueBibliotheque(racine, chemin = "") {
     return el(
       "div",
       { class: "fil", role: "navigation", "aria-label": "Dossiers" },
-      el("a", { href: "#/", text: "Toutes" }),
+      el("a", { href: "#/", text: "Toutes", "data-cible": "" }),
       parties.map((p, i) => [
         el("span", { class: "sep", text: " › " }),
         i === parties.length - 1
           ? el("span", { class: "ici", text: p })
-          : el("a", { href: lienDossier(parties.slice(0, i + 1).join("/")), text: p }),
+          : el("a", { href: lienDossier(parties.slice(0, i + 1).join("/")), text: p, "data-cible": parties.slice(0, i + 1).join("/") }),
       ]),
     );
   }
@@ -98,10 +106,13 @@ export function vueBibliotheque(racine, chemin = "") {
       );
     }
     if (ici.length) {
-      if (sousDossiers.size) blocs.push(el("h3", { class: "sous-titre", text: chemin ? "Dans ce dossier" : "Sans dossier" }));
+      if (sousDossiers.size) blocs.push(el("h3", { class: "sous-titre", text: chemin ? "Dans ce dossier" : "Sans dossier", "data-cible": chemin }));
       blocs.push(el("ul", { class: "liste-chansons" }, ici.map((c) => carte(c))));
     }
     if (!blocs.length) blocs.push(el("p", { class: "vide", text: "Ce dossier est vide." }));
+    else if (ici.length && (sousDossiers.size || chemin)) {
+      blocs.push(el("p", { class: "astuce", text: "Astuce : fais glisser une chanson sur une case de dossier (ou sur le chemin en haut) pour l'y ranger. Sur iPhone, appuie longtemps sur la chanson avant de la glisser." }));
+    }
     liste.replaceChildren(...blocs);
   }
   recherche.addEventListener("input", afficher);

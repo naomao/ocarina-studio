@@ -339,3 +339,30 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .fin-lecon { margin-top: 1.2rem; }
 .fin-lecon[hidden] { display: none; }
 .carte-lecon.entrainement { margin: 0.6rem 0 1rem; background: #fff8e6; }
+
+/* Tonalité, pupitre, impression */
+.outils-chanson { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin: 0.6rem 0 0.2rem; }
+.outils-chanson select { font: inherit; padding: 0.35rem 0.5rem; border-radius: 10px; border: 1px solid #d0d3da; }
+.alerte button { margin-left: 0.4rem; }
+
+.mode-pupitre .entete, .mode-pupitre .hors-pupitre, .mode-pupitre .boucle, .mode-pupitre .infos,
+.mode-pupitre .outils-chanson > :not(.bouton-pupitre), .mode-pupitre .page-chanson .compositeur { display: none !important; }
+.mode-pupitre main { max-width: none; padding-top: 0.5rem; }
+.mode-pupitre .page-chanson h2 { margin: 0.2rem 0; }
+.mode-pupitre .outils-chanson { position: fixed; top: 0.6rem; right: 0.8rem; z-index: 10; margin: 0; }
+.mode-pupitre .grille { font-size: 1.3rem; gap: 1rem 0; }
+.mode-pupitre .note .nom.petit { font-size: 1.3rem; }
+.mode-pupitre .style-combine .stl-note { font-size: 1.5rem; }
+.mode-pupitre .style-ocarina .note, .mode-pupitre .style-combine .note { min-width: 7.5rem; }
+.mode-pupitre .style-ocarina .ocarina, .mode-pupitre .style-combine .ocarina { width: 7.3rem; }
+.mode-pupitre .style-lettres .note .nom, .mode-pupitre .style-solfege .note .nom { font-size: 2.4rem; }
+.mode-pupitre .style-stl .stl-note { font-size: 2.2rem; }
+
+@media print {
+  .entete, .hors-pupitre, .boucle, .karaoke, .outils-chanson, .commandes, .onglets, .alerte, .infos, .edition, button { display: none !important; }
+  body { background: #fff; }
+  .portee, .grille { box-shadow: none; }
+  .mesure { break-inside: avoid; }
+  .note.joue, .note.kara-juste, .note.kara-faux, .note.kara-erreur { background: none; box-shadow: none; }
+  .page-chanson h2 { margin-top: 0; }
+}

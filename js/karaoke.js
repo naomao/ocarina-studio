@@ -1,8 +1,8 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=18";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=18";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=18";
-import * as stats from "./stats-notes.js?v=18";
+import { ecouterMicro } from "./hauteur.js?v=19";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=19";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=19";
+import * as stats from "./stats-notes.js?v=19";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après
@@ -30,7 +30,7 @@ export class Karaoke {
     let synth = null;
     if (melodie) {
       synth = new ABCJS.synth.CreateSynth();
-      await synth.init({ visualObj: this.visuel, options: { program: melodie.instrument, midiTranspose: DECALAGE_OCTAVE_SON, qpm, chordsOff: true } });
+      await synth.init({ visualObj: this.visuel, options: { program: melodie.instrument, midiTranspose: DECALAGE_OCTAVE_SON + (this.visuel.transposition || 0), qpm, chordsOff: true } });
       await synth.prime();
       if (!this.actif) return;
     }

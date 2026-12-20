@@ -12,6 +12,8 @@ export function preparer(abc, cible = null, options = {}) {
     ...options,
   });
   visuel.setUpAudio(); // ajoute midiPitches à chaque note
+  // visualTranspose change les noms des notes mais pas midiPitches : on retient le décalage.
+  visuel.transposition = options.visualTranspose || 0;
   return visuel;
 }
 
@@ -58,7 +60,7 @@ export function mesures(visuel) {
       }
       const hauteurs = el.midiPitches || [];
       const lie = !hauteurs.length && precedent;
-      const midi = hauteurs.length ? hauteurs[hauteurs.length - 1].pitch : precedent?.midi;
+      const midi = hauteurs.length ? hauteurs[hauteurs.length - 1].pitch + (visuel.transposition || 0) : precedent?.midi;
       if (midi === undefined) continue;
       const alteration = el.pitches?.[el.pitches.length - 1]?.accidental;
       const bemols = alteration === "flat" || (alteration !== "sharp" && bemolsArmure);
@@ -68,4 +70,19 @@ export function mesures(visuel) {
     }
   }
   return resultat.filter((m) => m.length);
+}
+
+// Cherche le décalage (en demi-tons) qui fait tenir la chanson dans l'étendue de l'ocarina,
+// en préférant peu de dièses/bémols et un petit décalage. notes : hauteurs MIDI écrites.
+const GAMME_FA = new Set([5, 7, 9, 10, 0, 2, 4]);
+export function meilleureTransposition(notes, min = 57, max = 77) {
+  if (!notes.length) return 0;
+  let meilleur = null;
+  for (let t = -12; t <= 12; t++) {
+    const hors = notes.filter((m) => m + t < min || m + t > max).length;
+    const alterees = notes.filter((m) => !GAMME_FA.has((((m + t) % 12) + 12) % 12)).length;
+    const cout = hors * 100 + alterees + Math.abs(t) * 0.3 + (t % 12 === 0 ? 0 : 2);
+    if (!meilleur || cout < meilleur.cout) meilleur = { t, cout, hors };
+  }
+  return meilleur.t;
 }

@@ -1,5 +1,5 @@
-import { el } from "../outils.js?v=18";
-import * as synchro from "../synchro.js?v=18";
+import { el } from "../outils.js?v=19";
+import * as synchro from "../synchro.js?v=19";
 
 const LIEN_CLE = "https://github.com/settings/tokens/new?scopes=gist&description=Ocarina%20Studio";
 const FORMAT = new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" });

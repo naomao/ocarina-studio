@@ -1,13 +1,13 @@
-import { el, boutonConfirmation } from "../outils.js?v=18";
-import * as stock from "../stockage.js?v=18";
-import { champDossier } from "./dossier.js?v=18";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=18";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=18";
-import { dessinOcarina } from "../dessin.js?v=18";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=18";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=18";
-import { cellule } from "./cellules.js?v=18";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=18";
+import { el, boutonConfirmation } from "../outils.js?v=19";
+import * as stock from "../stockage.js?v=19";
+import { champDossier } from "./dossier.js?v=19";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=19";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=19";
+import { dessinOcarina } from "../dessin.js?v=19";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=19";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=19";
+import { cellule } from "./cellules.js?v=19";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=19";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -57,7 +57,7 @@ export function vueChanson(racine, id) {
     grille.hidden = style === "portee";
     // Le titre est déjà en haut de la page : on ne le répète pas sur la portée.
     const abcAffiche = chanson.abc.replace(/^[TCSNZH]:.*(\r?\n|$)/gm, "");
-    visuel = preparer(abcAffiche, portee, { add_classes: true });
+    visuel = preparer(abcAffiche, portee, { add_classes: true, visualTranspose: chanson.transposition || 0 });
     notes = mesures(visuel);
     grille.replaceChildren(
       ...notes.map((m, i) =>
@@ -74,9 +74,13 @@ export function vueChanson(racine, id) {
     infos.textContent = `Tempo ${qpm} · mesure ${mes.num}/${mes.den}`;
     const hors = notes.flat().filter((n) => n.type === "note" && !dansEtendue(n.midi)).length;
     alerte.hidden = !hors;
-    alerte.textContent = hors
-      ? `${hors} note${hors > 1 ? "s sont" : " est"} hors de l'étendue de ton ocarina (La grave à Fa aigu) : elle${hors > 1 ? "s" : ""} apparai${hors > 1 ? "ssent" : "t"} en rouge.`
-      : "";
+    alerte.replaceChildren();
+    if (hors) {
+      alerte.append(`${hors} note${hors > 1 ? "s sont" : " est"} hors de l'étendue de ton ocarina (La grave à Fa aigu) : elle${hors > 1 ? "s" : ""} apparai${hors > 1 ? "ssent" : "t"} en rouge. `);
+      const t = meilleureTransposition(notes.flat().filter((n) => n.type === "note").map((n) => n.midi - (chanson.transposition || 0)));
+      if (t !== (chanson.transposition || 0)) alerte.append(el("button", { type: "button", text: "🎯 Adapter à mon ocarina", onclick: () => changerTon(t) }));
+    }
+    choixTon.value = String(chanson.transposition || 0);
     lecteur?.arreter();
     lecteur = new Lecteur(visuel, { surNote: surligner, surFin: finLecture });
     arreterKaraoke();
@@ -429,6 +433,52 @@ export function vueChanson(racine, id) {
   );
   afficherMode();
 
+  // --- Tonalité : jouer la chanson plus haut ou plus bas (pour qu'elle tienne sur l'ocarina). ---
+  function texteTon(t) {
+    if (t === 0) return "Tonalité d'origine";
+    if (Math.abs(t) === 12) return t > 0 ? "Une octave plus aigu" : "Une octave plus grave";
+    return `${t > 0 ? "+" : ""}${t} demi-ton${Math.abs(t) > 1 ? "s" : ""} (${t > 0 ? "plus aigu" : "plus grave"})`;
+  }
+  const choixTon = el("select", { "aria-label": "Tonalité" },
+    Array.from({ length: 25 }, (_, i) => 12 - i).map((t) => el("option", { value: t, text: texteTon(t) })));
+  function changerTon(t) {
+    chanson.transposition = t;
+    stock.mettreAJour(chanson.id, { transposition: t || undefined });
+    enLecture && finLecture();
+    construire();
+  }
+  choixTon.addEventListener("change", () => changerTon(+choixTon.value));
+  const boutonAdapter = el("button", { type: "button", text: "🎯 Adapter à mon ocarina", onclick: () => {
+    const t = meilleureTransposition(notes.flat().filter((n) => n.type === "note").map((n) => n.midi - (chanson.transposition || 0)));
+    changerTon(t);
+  } });
+
+  // --- Mode pupitre : grand affichage, écran toujours allumé. ---
+  let verrouEcran = null;
+  async function pupitre(actif) {
+    document.body.classList.toggle("mode-pupitre", actif);
+    boutonPupitre.textContent = actif ? "✕ Quitter le pupitre" : "🖥 Mode pupitre";
+    if (actif) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      try {
+        verrouEcran = await navigator.wakeLock?.request("screen");
+      } catch {}
+      window.scrollTo(0, 0);
+    } else {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      verrouEcran?.release?.().catch(() => {});
+      verrouEcran = null;
+    }
+  }
+  const boutonPupitre = el("button", { type: "button", class: "bouton-pupitre", text: "🖥 Mode pupitre", onclick: () => pupitre(!document.body.classList.contains("mode-pupitre")) });
+  const quitterPlein = () => {
+    if (!document.fullscreenElement && document.body.classList.contains("mode-pupitre")) pupitre(false);
+  };
+  document.addEventListener("fullscreenchange", quitterPlein);
+  const boutonImprimer = el("button", { type: "button", text: "🖨 Imprimer", onclick: () => window.print() });
+  const barreOutils = el("div", { class: "outils-chanson" },
+    el("label", { class: "ton" }, "🎼 ", choixTon), boutonAdapter, boutonPupitre, boutonImprimer);
+
   const onglets = el("div", { class: "onglets", role: "tablist" },
     STYLES.map((s) =>
       el("button", {
@@ -478,14 +528,13 @@ export function vueChanson(racine, id) {
     el(
       "section",
       { class: "page-chanson" },
-      el("p", {}, el("a", {
+      el("p", { class: "hors-pupitre" }, el("a", {
         href: chanson.dossier ? `#/dossier/${encodeURIComponent(chanson.dossier)}` : "#/",
         text: "← " + (chanson.dossier ? chanson.dossier.split("/").pop() : "Bibliothèque"),
       })),
       el("h2", { text: stock.titreDepuisAbc(chanson.abc) }),
       el("p", { class: "compositeur", text: stock.compositeurDepuisAbc(chanson.abc) }),
-      pratique.element,
-      rangement,
+      el("div", { class: "hors-pupitre" }, pratique.element, rangement),
       el("div", { class: "commandes" },
         boutonJouer,
         choixInstrument,
@@ -496,14 +545,14 @@ export function vueChanson(racine, id) {
       ),
       zoneBoucle,
       zoneKaraoke,
+      barreOutils,
       infos,
       onglets,
       alerte,
       portee,
       grille,
-      blocNotes(chanson),
-      enregistrements.element,
-      el("details", { class: "edition" },
+      el("div", { class: "hors-pupitre" }, blocNotes(chanson), enregistrements.element),
+      el("details", { class: "edition hors-pupitre" },
         el("summary", { text: "Modifier la partition (ABC)" }),
         editeur,
         el("div", { class: "actions" },
@@ -534,6 +583,8 @@ export function vueChanson(racine, id) {
     lecteur?.arreter();
     metronome.arreter();
     arreterKaraoke();
+    if (document.body.classList.contains("mode-pupitre")) pupitre(false);
+    document.removeEventListener("fullscreenchange", quitterPlein);
     pratique.nettoyer();
     enregistrements.nettoyer();
   };

@@ -1,15 +1,15 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=18";
-import { vueAjouter } from "./vues/ajouter.js?v=18";
-import { vueChanson } from "./vues/chanson.js?v=18";
-import { vueDoigtes } from "./vues/doigtes.js?v=18";
-import { vueJournal } from "./vues/journal.js?v=18";
-import { vueAccordeur } from "./vues/accordeur.js?v=18";
-import { vueDoublons } from "./vues/doublons.js?v=18";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=18";
-import { vueEntrainement } from "./vues/entrainement.js?v=18";
-import { vueReglages } from "./vues/reglages.js?v=18";
-import * as synchro from "./synchro.js?v=18";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=18";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=19";
+import { vueAjouter } from "./vues/ajouter.js?v=19";
+import { vueChanson } from "./vues/chanson.js?v=19";
+import { vueDoigtes } from "./vues/doigtes.js?v=19";
+import { vueJournal } from "./vues/journal.js?v=19";
+import { vueAccordeur } from "./vues/accordeur.js?v=19";
+import { vueDoublons } from "./vues/doublons.js?v=19";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=19";
+import { vueEntrainement } from "./vues/entrainement.js?v=19";
+import { vueReglages } from "./vues/reglages.js?v=19";
+import * as synchro from "./synchro.js?v=19";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=19";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};

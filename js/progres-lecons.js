@@ -1,6 +1,6 @@
 // Progrès dans les leçons : notes vérifiées, meilleurs scores des exercices, leçons terminées.
 // Chaque leçon porte sa date de modification (« maj ») pour la synchro entre appareils.
-import { LECONS } from "./lecons.js?v=18";
+import { LECONS } from "./lecons.js?v=19";
 
 const CLE = "ocarina-studio.lecons";
 export const REUSSITE = 80; // score minimum pour réussir un exercice

@@ -39,7 +39,7 @@ export class Lecteur {
     this.arreter();
     contexteAudio();
     const synth = new ABCJS.synth.CreateSynth();
-    const options = { program: instrument, midiTranspose: 12, qpm, chordsOff: true };
+    const options = { program: instrument, midiTranspose: 12 + (this.visuel.transposition || 0), qpm, chordsOff: true };
     const intro = metronome && !boucle;
     if (metronome) Object.assign(options, { drum: motifBatterie(mesure), drumBars: 1, drumIntro: intro ? 1 : 0 });
     await synth.init({ visualObj: this.visuel, options });

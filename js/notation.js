@@ -1,5 +1,5 @@
 // Conversions d'une hauteur MIDI (note écrite) vers les différentes notations.
-import { NOTES } from "./notes.js?v=15";
+import { NOTES } from "./notes.js?v=17";
 
 const SOLFEGE = ["Do", "Do♯", "Ré", "Ré♯", "Mi", "Fa", "Fa♯", "Sol", "Sol♯", "La", "La♯", "Si"];
 const SOLFEGE_BEMOLS = ["Do", "Ré♭", "Ré", "Mi♭", "Mi", "Fa", "Sol♭", "Sol", "La♭", "La", "Si♭", "Si"];

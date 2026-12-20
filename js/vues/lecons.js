@@ -1,0 +1,338 @@
+// Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
+import { el } from "../outils.js?v=17";
+import { LECONS, trouverLecon } from "../lecons.js?v=17";
+import * as progres from "../progres-lecons.js?v=17";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=17";
+import { dessinOcarina } from "../dessin.js?v=17";
+import { creerVerificateur } from "../verif.js?v=17";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=17";
+import { cellule } from "./cellules.js?v=17";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=17";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=17";
+import { ecouterMicro } from "../hauteur.js?v=17";
+
+function barre(faites, total) {
+  const pc = total ? Math.round((100 * faites) / total) : 0;
+  return el("div", { class: "barre-progres", role: "progressbar", "aria-valuenow": pc, "aria-valuemin": 0, "aria-valuemax": 100 },
+    el("span", { style: `width:${pc}%` }));
+}
+
+export function vueLecons(racine) {
+  const conseillee = progres.prochaineLecon();
+  racine.replaceChildren(
+    el("h2", { text: "Leçons" }),
+    el("p", { class: "aide", text: "Un parcours pas à pas : à chaque leçon, de nouvelles notes à vérifier au micro, puis des petits exercices. Un exercice est réussi à partir de 80 %." }),
+    el("ol", { class: "liste-lecons" },
+      LECONS.map((l, i) => {
+        const p = progres.de(l.id);
+        const { faites, total } = progres.avancement(l, p);
+        return el("li", {}, el("a", { href: `#/lecons/${l.id}`, class: `carte-lecon${p.terminee ? " terminee" : ""}` },
+          el("span", { class: "numero-lecon", text: p.terminee ? "✓" : String(i + 1) }),
+          el("span", { class: "corps" },
+            el("span", { class: "titre", text: l.titre }, conseillee === l ? el("span", { class: "badge statut-en-cours", text: "À faire maintenant" }) : null),
+            barre(faites, total),
+            el("span", { class: "detail", text: `${faites} étape${faites > 1 ? "s" : ""} sur ${total}` }))));
+      })),
+    conseillee ? null : el("p", { class: "conseil", text: "🎉 Tu as terminé toutes les leçons ! Tu connais maintenant toute l'étendue de ton ocarina." }),
+  );
+}
+
+export function vueLecon(racine, id) {
+  const lecon = trouverLecon(id);
+  if (!lecon) {
+    racine.replaceChildren(el("p", {}, "Leçon introuvable. ", el("a", { href: "#/lecons", text: "Retour aux leçons" })));
+    return () => {};
+  }
+  const index = LECONS.indexOf(lecon);
+  const suivante = LECONS[index + 1];
+  const verif = creerVerificateur();
+  let arretActif = null; // arrête l'exercice en cours (micro ou écoute)
+  function arreterTout() {
+    verif.arreter();
+    arretActif?.();
+    arretActif = null;
+  }
+
+  const etat = el("div", { class: "etat-lecon" });
+  function majEtat() {
+    const p = progres.de(lecon.id);
+    const { faites, total } = progres.avancement(lecon, p);
+    etat.replaceChildren(
+      barre(faites, total),
+      el("p", { class: "detail", text: p.terminee ? "✓ Leçon terminée, bravo !" : `${faites} étape${faites > 1 ? "s" : ""} sur ${total}` }),
+    );
+    finLecon.hidden = !p.terminee;
+  }
+  const finLecon = el("div", { class: "fin-lecon conseil", hidden: true },
+    el("p", { text: "🎉 Leçon terminée ! " }),
+    suivante ? el("a", { href: `#/lecons/${suivante.id}`, class: "bouton principal", text: `Leçon suivante : ${suivante.titre} →` })
+      : el("a", { href: "#/", class: "bouton principal", text: "Retour à mes chansons" }));
+
+  // --- Les nouvelles notes ---
+  const cartesNotes = lecon.notes.map((midi) => {
+    const n = NOTES.find((x) => x.midi === midi);
+    const sortie = el("p", { class: "verif" });
+    const ok = !!progres.de(lecon.id).notes[midi];
+    const carte = el("li", { class: `carte${ok ? " reussie" : ""}` },
+      el("div", { class: "tete" }, el("span", { class: "solfege", text: n.solfege }), el("span", { class: "stl", text: n.stl })),
+      el("div", { class: "lettre", text: `${n.lettre} · ${n.id}` }),
+      dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
+      n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
+      el("div", { class: "boutons-carte" },
+        el("button", { type: "button", class: "ecouter", text: "▶ Écouter", onclick: () => jouerSon(midi) }),
+        el("button", { type: "button", class: "verifier", text: "🎤 Vérifier", onclick: () => {
+          arretActif?.();
+          arretActif = null;
+          verif.ecouter({ note: n, carte, sortie, quandJuste: () => {
+            progres.noteVerifiee(lecon, midi);
+            majEtat();
+          } });
+        } })),
+      sortie);
+    if (ok) sortie.textContent = "✓ Déjà vérifiée";
+    return carte;
+  });
+
+  const exercices = lecon.exercices.map((ex) =>
+    ex.type === "tenue" ? exerciceTenue(lecon, ex, { prendre, quandReussi: majEtat }) : exerciceMelodie(lecon, ex, { prendre, quandReussi: majEtat }));
+
+  // Un seul exercice actif à la fois (le micro et le son sont partagés).
+  function prendre(arret) {
+    arreterTout();
+    arretActif = arret;
+  }
+
+  racine.replaceChildren(el("section", { class: "page-lecon" },
+    el("p", {}, el("a", { href: "#/lecons", text: "← Leçons" })),
+    el("h2", { text: `Leçon ${index + 1} · ${lecon.titre}` }),
+    etat,
+    el("div", { class: "intro-lecon" }, lecon.intro.map((t) => el("p", { text: t }))),
+    lecon.notes.length ? [
+      el("h3", { text: lecon.notes.length > 1 ? "Les nouvelles notes" : "La nouvelle note" }),
+      el("p", { class: "aide", text: "Regarde le doigté, écoute la note, puis clique sur « Vérifier » et tiens-la une demi-seconde." }),
+      el("ul", { class: "grille-doigtes" }, cartesNotes),
+    ] : null,
+    el("h3", { text: "Exercices" }),
+    el("div", { class: "exercices" }, exercices.map((e) => e.element)),
+    finLecon,
+  ));
+  majEtat();
+  return arreterTout;
+}
+
+function jouerSon(midiEcrit, duree = 1.2) {
+  const ctx = contexteAudio();
+  const osc = ctx.createOscillator();
+  const vol = ctx.createGain();
+  osc.frequency.value = 440 * 2 ** ((midiEcrit + DECALAGE_OCTAVE_SON - 69) / 12);
+  const t = ctx.currentTime;
+  vol.gain.setValueAtTime(0, t);
+  vol.gain.linearRampToValueAtTime(0.3, t + 0.05);
+  vol.gain.setValueAtTime(0.3, t + duree - 0.2);
+  vol.gain.linearRampToValueAtTime(0, t + duree);
+  osc.connect(vol).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + duree + 0.05);
+}
+
+function enTeteExercice(lecon, ex) {
+  const score = progres.de(lecon.id).exercices[ex.id];
+  const badge = el("span", { class: "badge-ex" });
+  const maj = (s) => {
+    badge.textContent = s === undefined ? "" : s >= progres.REUSSITE ? `✓ ${s} %` : `${s} %`;
+    badge.className = `badge-ex${s >= progres.REUSSITE ? " ok" : ""}`;
+  };
+  maj(score);
+  return { titre: el("h4", {}, ex.titre, " ", badge), maj };
+}
+
+// Exercice mélodie : on écoute, puis on joue à son rythme (karaoké simple).
+function exerciceMelodie(lecon, ex, { prendre, quandReussi }) {
+  const { titre, maj } = enTeteExercice(lecon, ex);
+  const portee = el("div", { class: "portee" });
+  const grille = el("div", { class: "grille style-combine" });
+  const direct = el("p", { class: "kara-direct" });
+  const resultat = el("p", { class: "kara-resultat", role: "status" });
+  const element = el("div", { class: "exercice" }, titre, portee, grille, direct, resultat);
+  const abcAffiche = ex.abc.replace(/^[TCSNZH]:.*(\r?\n|$)/gm, "");
+  const visuel = preparer(abcAffiche, portee, { add_classes: true, staffwidth: 520 });
+  const parMesure = mesures(visuel);
+  grille.append(...parMesure.map((m, i) => el("div", { class: "mesure", dataset: { mesure: i } }, m.map((n) => cellule(n, "combine")))));
+  const toutes = parMesure.flatMap((m, i) => m.map((n) => ({ ...n, mesure: i })));
+  let karaoke = null;
+  let lecteur = null;
+
+  const elementsPortee = (note) => {
+    const e = visuel.getElementFromChar?.(note.startChar);
+    return e?.abselem?.elemset ? [...e.abselem.elemset] : [];
+  };
+  const colorer = (note, classe) => {
+    grille.querySelector(`[data-sc="${note.startChar}"]`)?.classList.add(classe);
+    for (const e of elementsPortee(note)) e.classList?.add(classe);
+  };
+  const nettoyer = (...classes) => element.querySelectorAll(classes.map((c) => "." + c).join(",")).forEach((e) => e.classList.remove(...classes));
+
+  const boutonEcouter = el("button", { type: "button", text: "▶ Écouter" });
+  const boutonJouer = el("button", { type: "button", class: "principal", text: "🎤 Jouer" });
+  const boutonPasser = el("button", { type: "button", text: "Passer cette note", hidden: true, onclick: () => karaoke?.passer() });
+
+  function stop() {
+    karaoke?.arreter();
+    karaoke = null;
+    lecteur?.arreter();
+    lecteur = null;
+    boutonJouer.textContent = "🎤 Jouer";
+    boutonEcouter.textContent = "▶ Écouter";
+    boutonPasser.hidden = true;
+    nettoyer("joue");
+  }
+
+  boutonEcouter.addEventListener("click", async () => {
+    if (lecteur) return stop();
+    prendre(stop);
+    lecteur = new Lecteur(visuel, {
+      surNote: (ev) => {
+        nettoyer("joue");
+        for (const g of ev.elements || []) for (const e of g) e.classList.add("joue");
+        grille.querySelector(`[data-sc="${ev.startChar}"]`)?.classList.add("joue");
+      },
+      surFin: stop,
+    });
+    boutonEcouter.textContent = "■ Arrêter";
+    try {
+      await lecteur.jouer({ qpm: tempoQpm(visuel), instrument: 79, metronome: false, mesure: { num: 4, den: 4 } });
+    } catch {
+      resultat.textContent = "Impossible de lancer l'écoute (connexion internet nécessaire pour charger le son).";
+      stop();
+    }
+  });
+
+  boutonJouer.addEventListener("click", async () => {
+    if (karaoke) return stop();
+    prendre(stop);
+    nettoyer("kara-juste", "kara-faux", "kara-erreur");
+    let justes = 0;
+    let jugees = 0;
+    karaoke = new KaraokeSimple(toutes, {
+      surCourante(a) {
+        nettoyer("joue");
+        colorer(a.note, "joue");
+      },
+      surEcoute(m, note) {
+        if (!m) return (direct.textContent = "Joue la note surlignée…");
+        const juste = Math.abs(m.midi - DECALAGE_OCTAVE_SON - note.midi) <= TOLERANCE;
+        direct.textContent = juste ? "✓ C'est la bonne note" : "✗ Ce n'est pas encore la bonne note";
+        direct.className = `kara-direct ${juste ? "ok" : "ko"}`;
+      },
+      surErreur(a) {
+        colorer(a.note, "kara-erreur");
+      },
+      surJugement(a) {
+        jugees++;
+        if (a.juste) justes++;
+        const c = grille.querySelector(`[data-sc="${a.note.startChar}"]`);
+        c?.classList.remove("kara-erreur", "joue");
+        for (const e of elementsPortee(a.note)) e.classList?.remove("kara-erreur", "joue");
+        colorer(a.note, a.juste ? "kara-juste" : "kara-faux");
+      },
+      surFin(r) {
+        stop();
+        direct.textContent = "";
+        const reussi = r.score >= progres.REUSSITE;
+        resultat.textContent = `${r.score} % (${r.justes} sur ${r.total} du premier coup). ${reussi ? "Exercice réussi ! 🎉" : `Il faut ${progres.REUSSITE} % pour le réussir : réessaie, tu y es presque !`}`;
+        const p = progres.scoreExercice(lecon, ex.id, r.score);
+        maj(p.exercices[ex.id]);
+        quandReussi();
+      },
+    });
+    boutonJouer.textContent = "■ Arrêter";
+    boutonPasser.hidden = false;
+    resultat.textContent = "";
+    direct.textContent = "Joue la note surlignée, à ton rythme.";
+    try {
+      await karaoke.demarrer();
+    } catch (e) {
+      stop();
+      resultat.textContent = e.name === "NotAllowedError" ? "Le micro est bloqué : autorise-le pour ce site." : "Impossible d'utiliser le micro.";
+    }
+  });
+
+  element.insertBefore(el("div", { class: "commandes" }, boutonEcouter, boutonJouer, boutonPasser), direct);
+  return { element };
+}
+
+// Exercice note tenue : tenir une note juste pendant quelques secondes, sans s'arrêter.
+function exerciceTenue(lecon, ex, { prendre, quandReussi }) {
+  const { titre, maj } = enTeteExercice(lecon, ex);
+  const n = NOTES.find((x) => x.midi === ex.midi);
+  const jauge = el("span", { style: "width:0%" });
+  const barreTenue = el("div", { class: "barre-progres tenue" }, jauge);
+  const direct = el("p", { class: "verif" });
+  const resultat = el("p", { class: "kara-resultat", role: "status" });
+  const bouton = el("button", { type: "button", class: "principal", text: "🎤 Commencer" });
+  let couper = null;
+  let tenue = 0;
+  let horsDepuis = 0;
+  let dernier = null;
+  let fini = false;
+
+  function stop() {
+    couper?.();
+    couper = null;
+    bouton.textContent = "🎤 Commencer";
+  }
+
+  bouton.addEventListener("click", async () => {
+    if (couper) return stop();
+    prendre(stop);
+    tenue = horsDepuis = 0;
+    dernier = null;
+    fini = false;
+    jauge.style.width = "0%";
+    resultat.textContent = "";
+    bouton.textContent = "■ Arrêter";
+    direct.textContent = `Joue ${n.solfege.split(" / ")[0]} et tiens-la…`;
+    try {
+      couper = await ecouterMicro(contexteAudio(), (m, volume, t) => {
+        if (fini) return;
+        const dt = dernier === null ? 30 : Math.min(100, t - dernier);
+        dernier = t;
+        const cents = m ? Math.round((m.midi - (ex.midi + DECALAGE_OCTAVE_SON)) * 100) : null;
+        const juste = cents !== null && Math.abs(cents) <= 30;
+        if (juste) {
+          tenue += dt;
+          horsDepuis = 0;
+        } else {
+          horsDepuis += dt;
+          if (horsDepuis > 250) tenue = 0; // une petite coupure est pardonnée
+        }
+        jauge.style.width = `${Math.min(100, (100 * tenue) / (ex.secondes * 1000))}%`;
+        if (cents === null) direct.textContent = tenue ? "Continue…" : `Joue ${n.solfege.split(" / ")[0]} et tiens-la…`;
+        else if (Math.abs(cents) >= 50) direct.textContent = "Ce n'est pas la bonne note : regarde le doigté.";
+        else direct.textContent = `${(tenue / 1000).toFixed(1).replace(".", ",")} s sur ${ex.secondes} s · ${cents > 0 ? "+" : ""}${cents} cents${juste ? " ✓" : cents > 0 ? " : souffle moins fort" : " : souffle plus fort"}`;
+        direct.className = `verif ${juste ? "ok" : cents === null ? "" : "ko"}`;
+        if (tenue >= ex.secondes * 1000) {
+          fini = true;
+          stop();
+          direct.textContent = "";
+          resultat.textContent = `Bravo, ${ex.secondes} secondes bien stables ! 🎉`;
+          const p = progres.scoreExercice(lecon, ex.id, 100);
+          maj(p.exercices[ex.id]);
+          quandReussi();
+        }
+      });
+    } catch (e) {
+      stop();
+      resultat.textContent = e.name === "NotAllowedError" ? "Le micro est bloqué : autorise-le pour ce site." : "Impossible d'utiliser le micro.";
+    }
+  });
+
+  const element = el("div", { class: "exercice tenue" }, titre,
+    el("div", { class: "tenue-corps" },
+      dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
+      el("div", {},
+        el("p", { text: `Tiens ${n.solfege.split(" / ")[0]} (${n.stl}) pendant ${ex.secondes} secondes, le plus stable possible. Respire avant de commencer !` }),
+        el("div", { class: "commandes" }, el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerSon(ex.midi, 2) }), bouton),
+        barreTenue, direct, resultat)));
+  return { element };
+}

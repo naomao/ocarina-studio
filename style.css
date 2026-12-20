@@ -310,3 +310,31 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .defi-note .stl { font-size: 1rem; color: var(--doux); }
 .defi .actions button { margin: 0.4rem 0.4rem 0 0; }
 .grille-doigtes.caches svg { visibility: hidden; }
+
+/* Leçons */
+.liste-lecons { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.carte-lecon { display: flex; gap: 0.9rem; align-items: center; padding: 0.9rem 1rem; border-radius: 14px; background: var(--carte); box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-decoration: none; color: var(--encre); }
+.carte-lecon:hover { outline: 2px solid var(--accent-clair); }
+.carte-lecon .corps { flex: 1; display: flex; flex-direction: column; gap: 0.35rem; }
+.carte-lecon .titre { font-weight: 700; font-size: 1.1rem; }
+.carte-lecon .detail, .etat-lecon .detail { color: var(--doux); font-size: 0.85rem; margin: 0; }
+.numero-lecon { flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-clair); font-weight: 700; }
+.carte-lecon.terminee .numero-lecon { background: var(--ok); color: #fff; }
+.etat-lecon { max-width: 420px; margin-bottom: 0.8rem; }
+.etat-lecon .detail { margin-top: 0.3rem; }
+.intro-lecon { background: var(--carte); border-radius: 14px; padding: 0.4rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); line-height: 1.5; }
+.exercices { display: grid; gap: 1rem; }
+.exercice { background: var(--carte); border-radius: 14px; padding: 0.8rem 1rem; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.exercice h4 { margin: 0 0 0.4rem; font-size: 1.05rem; }
+.exercice .portee { max-width: 560px; }
+.badge-ex { font-size: 0.85rem; font-weight: 600; color: var(--doux); margin-left: 0.3rem; }
+.badge-ex.ok { color: var(--ok); }
+.kara-direct.ok { color: var(--ok); font-weight: 600; }
+.kara-direct.ko { color: var(--ko); font-weight: 600; }
+.tenue-corps { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.tenue-corps .ocarina { width: 160px; flex: none; }
+.tenue-corps > div { flex: 1 1 260px; }
+.barre-progres.tenue { height: 14px; margin: 0.6rem 0 0.2rem; }
+.barre-progres.tenue span { transition: width 0.1s linear; }
+.fin-lecon { margin-top: 1.2rem; }
+.fin-lecon[hidden] { display: none; }

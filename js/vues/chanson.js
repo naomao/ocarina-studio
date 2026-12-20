@@ -1,12 +1,13 @@
-import { el, boutonConfirmation } from "../outils.js?v=15";
-import * as stock from "../stockage.js?v=15";
-import { champDossier } from "./dossier.js?v=15";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=15";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=15";
-import { dessinOcarina } from "../dessin.js?v=15";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=15";
-import { Karaoke, KaraokeSimple } from "../karaoke.js?v=15";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=15";
+import { el, boutonConfirmation } from "../outils.js?v=17";
+import * as stock from "../stockage.js?v=17";
+import { champDossier } from "./dossier.js?v=17";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=17";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=17";
+import { dessinOcarina } from "../dessin.js?v=17";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=17";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=17";
+import { cellule } from "./cellules.js?v=17";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=17";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -28,55 +29,6 @@ function preferences() {
 }
 function sauverPreferences(p) {
   localStorage.setItem(PREF, JSON.stringify(p));
-}
-
-// Chiffre STL avec ses marques de durée : soulignés (croches), tirets (notes longues), point (pointée).
-function celluleStl(note) {
-  const temps = note.duree / 0.25;
-  const chiffre = note.type === "silence" ? { chiffre: "0", octave: 0 } : chiffreStl(note.midi, note.bemols);
-  const span = el("span", { class: "chiffre" });
-  span.append(el("span", { class: "point-dessus", text: chiffre.octave > 0 ? "•".repeat(chiffre.octave) : "" }));
-  span.append(el("span", { class: "valeur", text: chiffre.chiffre }));
-  span.append(el("span", { class: "point-dessous", text: chiffre.octave < 0 ? "•".repeat(-chiffre.octave) : "" }));
-  let soulignes = 0;
-  let suite = "";
-  if (temps >= 1) {
-    const entiers = Math.floor(temps + 1e-6);
-    suite = " –".repeat(entiers - 1);
-    if (temps - entiers >= 0.49) suite += " ·";
-  } else {
-    soulignes = temps > 0.4 ? 1 : 2;
-    if ([0.75, 0.375].some((v) => Math.abs(temps - v) < 0.01)) suite = " ·";
-  }
-  span.classList.add(`souligne-${soulignes}`);
-  return el("span", { class: "stl-note" }, span, suite ? el("span", { class: "duree", text: suite }) : null);
-}
-
-function cellule(note, style) {
-  const largeur = Math.max(0.5, note.duree / 0.25);
-  const attrs = { class: "note", style: `flex-grow:${largeur}`, dataset: { sc: note.startChar } };
-  if (note.type === "silence") {
-    return el("div", { ...attrs, class: "note silence" },
-      style === "stl" || style === "combine" ? celluleStl(note) : el("span", { class: "nom", text: "–" }),
-    );
-  }
-  const hors = !dansEtendue(note.midi);
-  if (hors) attrs.class += " hors-etendue";
-  if (note.lie) attrs.class += " lie";
-  const d = doigte(note.midi);
-  const dessin = () => (d ? dessinOcarina(d.ouverts) : el("span", { class: "hors", text: "hors étendue" }));
-  switch (style) {
-    case "ocarina":
-      return el("div", attrs, dessin(), el("span", { class: "nom petit", text: lettre(note.midi, note.bemols) }));
-    case "lettres":
-      return el("div", attrs, el("span", { class: "nom", text: lettre(note.midi, note.bemols) }));
-    case "solfege":
-      return el("div", attrs, el("span", { class: "nom", text: solfege(note.midi, note.bemols) }));
-    case "stl":
-      return el("div", attrs, celluleStl(note));
-    default:
-      return el("div", attrs, dessin(), el("span", { class: "nom petit", text: solfege(note.midi, note.bemols) }), celluleStl(note));
-  }
 }
 
 export function vueChanson(racine, id) {
@@ -346,7 +298,7 @@ export function vueChanson(racine, id) {
       return;
     }
     const ecrit = Math.round(m.midi) - 12;
-    const juste = attendue && Math.abs(m.midi - 12 - attendue.midi) <= 0.5;
+    const juste = attendue && Math.abs(m.midi - 12 - attendue.midi) <= TOLERANCE;
     karaJouee.textContent = `Tu joues : ${nomNote(ecrit, attendue?.bemols)}${attendue ? (juste ? " ✓" : " ✗") : ""}`;
     karaJouee.className = `kara-jouee ${attendue ? (juste ? "ok" : "ko") : ""}`;
   }

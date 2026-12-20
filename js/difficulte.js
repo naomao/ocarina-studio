@@ -1,8 +1,8 @@
 // Niveau de difficulté d'une chanson (1 à 5), calculé à partir de la partition, et notions
 // qu'elle fait travailler (pour recommander la chanson suivante).
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "./partition.js?v=15";
-import { solfege } from "./notation.js?v=15";
-import * as stock from "./stockage.js?v=15";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "./partition.js?v=17";
+import { solfege } from "./notation.js?v=17";
+import * as stock from "./stockage.js?v=17";
 
 const CLE_CACHE = "ocarina-studio.difficulte";
 const VERSION_CALCUL = 2;
@@ -123,14 +123,15 @@ export function recommandation(depuis = null) {
   const connues = new Set(maitrisees.flatMap((c) => analyser(c.abc).notions.map((x) => x.id)));
   const reference = depuis ? niveau(depuis) : Math.max(1, ...maitrisees.map(niveau));
   const candidates = chansons
-    .filter((c) => c.statut !== "maitrisee" && (!depuis || c.id !== depuis.id))
+    // On propose une chanson nouvelle : ni maîtrisée, ni déjà en cours.
+    .filter((c) => c.statut !== "maitrisee" && c.statut !== "en-cours" && (!depuis || c.id !== depuis.id))
     .map((c) => {
       const a = analyser(c.abc);
       const nouvelles = a.notions.filter((x) => !connues.has(x.id));
       const nv = niveau(c);
       const ecart = nv - reference;
       // Plus c'est bas, mieux c'est.
-      let cout = Math.abs(ecart - 0.5) * 2 + Math.abs(nouvelles.length - 1.5) + (c.statut === "en-cours" ? -0.5 : 0);
+      let cout = Math.abs(ecart - 0.5) * 2 + Math.abs(nouvelles.length - 1.5);
       if (ecart < 0) cout += 1.5;
       if (ecart > 1) cout += 3 * (ecart - 1);
       return { chanson: c, niveau: nv, nouvelles, cout };

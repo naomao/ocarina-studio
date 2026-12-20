@@ -1,9 +1,9 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=15";
-import * as stock from "../stockage.js?v=15";
-import * as journal from "../journal.js?v=15";
-import * as chrono from "../chrono.js?v=15";
-import * as diff from "../difficulte.js?v=15";
+import { el, boutonConfirmation } from "../outils.js?v=17";
+import * as stock from "../stockage.js?v=17";
+import * as journal from "../journal.js?v=17";
+import * as chrono from "../chrono.js?v=17";
+import * as diff from "../difficulte.js?v=17";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 

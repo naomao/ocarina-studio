@@ -1,12 +1,16 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=15";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=15";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=15";
+import { ecouterMicro } from "./hauteur.js?v=17";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=17";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=17";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après
-const TOLERANCE = 0.5; // demi-ton : au-delà, la note est fausse
-const PART_JUSTE = 0.5; // il faut être juste sur au moins la moitié de la note
+// Réglages indulgents : l'ocarina bouge un peu avec le souffle, et le micro a du retard.
+export const TOLERANCE = 0.65; // en demi-tons : plus près de la bonne note que de ses voisines
+const AVANCE_MS = 150; // on accepte une note jouée un peu en avance…
+const RETARD_MS = 300; // … ou un peu en retard
+const PART_JUSTE = 0.35; // juste sur au moins un tiers de la durée de la note…
+const JUSTE_MAX_MS = 400; // … et 0,4 s suffit pour les notes longues
 
 // notes : liste des notes de la partition (celles de partition.mesures(), à plat, avec leur numéro de mesure).
 export class Karaoke {
@@ -53,9 +57,10 @@ export class Karaoke {
       const n = this.parSc.get(e.startChar);
       if (!n || n.type !== "note") return;
       const fin = evs[i + 1]?.milliseconds ?? e.milliseconds + n.duree * msParRonde;
-      this.attendues.push({ note: n, ev: e, debut: e.milliseconds - this.debutMs, fin: fin - this.debutMs, total: 0, justes: 0, jouees: 0, jugee: false });
+      this.attendues.push({ note: n, ev: e, debut: e.milliseconds - this.debutMs, fin: fin - this.debutMs, justes: 0, jouees: 0, jugee: false });
     });
     this.prochaine = 0;
+    this.dernierT = undefined;
 
     // Une mesure de décompte au métronome, puis c'est parti.
     const metro = new Metronome(() => {});
@@ -80,23 +85,24 @@ export class Karaoke {
 
   mesureMicro(m) {
     if (!this.actif) return;
-    const attendue = this.t0 ? this.noteA(performance.now() - this.t0 - LATENCE_MS) : null;
+    const t = this.t0 ? performance.now() - this.t0 - LATENCE_MS : null;
+    const attendue = t !== null ? this.noteA(t) : null;
     this.rappels.surEcoute?.(m, attendue?.note || null);
-    if (!this.t0) return;
-    const t = performance.now() - this.t0 - LATENCE_MS;
-    if (attendue) {
-      // On ignore le tout début de la note (le temps de poser les doigts).
-      const attaque = Math.min(120, (attendue.fin - attendue.debut) * 0.25);
-      if (t >= attendue.debut + attaque) {
-        attendue.total++;
-        if (m) {
-          attendue.jouees++;
-          if (Math.abs(m.midi - (attendue.note.midi + DECALAGE_OCTAVE_SON)) <= TOLERANCE) attendue.justes++;
-        }
+    if (t === null) return;
+    const dt = this.dernierT === undefined ? 30 : Math.min(100, t - this.dernierT);
+    this.dernierT = t;
+    // Chaque note compte le temps passé sur sa hauteur, avec un peu de marge avant et après.
+    if (m) {
+      for (let i = this.prochaine; i < this.attendues.length; i++) {
+        const a = this.attendues[i];
+        if (t < a.debut - AVANCE_MS) break;
+        if (t > a.fin + RETARD_MS) continue;
+        if (t >= a.debut && t < a.fin) a.jouees++;
+        if (Math.abs(m.midi - (a.note.midi + DECALAGE_OCTAVE_SON)) <= TOLERANCE) a.justes += dt;
       }
     }
-    // Les notes dont le temps est passé sont jugées.
-    while (this.prochaine < this.attendues.length && this.attendues[this.prochaine].fin <= t) this.juger(this.attendues[this.prochaine++]);
+    // Les notes dont le temps (avec la marge) est passé sont jugées.
+    while (this.prochaine < this.attendues.length && this.attendues[this.prochaine].fin + RETARD_MS <= t) this.juger(this.attendues[this.prochaine++]);
   }
 
   noteA(t) {
@@ -111,8 +117,9 @@ export class Karaoke {
   juger(a) {
     if (a.jugee) return;
     a.jugee = true;
-    a.juste = a.total > 0 ? a.justes / a.total >= PART_JUSTE : false;
-    a.silence = a.jouees === 0;
+    const besoin = Math.min(JUSTE_MAX_MS, (a.fin - a.debut) * PART_JUSTE);
+    a.juste = a.justes >= besoin;
+    a.silence = a.jouees === 0 && !a.juste;
     this.rappels.surJugement?.(a);
   }
 
@@ -129,7 +136,7 @@ export class Karaoke {
       const total = this.attendues.length;
       this.arreter();
       this.rappels.surFin?.({ justes, total, score: total ? Math.round((100 * justes) / total) : 0, notes: this.attendues });
-    }, LATENCE_MS + 150);
+    }, LATENCE_MS + RETARD_MS + 50);
   }
 
   arreter() {
@@ -149,7 +156,8 @@ export class Karaoke {
 // Karaoké simple : pas de tempo. On attend que chaque note soit jouée juste avant de passer
 // à la suivante. Une note est « juste du premier coup » si aucune fausse note n'a été tenue avant.
 const TENUE_JUSTE_MS = 150; // temps à tenir la bonne note pour la valider
-const TENUE_FAUSSE_MS = 350; // une fausse note tenue aussi longtemps compte comme une erreur
+const TENUE_FAUSSE_MS = 600; // une fausse note tenue aussi longtemps compte comme une erreur
+const REPETITION_MS = 600; // note répétée : si on ne voit pas le coup de langue, on l'accepte quand même après ce temps
 
 export class KaraokeSimple {
   constructor(notes, { surCourante, surEcoute, surErreur, surJugement, surFin }) {
@@ -191,8 +199,14 @@ export class KaraokeSimple {
     // Et si la suivante est la même note, il faut d'abord la relâcher (coup de langue ou pause).
     if (this.attenteRelache) {
       const memeNote = m && Math.abs(m.midi - this.hauteurPrecedente) <= 0.5;
-      if (!m || !memeNote || volume < this.pic * 0.5) this.attenteRelache = false;
-      else {
+      this.dureeRelache = (this.dureeRelache || 0) + dt;
+      const suivanteIdentique = Math.abs(a.note.midi + DECALAGE_OCTAVE_SON - this.hauteurPrecedente) <= TOLERANCE;
+      if (!m || !memeNote || volume < this.pic * 0.7) this.attenteRelache = false;
+      else if (suivanteIdentique && this.dureeRelache >= REPETITION_MS) {
+        // Coup de langue trop discret pour le micro : on accepte la note répétée.
+        this.attenteRelache = false;
+        this.tenueJuste = TENUE_JUSTE_MS;
+      } else {
         this.pic = Math.max(this.pic, volume);
         this.rappels.surEcoute?.(m, this.attendues[this.i - 1].note);
         return;
@@ -235,6 +249,7 @@ export class KaraokeSimple {
     const suivante = this.attendues[this.i];
     this.reinitialiser();
     this.attenteRelache = true;
+    this.dureeRelache = 0;
     if (!suivante) return this.terminer();
     this.rappels.surCourante?.(suivante, this.i, this.attendues.length);
   }

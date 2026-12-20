@@ -1,13 +1,14 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=15";
-import { vueAjouter } from "./vues/ajouter.js?v=15";
-import { vueChanson } from "./vues/chanson.js?v=15";
-import { vueDoigtes } from "./vues/doigtes.js?v=15";
-import { vueJournal } from "./vues/journal.js?v=15";
-import { vueAccordeur } from "./vues/accordeur.js?v=15";
-import { vueDoublons } from "./vues/doublons.js?v=15";
-import { vueReglages } from "./vues/reglages.js?v=15";
-import * as synchro from "./synchro.js?v=15";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=15";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=17";
+import { vueAjouter } from "./vues/ajouter.js?v=17";
+import { vueChanson } from "./vues/chanson.js?v=17";
+import { vueDoigtes } from "./vues/doigtes.js?v=17";
+import { vueJournal } from "./vues/journal.js?v=17";
+import { vueAccordeur } from "./vues/accordeur.js?v=17";
+import { vueDoublons } from "./vues/doublons.js?v=17";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=17";
+import { vueReglages } from "./vues/reglages.js?v=17";
+import * as synchro from "./synchro.js?v=17";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=17";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -27,6 +28,8 @@ function router() {
   else if (page === "doigtes") nettoyer = vueDoigtes(racine) || nettoyer;
   else if (page === "doublons") vueDoublons(racine);
   else if (page === "en-cours") vueEnCours(racine);
+  else if (page === "lecons" && param) nettoyer = vueLecon(racine, decodeURIComponent(param)) || nettoyer;
+  else if (page === "lecons") vueLecons(racine);
   else if (page === "reglages") nettoyer = vueReglages(racine) || nettoyer;
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;

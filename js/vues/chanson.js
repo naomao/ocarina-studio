@@ -1,11 +1,12 @@
-import { el, boutonConfirmation } from "../outils.js?v=13";
-import * as stock from "../stockage.js?v=13";
-import { champDossier } from "./dossier.js?v=13";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=13";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=13";
-import { dessinOcarina } from "../dessin.js?v=13";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=13";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=13";
+import { el, boutonConfirmation } from "../outils.js?v=14";
+import * as stock from "../stockage.js?v=14";
+import { champDossier } from "./dossier.js?v=14";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=14";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=14";
+import { dessinOcarina } from "../dessin.js?v=14";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=14";
+import { Karaoke } from "../karaoke.js?v=14";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=14";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -20,7 +21,7 @@ const PREF = "ocarina-studio.preferences";
 
 function preferences() {
   try {
-    return { style: "combine", instrument: 79, vitesse: 100, metronome: false, ...JSON.parse(localStorage.getItem(PREF) || "{}") };
+    return { style: "combine", instrument: 79, vitesse: 100, metronome: false, karaokeClic: true, karaokeMelodie: false, ...JSON.parse(localStorage.getItem(PREF) || "{}") };
   } catch {
     return { style: "combine", instrument: 79, vitesse: 100, metronome: false };
   }
@@ -126,6 +127,7 @@ export function vueChanson(racine, id) {
       : "";
     lecteur?.arreter();
     lecteur = new Lecteur(visuel, { surNote: surligner, surFin: finLecture });
+    arreterKaraoke();
   }
 
   function surligner(ev) {
@@ -153,6 +155,7 @@ export function vueChanson(racine, id) {
       return;
     }
     metronome.arreter();
+    arreterKaraoke();
     boutonMetro.textContent = "Métronome seul";
     enLecture = true;
     boutonJouer.textContent = "■ Arrêter";
@@ -256,6 +259,162 @@ export function vueChanson(racine, id) {
     el("span", { text: " à " }), finBoucle,
     el("span", { class: "detail", text: "Astuce : coche la boucle, puis clique sur la première et la dernière mesure du passage." }));
 
+  // --- Karaoké : on joue, le micro écoute, les notes deviennent vertes ou rouges. ---
+  let karaoke = null;
+  const boutonKaraoke = el("button", { type: "button", class: "principal", text: "🎤 Jouer en karaoké" });
+  const caseClic = el("input", { type: "checkbox", checked: prefs.karaokeClic });
+  const caseMelodie = el("input", { type: "checkbox", checked: prefs.karaokeMelodie });
+  caseClic.addEventListener("change", () => { prefs.karaokeClic = caseClic.checked; sauverPreferences(prefs); });
+  caseMelodie.addEventListener("change", () => { prefs.karaokeMelodie = caseMelodie.checked; sauverPreferences(prefs); });
+  const karaAttendue = el("span", { class: "kara-attendue" });
+  const karaJouee = el("span", { class: "kara-jouee" });
+  const karaCompte = el("span", { class: "kara-compte" });
+  const karaDirect = el("div", { class: "kara-direct", hidden: true }, karaAttendue, karaJouee, karaCompte);
+  const karaResultat = el("div", { class: "kara-resultat", role: "status" });
+  const karaMeilleur = el("p", { class: "kara-meilleur" });
+  let justesEnDirect = 0;
+  let jugeesEnDirect = 0;
+
+  function afficherMeilleur() {
+    const k = chanson.karaoke;
+    karaMeilleur.textContent = k?.meilleur !== undefined ? `🏆 Meilleur score : ${k.meilleur} %` : "";
+  }
+
+  function nettoyerCouleurs() {
+    racine.querySelectorAll(".kara-juste, .kara-faux").forEach((e) => e.classList.remove("kara-juste", "kara-faux"));
+  }
+
+  function arreterKaraoke() {
+    if (!karaoke) return;
+    karaoke.arreter();
+    karaoke = null;
+    boutonKaraoke.textContent = "🎤 Jouer en karaoké";
+    karaDirect.hidden = true;
+    racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
+  }
+
+  function nomNote(midi, bemols = false) {
+    return `${solfege(midi, bemols)} (${chiffreStl(midi, bemols).chiffre})`;
+  }
+
+  boutonKaraoke.addEventListener("click", async () => {
+    if (karaoke) {
+      arreterKaraoke();
+      karaResultat.replaceChildren(el("p", { text: "Karaoké arrêté." }));
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      karaResultat.replaceChildren(el("p", { text: "Le micro n'est pas disponible dans ce navigateur." }));
+      return;
+    }
+    lecteur.arreter();
+    finLecture();
+    metronome.arreter();
+    boutonMetro.textContent = "Métronome seul";
+    nettoyerCouleurs();
+    justesEnDirect = jugeesEnDirect = 0;
+    const boucle = caseBoucle.checked ? bornesBoucle() : null;
+    const toutes = notes.flatMap((m, i) => m.map((n) => ({ ...n, mesure: i })));
+    karaoke = new Karaoke(visuel, toutes, {
+      surNote: surligner,
+      surEcoute(m, attendue) {
+        karaAttendue.textContent = attendue ? `À jouer : ${nomNote(attendue.midi, attendue.bemols)}` : "À jouer : …";
+        if (!m) {
+          karaJouee.textContent = "Tu joues : –";
+          karaJouee.className = "kara-jouee";
+          return;
+        }
+        const ecrit = Math.round(m.midi) - 12;
+        const juste = attendue && Math.abs(m.midi - 12 - attendue.midi) <= 0.5;
+        karaJouee.textContent = `Tu joues : ${nomNote(ecrit, attendue?.bemols)}${attendue ? (juste ? " ✓" : " ✗") : ""}`;
+        karaJouee.className = `kara-jouee ${attendue ? (juste ? "ok" : "ko") : ""}`;
+      },
+      surJugement(a) {
+        jugeesEnDirect++;
+        if (a.juste) justesEnDirect++;
+        karaCompte.textContent = `${justesEnDirect} juste${justesEnDirect > 1 ? "s" : ""} sur ${jugeesEnDirect}`;
+        const classe = a.juste ? "kara-juste" : "kara-faux";
+        grille.querySelector(`[data-sc="${a.note.startChar}"]`)?.classList.add(classe);
+        for (const groupe of a.ev.elements || []) for (const e of groupe) e.classList.add(classe);
+      },
+      surFin(r) {
+        karaoke = null;
+        boutonKaraoke.textContent = "🎤 Rejouer en karaoké";
+        karaDirect.hidden = true;
+        racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
+        afficherResultat(r, boucle);
+      },
+    });
+    boutonKaraoke.textContent = "■ Arrêter le karaoké";
+    karaResultat.replaceChildren(el("p", { text: "Prépare-toi : une mesure de décompte, puis joue !" }));
+    karaDirect.hidden = false;
+    karaCompte.textContent = "";
+    try {
+      await karaoke?.demarrer({
+        qpm: Math.round((tempoQpm(visuel) * prefs.vitesse) / 100),
+        mesure: lireMesure(visuel),
+        clic: caseClic.checked,
+        melodie: caseMelodie.checked ? { instrument: prefs.instrument } : null,
+        boucle,
+      });
+    } catch (e) {
+      console.error(e);
+      arreterKaraoke();
+      karaResultat.replaceChildren(el("p", { text: e.name === "NotAllowedError"
+        ? "Le micro est bloqué : autorise-le pour ce site (sur iPhone : Réglages › Safari › Micro)."
+        : "Impossible de démarrer le karaoké (micro, ou connexion internet pour la mélodie)." }));
+    }
+  });
+
+  function afficherResultat(r, boucle) {
+    const ratees = r.notes.filter((a) => !a.juste);
+    const silences = ratees.filter((a) => a.silence).length;
+    const mesuresRatees = [...new Set(ratees.map((a) => a.note.mesure))].sort((a, b) => a - b);
+    const bravo = r.score >= 95 ? "Parfait ! 🎉" : r.score >= 80 ? "Très bien ! 👏" : r.score >= 50 ? "Bien, continue comme ça 🙂" : "Courage, ça vient avec la pratique 💪";
+    const blocs = [
+      el("p", { class: "kara-score" }, el("strong", { text: `${r.score} %` }), ` (${r.justes} notes justes sur ${r.total}). ${bravo}`),
+    ];
+    if (silences >= 3 && silences >= ratees.length / 2) {
+      blocs.push(el("p", { class: "detail", text: `${silences} notes n'ont pas été entendues : rapproche-toi du micro ou joue un peu plus fort.` }));
+    }
+    if (!boucle) {
+      const k = chanson.karaoke || {};
+      const record = k.meilleur === undefined || r.score > k.meilleur;
+      chanson.karaoke = { meilleur: record ? r.score : k.meilleur, dernier: r.score, date: new Date().toISOString() };
+      stock.mettreAJour(chanson.id, { karaoke: chanson.karaoke });
+      if (record && k.meilleur !== undefined) blocs.push(el("p", { text: "🏆 Nouveau record !" }));
+      afficherMeilleur();
+    }
+    if (mesuresRatees.length && mesuresRatees.length < notes.length) {
+      const premiere = mesuresRatees[0];
+      blocs.push(el("p", {},
+        `À retravailler : mesure${mesuresRatees.length > 1 ? "s" : ""} ${mesuresRatees.slice(0, 8).map((m) => m + 1).join(", ")}${mesuresRatees.length > 8 ? "…" : ""}. `,
+        el("button", { type: "button", text: `🔁 Travailler la mesure ${premiere + 1} en boucle`, onclick: () => {
+          caseBoucle.checked = true;
+          debutBoucle.value = String(premiere + 1);
+          finBoucle.value = String(Math.min(notes.length, premiere + 2));
+          clicBoucle = 0;
+          marquerBoucle();
+          zoneBoucle.scrollIntoView({ block: "center", behavior: "smooth" });
+        } })));
+    }
+    karaResultat.replaceChildren(...blocs);
+  }
+
+  const zoneKaraoke = el("details", { class: "karaoke" },
+    el("summary", { text: "🎤 Karaoké : joue et vois tes notes justes" }),
+    el("p", { class: "detail", text: "Le micro écoute ton ocarina pendant que la partition défile : chaque note devient verte si elle est juste, rouge sinon. La vitesse et la boucle choisies ci-dessus sont utilisées." }),
+    el("div", { class: "commandes" },
+      boutonKaraoke,
+      el("label", { class: "case" }, caseClic, " Clic du métronome"),
+      el("label", { class: "case" }, caseMelodie, " Entendre la mélodie (avec des écouteurs)"),
+    ),
+    karaMeilleur,
+    karaDirect,
+    karaResultat,
+  );
+  afficherMeilleur();
+
   const onglets = el("div", { class: "onglets", role: "tablist" },
     STYLES.map((s) =>
       el("button", {
@@ -322,6 +481,7 @@ export function vueChanson(racine, id) {
         temoins,
       ),
       zoneBoucle,
+      zoneKaraoke,
       infos,
       onglets,
       alerte,
@@ -359,6 +519,7 @@ export function vueChanson(racine, id) {
   return () => {
     lecteur?.arreter();
     metronome.arreter();
+    arreterKaraoke();
     pratique.nettoyer();
     enregistrements.nettoyer();
   };

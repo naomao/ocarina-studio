@@ -1,13 +1,13 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=13";
-import { vueAjouter } from "./vues/ajouter.js?v=13";
-import { vueChanson } from "./vues/chanson.js?v=13";
-import { vueDoigtes } from "./vues/doigtes.js?v=13";
-import { vueJournal } from "./vues/journal.js?v=13";
-import { vueAccordeur } from "./vues/accordeur.js?v=13";
-import { vueDoublons } from "./vues/doublons.js?v=13";
-import { vueReglages } from "./vues/reglages.js?v=13";
-import * as synchro from "./synchro.js?v=13";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=13";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=14";
+import { vueAjouter } from "./vues/ajouter.js?v=14";
+import { vueChanson } from "./vues/chanson.js?v=14";
+import { vueDoigtes } from "./vues/doigtes.js?v=14";
+import { vueJournal } from "./vues/journal.js?v=14";
+import { vueAccordeur } from "./vues/accordeur.js?v=14";
+import { vueDoublons } from "./vues/doublons.js?v=14";
+import { vueReglages } from "./vues/reglages.js?v=14";
+import * as synchro from "./synchro.js?v=14";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=14";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};

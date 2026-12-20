@@ -74,7 +74,7 @@ button:disabled { opacity: 0.6; }
 .onglet.actif { background: var(--encre); color: #fff; border-color: var(--encre); }
 
 .portee { background: var(--carte); border-radius: 12px; padding: 0.4rem; margin-bottom: 0.8rem; }
-.portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--ko); }
+.portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--accent); }
 
 .grille { display: flex; flex-wrap: wrap; gap: 0.6rem 0; }
 .mesure {
@@ -276,3 +276,19 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .reglages .connexion .champ { flex: 1 1 260px; margin: 0.3rem 0; }
 .reglages .actions button { margin: 0 0.4rem 0.4rem 0; }
 .reglages .aide { color: var(--doux); font-size: 0.9rem; }
+
+/* Karaoké */
+.karaoke { margin: 0.8rem 0; padding: 0.6rem 0.9rem; border-radius: 14px; background: var(--carte); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.karaoke summary { font-weight: 700; cursor: pointer; }
+.karaoke .detail { color: var(--doux); font-size: 0.9rem; }
+.kara-direct { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: baseline; font-size: 1.1rem; margin: 0.5rem 0; }
+.kara-jouee.ok { color: var(--ok); font-weight: 700; }
+.kara-jouee.ko { color: var(--ko); font-weight: 700; }
+.kara-compte { color: var(--doux); font-size: 0.95rem; }
+.kara-score strong { font-size: 1.6rem; }
+.kara-meilleur { margin: 0.3rem 0; font-weight: 600; }
+.kara-meilleur:empty { display: none; }
+.note.kara-juste { background: #d9f2e3; box-shadow: inset 0 -4px 0 var(--ok); }
+.note.kara-faux { background: #fdecea; box-shadow: inset 0 -4px 0 var(--ko); }
+.portee .abcjs-note.kara-juste { fill: var(--ok); }
+.portee .abcjs-note.kara-faux { fill: var(--ko); }

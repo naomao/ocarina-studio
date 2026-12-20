@@ -1,7 +1,8 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=17";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=17";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=17";
+import { ecouterMicro } from "./hauteur.js?v=18";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=18";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=18";
+import * as stats from "./stats-notes.js?v=18";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après
@@ -134,6 +135,7 @@ export class Karaoke {
       this.attendues.forEach((a) => this.juger(a));
       const justes = this.attendues.filter((a) => a.juste).length;
       const total = this.attendues.length;
+      stats.enregistrer(this.attendues.map((a) => ({ midi: a.note.midi, juste: a.juste })));
       this.arreter();
       this.rappels.surFin?.({ justes, total, score: total ? Math.round((100 * justes) / total) : 0, notes: this.attendues });
     }, LATENCE_MS + RETARD_MS + 50);
@@ -273,6 +275,7 @@ export class KaraokeSimple {
     const justes = this.attendues.filter((a) => a.juste).length;
     const total = this.attendues.length;
     const notes = this.attendues;
+    stats.enregistrer(notes.map((a) => ({ midi: a.note.midi, juste: a.juste })));
     this.arreter();
     this.rappels.surFin?.({ justes, total, score: Math.round((100 * justes) / total), notes });
   }

@@ -1,14 +1,15 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=17";
-import { vueAjouter } from "./vues/ajouter.js?v=17";
-import { vueChanson } from "./vues/chanson.js?v=17";
-import { vueDoigtes } from "./vues/doigtes.js?v=17";
-import { vueJournal } from "./vues/journal.js?v=17";
-import { vueAccordeur } from "./vues/accordeur.js?v=17";
-import { vueDoublons } from "./vues/doublons.js?v=17";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=17";
-import { vueReglages } from "./vues/reglages.js?v=17";
-import * as synchro from "./synchro.js?v=17";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=17";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=18";
+import { vueAjouter } from "./vues/ajouter.js?v=18";
+import { vueChanson } from "./vues/chanson.js?v=18";
+import { vueDoigtes } from "./vues/doigtes.js?v=18";
+import { vueJournal } from "./vues/journal.js?v=18";
+import { vueAccordeur } from "./vues/accordeur.js?v=18";
+import { vueDoublons } from "./vues/doublons.js?v=18";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=18";
+import { vueEntrainement } from "./vues/entrainement.js?v=18";
+import { vueReglages } from "./vues/reglages.js?v=18";
+import * as synchro from "./synchro.js?v=18";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=18";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -20,7 +21,7 @@ function router() {
   const [, page, param] = chemin.split("/");
   document.querySelectorAll(".entete nav a").forEach((a) => {
     const cible = a.getAttribute("href").replace(/^#\//, "");
-    a.classList.toggle("actif", cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)));
+    a.classList.toggle("actif", cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)) || (cible === "lecons" && page === "entrainement"));
   });
   if (page === "chanson" && param) nettoyer = vueChanson(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "dossier" && param) vueBibliotheque(racine, decodeURIComponent(param));
@@ -30,6 +31,7 @@ function router() {
   else if (page === "en-cours") vueEnCours(racine);
   else if (page === "lecons" && param) nettoyer = vueLecon(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "lecons") vueLecons(racine);
+  else if (page === "entrainement") nettoyer = vueEntrainement(racine) || nettoyer;
   else if (page === "reglages") nettoyer = vueReglages(racine) || nettoyer;
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;

@@ -1,15 +1,15 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el } from "../outils.js?v=17";
-import { LECONS, trouverLecon } from "../lecons.js?v=17";
-import * as progres from "../progres-lecons.js?v=17";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=17";
-import { dessinOcarina } from "../dessin.js?v=17";
-import { creerVerificateur } from "../verif.js?v=17";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=17";
-import { cellule } from "./cellules.js?v=17";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=17";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=17";
-import { ecouterMicro } from "../hauteur.js?v=17";
+import { el } from "../outils.js?v=18";
+import { LECONS, trouverLecon } from "../lecons.js?v=18";
+import * as progres from "../progres-lecons.js?v=18";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=18";
+import { dessinOcarina } from "../dessin.js?v=18";
+import { creerVerificateur } from "../verif.js?v=18";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=18";
+import { cellule } from "./cellules.js?v=18";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=18";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=18";
+import { ecouterMicro } from "../hauteur.js?v=18";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;
@@ -21,6 +21,11 @@ export function vueLecons(racine) {
   const conseillee = progres.prochaineLecon();
   racine.replaceChildren(
     el("h2", { text: "Leçons" }),
+    el("a", { href: "#/entrainement", class: "carte-lecon entrainement" },
+      el("span", { class: "numero-lecon", text: "🎯" }),
+      el("span", { class: "corps" },
+        el("span", { class: "titre", text: "Entraînement ciblé" }),
+        el("span", { class: "detail", text: "Des exercices fabriqués à partir des notes et passages que tu rates le plus." }))),
     el("p", { class: "aide", text: "Un parcours pas à pas : à chaque leçon, de nouvelles notes à vérifier au micro, puis des petits exercices. Un exercice est réussi à partir de 80 %." }),
     el("ol", { class: "liste-lecons" },
       LECONS.map((l, i) => {
@@ -93,8 +98,18 @@ export function vueLecon(racine, id) {
     return carte;
   });
 
-  const exercices = lecon.exercices.map((ex) =>
-    ex.type === "tenue" ? exerciceTenue(lecon, ex, { prendre, quandReussi: majEtat }) : exerciceMelodie(lecon, ex, { prendre, quandReussi: majEtat }));
+  const exercices = lecon.exercices.map((ex) => {
+    const options = {
+      prendre,
+      scoreInitial: progres.de(lecon.id).exercices[ex.id],
+      surScore(score) {
+        const p = progres.scoreExercice(lecon, ex.id, score);
+        majEtat();
+        return p.exercices[ex.id];
+      },
+    };
+    return ex.type === "tenue" ? exerciceTenue(ex, options) : exerciceMelodie(ex, options);
+  });
 
   // Un seul exercice actif à la fois (le micro et le son sont partagés).
   function prendre(arret) {
@@ -120,7 +135,7 @@ export function vueLecon(racine, id) {
   return arreterTout;
 }
 
-function jouerSon(midiEcrit, duree = 1.2) {
+export function jouerSon(midiEcrit, duree = 1.2) {
   const ctx = contexteAudio();
   const osc = ctx.createOscillator();
   const vol = ctx.createGain();
@@ -135,8 +150,7 @@ function jouerSon(midiEcrit, duree = 1.2) {
   osc.stop(t + duree + 0.05);
 }
 
-function enTeteExercice(lecon, ex) {
-  const score = progres.de(lecon.id).exercices[ex.id];
+function enTeteExercice(ex, score) {
   const badge = el("span", { class: "badge-ex" });
   const maj = (s) => {
     badge.textContent = s === undefined ? "" : s >= progres.REUSSITE ? `✓ ${s} %` : `${s} %`;
@@ -147,8 +161,9 @@ function enTeteExercice(lecon, ex) {
 }
 
 // Exercice mélodie : on écoute, puis on joue à son rythme (karaoké simple).
-function exerciceMelodie(lecon, ex, { prendre, quandReussi }) {
-  const { titre, maj } = enTeteExercice(lecon, ex);
+// surScore(score) enregistre le score et renvoie le meilleur score (pour le badge).
+export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
+  const { titre, maj } = enTeteExercice(ex, scoreInitial);
   const portee = el("div", { class: "portee" });
   const grille = el("div", { class: "grille style-combine" });
   const direct = el("p", { class: "kara-direct" });
@@ -240,9 +255,7 @@ function exerciceMelodie(lecon, ex, { prendre, quandReussi }) {
         direct.textContent = "";
         const reussi = r.score >= progres.REUSSITE;
         resultat.textContent = `${r.score} % (${r.justes} sur ${r.total} du premier coup). ${reussi ? "Exercice réussi ! 🎉" : `Il faut ${progres.REUSSITE} % pour le réussir : réessaie, tu y es presque !`}`;
-        const p = progres.scoreExercice(lecon, ex.id, r.score);
-        maj(p.exercices[ex.id]);
-        quandReussi();
+        maj(surScore(r.score));
       },
     });
     boutonJouer.textContent = "■ Arrêter";
@@ -262,8 +275,8 @@ function exerciceMelodie(lecon, ex, { prendre, quandReussi }) {
 }
 
 // Exercice note tenue : tenir une note juste pendant quelques secondes, sans s'arrêter.
-function exerciceTenue(lecon, ex, { prendre, quandReussi }) {
-  const { titre, maj } = enTeteExercice(lecon, ex);
+export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
+  const { titre, maj } = enTeteExercice(ex, scoreInitial);
   const n = NOTES.find((x) => x.midi === ex.midi);
   const jauge = el("span", { style: "width:0%" });
   const barreTenue = el("div", { class: "barre-progres tenue" }, jauge);
@@ -316,9 +329,7 @@ function exerciceTenue(lecon, ex, { prendre, quandReussi }) {
           stop();
           direct.textContent = "";
           resultat.textContent = `Bravo, ${ex.secondes} secondes bien stables ! 🎉`;
-          const p = progres.scoreExercice(lecon, ex.id, 100);
-          maj(p.exercices[ex.id]);
-          quandReussi();
+          maj(surScore(100));
         }
       });
     } catch (e) {

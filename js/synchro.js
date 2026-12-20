@@ -1,10 +1,11 @@
 // Synchronisation entre appareils grâce à un « gist » GitHub secret (un petit fichier
 // rangé dans le compte GitHub de l'utilisatrice ou de l'utilisateur). Chaque appareil
 // garde une clé GitHub (jeton) qui ne donne accès qu'aux gists.
-import * as stock from "./stockage.js?v=17";
-import * as journal from "./journal.js?v=17";
-import * as fusion from "./fusion.js?v=17";
-import * as lecons from "./progres-lecons.js?v=17";
+import * as stock from "./stockage.js?v=18";
+import * as journal from "./journal.js?v=18";
+import * as fusion from "./fusion.js?v=18";
+import * as lecons from "./progres-lecons.js?v=18";
+import * as statsNotes from "./stats-notes.js?v=18";
 
 const CLE = "ocarina-studio.synchro";
 const API = "https://api.github.com";
@@ -103,6 +104,7 @@ function donneesLocales() {
     suppressions: fusion.suppressions(),
     objectif: { minutes: journal.objectifMinutes(), maj: journal.objectifDate() },
     lecons: lecons.tout(),
+    statsNotes: statsNotes.tout(),
   };
 }
 
@@ -131,18 +133,20 @@ async function faireSynchro() {
   if (distant) {
     const ch = fusion.fusionnerListes(local.chansons, distant.chansons, local.suppressions.chansons, distant.suppressions?.chansons);
     const se = fusion.fusionnerListes(local.journal, distant.journal, local.suppressions.seances, distant.suppressions?.seances);
-    const avant = JSON.stringify([local.chansons, local.journal, local.suppressions, local.objectif, local.lecons]);
+    const avant = JSON.stringify([local.chansons, local.journal, local.suppressions, local.objectif, local.lecons, local.statsNotes]);
     local.lecons = lecons.fusionner(local.lecons, distant.lecons);
+    local.statsNotes = statsNotes.fusionner(local.statsNotes, distant.statsNotes);
     local.chansons = ch.liste;
     local.journal = se.liste;
     local.suppressions = { chansons: ch.suppr, seances: se.suppr };
     if (distant.objectif && (distant.objectif.maj || "") > (local.objectif.maj || "")) local.objectif = distant.objectif;
-    change = JSON.stringify([local.chansons, local.journal, local.suppressions, local.objectif, local.lecons]) !== avant;
+    change = JSON.stringify([local.chansons, local.journal, local.suppressions, local.objectif, local.lecons, local.statsNotes]) !== avant;
     if (change) {
       stock.remplacerTout(local.chansons);
       journal.remplacerTout(local.journal);
       fusion.ecrireSuppressions(local.suppressions);
       lecons.remplacerTout(local.lecons);
+      statsNotes.remplacerTout(local.statsNotes);
       if (local.objectif.maj) journal.remplacerObjectif(local.objectif.minutes, local.objectif.maj);
     }
   }

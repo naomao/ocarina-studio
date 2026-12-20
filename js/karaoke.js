@@ -1,7 +1,7 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=14";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=14";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=14";
+import { ecouterMicro } from "./hauteur.js?v=15";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=15";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=15";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après
@@ -143,5 +143,128 @@ export class Karaoke {
     this.couper = null;
     this.synth = this.minuteur = this.metro = null;
     this.t0 = null;
+  }
+}
+
+// Karaoké simple : pas de tempo. On attend que chaque note soit jouée juste avant de passer
+// à la suivante. Une note est « juste du premier coup » si aucune fausse note n'a été tenue avant.
+const TENUE_JUSTE_MS = 150; // temps à tenir la bonne note pour la valider
+const TENUE_FAUSSE_MS = 350; // une fausse note tenue aussi longtemps compte comme une erreur
+
+export class KaraokeSimple {
+  constructor(notes, { surCourante, surEcoute, surErreur, surJugement, surFin }) {
+    this.toutes = notes;
+    this.rappels = { surCourante, surEcoute, surErreur, surJugement, surFin };
+    this.actif = false;
+  }
+
+  async demarrer({ boucle = null } = {}) {
+    this.arreter();
+    // On saute les silences et les notes liées (elles continuent la note d'avant).
+    this.attendues = this.toutes
+      .filter((n) => n.type === "note" && !n.lie && (!boucle || (n.mesure >= boucle.debut && n.mesure <= boucle.fin)))
+      .map((note) => ({ note, erreurs: 0, juste: false }));
+    if (!this.attendues.length) throw new Error("Aucune note à jouer.");
+    this.i = 0;
+    this.actif = true;
+    this.reinitialiser();
+    this.attenteRelache = false;
+    this.couper = await ecouterMicro(contexteAudio(), (m, volume, t) => this.mesureMicro(m, volume, t), { intervalle: 0 });
+    if (!this.actif) return this.couper();
+    this.rappels.surCourante?.(this.attendues[0], 0, this.attendues.length);
+    return { nombre: this.attendues.length };
+  }
+
+  reinitialiser() {
+    this.tenueJuste = 0;
+    this.tenueFausse = 0;
+    this.hauteurFausse = null;
+    this.dernier = null;
+  }
+
+  mesureMicro(m, volume, t) {
+    if (!this.actif || this.i >= this.attendues.length) return;
+    const dt = this.dernier === null ? 30 : Math.min(100, t - this.dernier);
+    this.dernier = t;
+    const a = this.attendues[this.i];
+    // Juste après une note validée, on l'entend encore un peu : ce n'est pas une erreur.
+    // Et si la suivante est la même note, il faut d'abord la relâcher (coup de langue ou pause).
+    if (this.attenteRelache) {
+      const memeNote = m && Math.abs(m.midi - this.hauteurPrecedente) <= 0.5;
+      if (!m || !memeNote || volume < this.pic * 0.5) this.attenteRelache = false;
+      else {
+        this.pic = Math.max(this.pic, volume);
+        this.rappels.surEcoute?.(m, this.attendues[this.i - 1].note);
+        return;
+      }
+    }
+    this.rappels.surEcoute?.(m, a.note);
+    if (!m) {
+      this.tenueJuste = this.tenueFausse = 0;
+      return;
+    }
+    if (Math.abs(m.midi - (a.note.midi + DECALAGE_OCTAVE_SON)) <= TOLERANCE) {
+      this.tenueJuste += dt;
+      this.tenueFausse = 0;
+      this.pic = Math.max(this.pic || 0, volume);
+      if (this.tenueJuste >= TENUE_JUSTE_MS) this.valider(m, volume);
+      return;
+    }
+    this.tenueJuste = 0;
+    const h = Math.round(m.midi);
+    if (h !== this.hauteurFausse) {
+      this.hauteurFausse = h;
+      this.tenueFausse = 0;
+      this.fauteComptee = false;
+    }
+    this.tenueFausse += dt;
+    if (this.tenueFausse >= TENUE_FAUSSE_MS && !this.fauteComptee) {
+      this.fauteComptee = true;
+      a.erreurs++;
+      this.rappels.surErreur?.(a, h - DECALAGE_OCTAVE_SON);
+    }
+  }
+
+  valider(m, volume) {
+    const a = this.attendues[this.i];
+    a.juste = a.erreurs === 0;
+    this.rappels.surJugement?.(a);
+    this.hauteurPrecedente = m.midi;
+    this.pic = volume;
+    this.i++;
+    const suivante = this.attendues[this.i];
+    this.reinitialiser();
+    this.attenteRelache = true;
+    if (!suivante) return this.terminer();
+    this.rappels.surCourante?.(suivante, this.i, this.attendues.length);
+  }
+
+  // Passe la note actuelle (elle compte comme ratée).
+  passer() {
+    if (!this.actif || this.i >= this.attendues.length) return;
+    const a = this.attendues[this.i];
+    a.erreurs = Math.max(1, a.erreurs);
+    a.juste = false;
+    a.passee = true;
+    this.rappels.surJugement?.(a);
+    this.i++;
+    this.reinitialiser();
+    this.attenteRelache = false;
+    if (this.i >= this.attendues.length) return this.terminer();
+    this.rappels.surCourante?.(this.attendues[this.i], this.i, this.attendues.length);
+  }
+
+  terminer() {
+    const justes = this.attendues.filter((a) => a.juste).length;
+    const total = this.attendues.length;
+    const notes = this.attendues;
+    this.arreter();
+    this.rappels.surFin?.({ justes, total, score: Math.round((100 * justes) / total), notes });
+  }
+
+  arreter() {
+    this.actif = false;
+    this.couper?.();
+    this.couper = null;
   }
 }

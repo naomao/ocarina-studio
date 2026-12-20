@@ -57,8 +57,8 @@ export function frequenceDepuisMidi(m, diapason = 440) {
   return diapason * 2 ** ((m - 69) / 12);
 }
 
-// Ouvre le micro et appelle surMesure({ frequence, midi, volume }) environ 30 fois par seconde.
-export async function ecouterMicro(contexte, surMesure) {
+// Ouvre le micro et appelle surMesure({ frequence, midi, volume } ou null, volume, instant) environ 30 fois par seconde.
+export async function ecouterMicro(contexte, surMesure, { intervalle = 30 } = {}) {
   const flux = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
   });
@@ -72,11 +72,17 @@ export async function ecouterMicro(contexte, surMesure) {
   let dernier = 0;
   const boucle = (t) => {
     if (!actif) return;
-    if (t - dernier > 30) {
+    if (t - dernier >= intervalle) {
       dernier = t;
       analyseur.getFloatTimeDomainData(tampon);
       const f = detecterFrequence(tampon, contexte.sampleRate);
-      surMesure(f ? { frequence: f, midi: midiDepuisFrequence(f) } : null);
+      // Volume sur les ~20 dernières millisecondes : on voit ainsi les petits silences
+      // entre deux notes pareilles (coup de langue).
+      let volume = 0;
+      const court = Math.min(tampon.length, Math.round(contexte.sampleRate * 0.02));
+      for (let i = tampon.length - court; i < tampon.length; i++) volume += tampon[i] * tampon[i];
+      volume = Math.sqrt(volume / court);
+      surMesure(f ? { frequence: f, midi: midiDepuisFrequence(f), volume } : null, volume, t);
     }
     requestAnimationFrame(boucle);
   };

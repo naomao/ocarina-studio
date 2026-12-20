@@ -1,11 +1,11 @@
 // Page « Accordeur » : la note jouée au micro, sa justesse, un conseil de souffle,
 // une note de référence et un exercice de note tenue.
-import { el } from "../outils.js?v=14";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=14";
-import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=14";
-import { dessinOcarina } from "../dessin.js?v=14";
-import { contexteAudio } from "../lecteur.js?v=14";
-import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=14";
+import { el } from "../outils.js?v=15";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=15";
+import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=15";
+import { dessinOcarina } from "../dessin.js?v=15";
+import { contexteAudio } from "../lecteur.js?v=15";
+import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=15";
 
 const CLE_RECORDS = "ocarina-studio.notes-tenues";
 const DUREE_TENUE = 8; // secondes

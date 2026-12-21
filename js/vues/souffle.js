@@ -1,11 +1,11 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el } from "../outils.js?v=30";
-import { texteNote } from "./cellules.js?v=30";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=30";
-import { contexteAudio, Metronome } from "../lecteur.js?v=30";
-import { ecouterMicro } from "../hauteur.js?v=30";
-import * as records from "../records-souffle.js?v=30";
-import { jouerSon } from "./lecons.js?v=30";
+import { el } from "../outils.js?v=31";
+import { texteNote } from "./cellules.js?v=31";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=31";
+import { contexteAudio, Metronome } from "../lecteur.js?v=31";
+import { ecouterMicro } from "../hauteur.js?v=31";
+import * as records from "../records-souffle.js?v=31";
+import { jouerSon } from "./lecons.js?v=31";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;

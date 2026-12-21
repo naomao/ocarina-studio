@@ -1,9 +1,9 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=30";
-import * as stock from "../stockage.js?v=30";
-import * as journal from "../journal.js?v=30";
-import * as chrono from "../chrono.js?v=30";
-import * as diff from "../difficulte.js?v=30";
+import { el, boutonConfirmation } from "../outils.js?v=31";
+import * as stock from "../stockage.js?v=31";
+import * as journal from "../journal.js?v=31";
+import * as chrono from "../chrono.js?v=31";
+import * as diff from "../difficulte.js?v=31";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 
@@ -163,18 +163,44 @@ export function vueJournal(racine) {
           el("ul", { class: "seances" },
             seances.map((s) => {
               const r = journal.RESSENTIS.find((x) => x.id === s.ressenti);
-              return el("li", {},
+              const ligne = el("li", {},
                 el("span", { class: "titre-seance" }, lienChanson(s.chanson)),
                 el("span", { class: "detail", text: journal.texteDuree(s.duree) }),
                 el("span", { class: "ressenti", title: r?.nom || "", text: r ? r.emoji : "" }),
+                el("button", { type: "button", class: "discret petit", title: "Modifier la séance", text: "✏️", onclick: () => modifier(s, ligne) }),
                 boutonConfirmation("✕", "Supprimer ?", () => {
                   journal.supprimerSeance(s.id);
                   afficher();
                 }, "discret petit"),
               );
+              return ligne;
             })),
         ),
       ),
+    );
+  }
+
+  // Modifier une séance enregistrée : durée et jour.
+  function modifier(s, ligne) {
+    const minutes = el("input", { type: "number", min: 1, max: 600, value: Math.max(1, Math.round(s.duree / 60)), class: "minutes", "aria-label": "Minutes" });
+    const date = el("input", { type: "date", value: journal.jourCle(s.debut), "aria-label": "Date" });
+    ligne.replaceChildren(
+      el("span", { class: "titre-seance" }, lienChanson(s.chanson)),
+      date,
+      el("label", { class: "case" }, minutes, " min"),
+      el("button", { type: "button", class: "principal petit", text: "Enregistrer", onclick: () => {
+        const champs = {};
+        const m = +minutes.value;
+        if (m > 0 && m !== Math.max(1, Math.round(s.duree / 60))) champs.duree = m * 60;
+        if (date.value && date.value !== journal.jourCle(s.debut)) {
+          const ancien = new Date(s.debut);
+          const [a, mo, j] = date.value.split("-").map(Number);
+          champs.debut = new Date(a, mo - 1, j, ancien.getHours(), ancien.getMinutes()).toISOString();
+        }
+        if (Object.keys(champs).length) journal.modifierSeance(s.id, champs);
+        afficher();
+      } }),
+      el("button", { type: "button", class: "discret petit", text: "Annuler", onclick: afficher }),
     );
   }
 

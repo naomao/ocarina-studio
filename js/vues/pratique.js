@@ -1,11 +1,11 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, boutonConfirmation } from "../outils.js?v=30";
-import * as stock from "../stockage.js?v=30";
-import * as journal from "../journal.js?v=30";
-import * as chrono from "../chrono.js?v=30";
-import * as enr from "../enregistrements.js?v=30";
-import * as diff from "../difficulte.js?v=30";
+import { el, boutonConfirmation } from "../outils.js?v=31";
+import * as stock from "../stockage.js?v=31";
+import * as journal from "../journal.js?v=31";
+import * as chrono from "../chrono.js?v=31";
+import * as enr from "../enregistrements.js?v=31";
+import * as diff from "../difficulte.js?v=31";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {
@@ -87,14 +87,18 @@ export function barrePratique(chanson) {
       majChrono();
       return;
     }
+    // La durée reste modifiable (chrono oublié en marche, ou lancé en retard).
+    const minutesInitiales = Math.max(1, Math.round(fin.duree / 60));
+    const champMinutes = el("input", { type: "number", min: 1, max: 600, value: minutesInitiales, class: "minutes", "aria-label": "Durée en minutes" });
+    const dureeFinale = () => (+champMinutes.value === minutesInitiales || !(+champMinutes.value > 0) ? fin.duree : +champMinutes.value * 60);
     zoneChrono.replaceChildren(
-      el("span", { class: "question", text: `${journal.texteDuree(fin.duree)}. Comment c'était ?` }),
+      el("span", { class: "question" }, "Durée : ", champMinutes, " min (modifiable). Comment c'était ?"),
       ...journal.RESSENTIS.map((r) =>
         el("button", {
           type: "button",
           text: `${r.emoji} ${r.nom}`,
           onclick: () => {
-            journal.ajouterSeance({ ...fin, ressenti: r.id });
+            journal.ajouterSeance({ ...fin, duree: dureeFinale(), ressenti: r.id });
             if (stock.statut(chanson).id === "decouvrir") {
               chanson.statut = "en-cours";
               stock.mettreAJour(chanson.id, { statut: "en-cours" });
@@ -173,9 +177,27 @@ export function barrePratique(chanson) {
         text: "Terminer la séance",
         onclick: () => demanderRessenti(chrono.terminer()),
       }),
+      el("button", { type: "button", class: "discret", text: "✏️ Corriger le temps", onclick: () => corrigerTemps() }),
     );
     zoneChrono.classList.toggle("en-pause", !e.depuis);
     if (e.depuis) minuteur = setInterval(() => (temps.textContent = journal.texteChrono(chrono.secondes())), 1000);
+  }
+
+  // Remplace le temps du chrono en cours par un nombre de minutes choisi.
+  function corrigerTemps() {
+    clearInterval(minuteur);
+    const champ = el("input", { type: "number", min: 0, max: 600, value: Math.round(chrono.secondes() / 60), class: "minutes", "aria-label": "Minutes" });
+    zoneChrono.replaceChildren(
+      el("span", { class: "question" }, "Temps de la séance : ", champ, " min"),
+      el("button", { type: "button", class: "principal", text: "OK", onclick: () => {
+        chrono.corriger((+champ.value || 0) * 60);
+        message.textContent = "Temps corrigé, le chrono continue à partir de là.";
+        majChrono();
+      } }),
+      el("button", { type: "button", class: "discret", text: "Annuler", onclick: majChrono }),
+    );
+    champ.focus();
+    champ.select();
   }
 
   majStatuts();

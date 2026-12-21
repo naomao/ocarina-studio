@@ -1,7 +1,7 @@
 // Service worker : le site marche aussi sans connexion.
 // Fichiers du site : on prend toujours la version en ligne si possible (pour avoir les mises à jour),
 // sinon la copie gardée. Sons des instruments : copie gardée d'abord (ils ne changent pas).
-const VERSION = "30";
+const VERSION = "31";
 const CACHE_SITE = "site-v" + VERSION;
 const CACHE_SONS = "sons-v1";
 

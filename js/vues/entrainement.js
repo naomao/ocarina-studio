@@ -1,13 +1,13 @@
 // Entraînement ciblé : des exercices fabriqués à partir des notes et passages que tu rates le plus.
-import { el } from "../outils.js?v=30";
-import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=30";
-import * as stats from "../stats-notes.js?v=30";
-import * as stock from "../stockage.js?v=30";
-import { NOTES } from "../notes.js?v=30";
-import { dessinOcarina } from "../dessin.js?v=30";
-import { creerVerificateur } from "../verif.js?v=30";
-import { preparer, mesures } from "../partition.js?v=30";
-import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=30";
+import { el } from "../outils.js?v=31";
+import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=31";
+import * as stats from "../stats-notes.js?v=31";
+import * as stock from "../stockage.js?v=31";
+import { NOTES } from "../notes.js?v=31";
+import { dessinOcarina } from "../dessin.js?v=31";
+import { creerVerificateur } from "../verif.js?v=31";
+import { preparer, mesures } from "../partition.js?v=31";
+import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=31";
 
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
 // Si♭ et Mi♭ plutôt que La♯ et Ré♯ (comme sur les partitions en Fa).

@@ -53,3 +53,13 @@ export function terminer() {
   ecrire(null);
   return e ? { chanson: e.chanson, debut: e.debut, duree: secondes(e) } : null;
 }
+
+// Corrige le temps compté (par exemple si on a oublié de lancer ou d'arrêter le chronomètre).
+export function corriger(secondesVoulues) {
+  const e = etat();
+  if (!e) return null;
+  e.cumul = Math.max(0, secondesVoulues);
+  if (e.depuis) e.depuis = Date.now();
+  ecrire(e);
+  return e;
+}

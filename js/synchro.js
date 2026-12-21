@@ -1,12 +1,12 @@
 // Synchronisation entre appareils grâce à un « gist » GitHub secret (un petit fichier
 // rangé dans le compte GitHub de l'utilisatrice ou de l'utilisateur). Chaque appareil
 // garde une clé GitHub (jeton) qui ne donne accès qu'aux gists.
-import * as stock from "./stockage.js?v=29";
-import * as journal from "./journal.js?v=29";
-import * as fusion from "./fusion.js?v=29";
-import * as lecons from "./progres-lecons.js?v=29";
-import * as statsNotes from "./stats-notes.js?v=29";
-import * as souffle from "./records-souffle.js?v=29";
+import * as stock from "./stockage.js?v=30";
+import * as journal from "./journal.js?v=30";
+import * as fusion from "./fusion.js?v=30";
+import * as lecons from "./progres-lecons.js?v=30";
+import * as statsNotes from "./stats-notes.js?v=30";
+import * as souffle from "./records-souffle.js?v=30";
 
 const CLE = "ocarina-studio.synchro";
 const API = "https://api.github.com";

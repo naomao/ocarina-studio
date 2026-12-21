@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=29";
-import { etiquetteStl, motOctave } from "./cellules.js?v=29";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=29";
-import { dessinOcarina } from "../dessin.js?v=29";
-import { preparer } from "../partition.js?v=29";
-import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=29";
-import { ecouterMicro } from "../hauteur.js?v=29";
-import { jouerSon } from "./lecons.js?v=29";
+import { el } from "../outils.js?v=30";
+import { etiquetteStl, motOctave } from "./cellules.js?v=30";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=30";
+import { dessinOcarina } from "../dessin.js?v=30";
+import { preparer } from "../partition.js?v=30";
+import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=30";
+import { ecouterMicro } from "../hauteur.js?v=30";
+import { jouerSon } from "./lecons.js?v=30";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -65,7 +65,8 @@ function texteHauteur(midi, alterees) {
 }
 
 // notes : [{ midi | null (silence), duree (en doubles croches) }]
-export function versAbc({ titre, mesure, tempo, notes }) {
+export function versAbc({ titre, mesure, tempo, notes }, suivi = []) {
+  // suivi[k] = indice (dans notes) de la k-ième note ou silence écrit dans l'ABC.
   const parMesure = MESURES[mesure] || 16;
   const lignes = []; // une entrée par mesure : { texte, partie }
   let mesureCourante = [];
@@ -80,7 +81,7 @@ export function versAbc({ titre, mesure, tempo, notes }) {
     alterees = new Set();
     debutPartie = false;
   };
-  for (const n of notes) {
+  for (const [indice, n] of notes.entries()) {
     if (n.partie !== undefined) {
       partieEnAttente = n.partie.replace(/["\n]/g, "").trim() || "Partie";
       if (place === parMesure) debutPartie = true;
@@ -93,6 +94,7 @@ export function versAbc({ titre, mesure, tempo, notes }) {
       const hauteur = n.midi === null ? "z" : texteHauteur(n.midi, alterees);
       const etiquette = partieEnAttente ? `"^${partieEnAttente}"` : "";
       partieEnAttente = null;
+      suivi.push(indice);
       mesureCourante.push(etiquette + hauteur + (ici === 1 ? "" : ici) + (lie ? "-" : ""));
       reste -= ici;
       place -= ici;
@@ -152,12 +154,46 @@ export function editeurClavier({ titre, dossier }) {
     boutonsDuree.replaceChildren(...DUREES.map((d) => el("button", {
       type: "button", role: "radio", "aria-checked": d.id === duree ? "true" : "false",
       class: `duree-btn${d.id === duree ? " actif" : ""}`, title: d.nom,
-      onclick: () => { duree = d.id; majDurees(); },
+      onclick: () => {
+        duree = d.id;
+        majDurees();
+        // Une note est sélectionnée : elle prend cette durée.
+        const n = etat.notes[selection];
+        if (selection !== null && n && n.partie === undefined) {
+          n.duree = d.id;
+          sauver();
+          majApercu();
+        }
+      },
     }, dessinDuree(d), el("span", { class: "nom", text: d.nom }))));
   }
 
+  // selection : indice de la note choisie (les nouvelles notes s'écrivent juste après),
+  // -1 = tout au début, null = à la fin.
+  let selection = null;
+  function inserer(objet) {
+    if (selection === null) etat.notes.push(objet);
+    else {
+      selection = Math.min(selection, etat.notes.length - 1);
+      etat.notes.splice(selection + 1, 0, objet);
+      selection++;
+    }
+    sauver();
+    majApercu();
+    return objet;
+  }
   function ajouter(midi) {
-    etat.notes.push({ midi, duree });
+    return inserer({ midi, duree });
+  }
+  function choisir(i) {
+    selection = selection === i ? null : i;
+    majApercu();
+  }
+  function supprimerChoisie() {
+    if (selection === null || selection < 0) return;
+    etat.notes.splice(selection, 1);
+    selection = selection - 1;
+    if (!etat.notes.length) selection = null;
     sauver();
     majApercu();
   }
@@ -173,34 +209,61 @@ export function editeurClavier({ titre, dossier }) {
   const champPartie = el("input", { type: "text", placeholder: "Nom de la partie (ex. Refrain)", class: "champ-partie", "aria-label": "Nom de la partie" });
   const boutonPartie = el("button", { type: "button", text: "➕ Commencer une partie", onclick: () => {
     const nom = champPartie.value.trim() || `Partie ${etat.notes.filter((n) => n.partie !== undefined).length + 1}`;
-    etat.notes.push({ partie: nom });
     champPartie.value = "";
-    sauver();
-    majApercu();
+    inserer({ partie: nom });
   } });
 
   const apercu = el("div", { class: "portee apercu" });
   const liste = el("div", { class: "notes-saisies" });
   const message = el("p", { class: "message", role: "status" });
+  const barreSelection = el("div", { class: "barre-selection" });
   function majApercu() {
+    if (selection !== null && selection >= etat.notes.length) selection = null;
+    const texteNote = (n) => n.partie !== undefined ? `▸ ${n.partie}` : `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`;
     liste.replaceChildren(...etat.notes.map((n, i) => el("span", {
-      class: n.partie !== undefined ? "puce puce-partie" : "puce modifiable",
-      title: n.partie !== undefined ? "" : "Clique pour lui donner la durée choisie",
+      class: `${n.partie !== undefined ? "puce puce-partie" : "puce"} modifiable${i === selection ? " choisie" : ""}`,
+      title: "Clique pour la sélectionner",
       onclick: (e) => {
-        // Cliquer sur une note déjà écrite lui donne la durée sélectionnée.
-        if (n.partie !== undefined || e.target.closest(".suppr")) return;
-        n.duree = duree;
-        sauver();
-        majApercu();
+        if (e.target.closest(".suppr")) return;
+        choisir(i);
       },
-    }, n.partie !== undefined ? `▸ ${n.partie}` : `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
-      i === etat.notes.length - 1 ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
+    }, texteNote(n),
+      i === etat.notes.length - 1 && selection === null ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
+    // Barre d'outils de la note sélectionnée.
+    if (selection === null) barreSelection.replaceChildren(el("p", { class: "aide", text: "Astuce : clique sur une note (ici ou sur la portée) pour la supprimer, changer sa durée ou ajouter des notes juste après." }));
+    else if (selection < 0) barreSelection.replaceChildren(
+      el("span", { text: "Les nouvelles notes s'ajoutent au tout début." }),
+      el("button", { type: "button", text: "✕ Écrire à la fin", onclick: () => { selection = null; majApercu(); } }));
+    else {
+      const n = etat.notes[selection];
+      barreSelection.replaceChildren(
+        el("strong", { text: `Sélection : ${texteNote(n)}` }),
+        el("button", { type: "button", text: "🗑 Supprimer", onclick: supprimerChoisie }),
+        el("button", { type: "button", text: "⇤ Écrire avant", onclick: () => { selection--; majApercu(); } }),
+        el("button", { type: "button", text: "✕ Écrire à la fin", onclick: () => { selection = null; majApercu(); } }),
+        el("span", { class: "detail", text: n.partie !== undefined ? "Les notes que tu tapes s'ajoutent juste après." : "Clique une durée en haut pour la changer. Les notes que tu tapes s'ajoutent juste après." }));
+    }
     if (!etat.notes.some((n) => n.partie === undefined)) {
-      apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie. Pour changer la durée d'une note déjà écrite : choisis la durée, puis clique sur la note dans la liste." }));
+      apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie." }));
       return;
     }
-    preparer(abc(), apercu, { add_classes: true });
+    const suivi = [];
+    const visuel = preparer(versAbc({ titre: titre(), mesure: etat.mesure, tempo: etat.tempo, notes: etat.notes }, suivi), apercu, {
+      add_classes: true,
+      clickListener: (abcelem) => {
+        const k = elementsNotes(visuel).indexOf(abcelem);
+        if (k >= 0 && suivi[k] !== undefined) choisir(suivi[k]);
+      },
+    });
+    // Surligne la note choisie sur la portée (une note peut être coupée en deux par la barre de mesure).
+    if (selection !== null && selection >= 0) {
+      elementsNotes(visuel).forEach((x, k) => {
+        if (suivi[k] === selection) for (const e of x.abselem?.elemset || []) e.classList?.add("choisie");
+      });
+    }
   }
+  // Les notes et silences de la portée, dans l'ordre d'écriture.
+  const elementsNotes = (visuel) => visuel.lines.filter((l) => l.staff).flatMap((l) => l.staff[0].voices[0].filter((x) => x.el_type === "note" && x.duration > 0));
   const abc = () => versAbc({ titre: titre(), mesure: etat.mesure, tempo: etat.tempo, notes: etat.notes });
 
   const boutonEcouter = el("button", { type: "button", text: "▶ Écouter" });
@@ -314,9 +377,8 @@ export function editeurClavier({ titre, dossier }) {
           derniereAjoutee = midi;
           if (rythme) {
             const silence = fermer(depuis);
-            if (silence) etat.notes.push({ midi: null, duree: silence });
-            ajouter(midi);
-            enCours = { note: etat.notes[etat.notes.length - 1], debut: depuis };
+            if (silence) inserer({ midi: null, duree: silence });
+            enCours = { note: ajouter(midi), debut: depuis };
             finSon = null;
           } else ajouter(midi);
         }
@@ -340,9 +402,9 @@ export function editeurClavier({ titre, dossier }) {
     el("div", { class: "commandes" }, boutonMicro,
       el("label", { class: "case" }, caseRythme, " Noter mon rythme (au tempo choisi)"), temoins, infoMicro),
     el("div", { class: "commandes parties" }, champPartie, boutonPartie),
-    el("h4", { text: "Ta mélodie" }), liste, apercu,
+    el("h4", { text: "Ta mélodie" }), liste, barreSelection, apercu,
     el("div", { class: "commandes" }, boutonEcouter,
-      el("button", { type: "button", text: "Tout effacer", onclick: () => { etat.notes = []; sauver(); majApercu(); } })),
+      el("button", { type: "button", text: "Tout effacer", onclick: () => { etat.notes = []; selection = null; sauver(); majApercu(); } })),
     message);
 
   return {

@@ -1,16 +1,16 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=22";
-import { vueAjouter } from "./vues/ajouter.js?v=22";
-import { vueChanson } from "./vues/chanson.js?v=22";
-import { vueDoigtes } from "./vues/doigtes.js?v=22";
-import { vueJournal } from "./vues/journal.js?v=22";
-import { vueAccordeur } from "./vues/accordeur.js?v=22";
-import { vueDoublons } from "./vues/doublons.js?v=22";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=22";
-import { vueEntrainement } from "./vues/entrainement.js?v=22";
-import { vueSouffle } from "./vues/souffle.js?v=22";
-import { vueReglages } from "./vues/reglages.js?v=22";
-import * as synchro from "./synchro.js?v=22";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=22";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=23";
+import { vueAjouter } from "./vues/ajouter.js?v=23";
+import { vueChanson } from "./vues/chanson.js?v=23";
+import { vueDoigtes } from "./vues/doigtes.js?v=23";
+import { vueJournal } from "./vues/journal.js?v=23";
+import { vueAccordeur } from "./vues/accordeur.js?v=23";
+import { vueDoublons } from "./vues/doublons.js?v=23";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=23";
+import { vueEntrainement } from "./vues/entrainement.js?v=23";
+import { vueSouffle } from "./vues/souffle.js?v=23";
+import { vueReglages } from "./vues/reglages.js?v=23";
+import * as synchro from "./synchro.js?v=23";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=23";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -61,7 +61,7 @@ router();
 const indicateur = document.querySelector(".etat-synchro");
 window.addEventListener(synchro.EVENEMENT_ETAT, ({ detail }) => {
   indicateur.hidden = !synchro.active();
-  indicateur.textContent = { "en-cours": "☁︎ …", ok: "☁︎ ✓", erreur: "☁︎ ⚠️" }[detail.etat] || "";
+  indicateur.textContent = { "en-cours": "☁️ synchro…", ok: "☁️ ✓", erreur: "☁️ ⚠️" }[detail.etat] || "";
   indicateur.title = detail.etat === "erreur" ? detail.message : "Synchronisation";
 });
 window.addEventListener("ocarina-recu", () => {

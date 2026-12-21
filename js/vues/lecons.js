@@ -1,15 +1,15 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el } from "../outils.js?v=22";
-import { LECONS, trouverLecon } from "../lecons.js?v=22";
-import * as progres from "../progres-lecons.js?v=22";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=22";
-import { dessinOcarina } from "../dessin.js?v=22";
-import { creerVerificateur } from "../verif.js?v=22";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=22";
-import { cellule } from "./cellules.js?v=22";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=22";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=22";
-import { ecouterMicro } from "../hauteur.js?v=22";
+import { el } from "../outils.js?v=23";
+import { LECONS, trouverLecon } from "../lecons.js?v=23";
+import * as progres from "../progres-lecons.js?v=23";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=23";
+import { dessinOcarina } from "../dessin.js?v=23";
+import { creerVerificateur } from "../verif.js?v=23";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=23";
+import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=23";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=23";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=23";
+import { ecouterMicro } from "../hauteur.js?v=23";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;
@@ -84,7 +84,7 @@ export function vueLecon(racine, id) {
     const sortie = el("p", { class: "verif" });
     const ok = !!progres.de(lecon.id).notes[midi];
     const carte = el("li", { class: `carte${ok ? " reussie" : ""}` },
-      el("div", { class: "tete" }, el("span", { class: "solfege", text: n.solfege }), el("span", { class: "stl", text: n.stl })),
+      el("div", { class: "tete" }, el("span", { class: "solfege" }, n.solfege, motOctave(n.midi) ? el("span", { class: "octave", text: motOctave(n.midi) }) : null), etiquetteStl(n)),
       el("div", { class: "lettre", text: `${n.lettre} · ${n.id}` }),
       dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
       n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
@@ -347,7 +347,7 @@ export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
     el("div", { class: "tenue-corps" },
       dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
       el("div", {},
-        el("p", { text: `Tiens ${n.solfege.split(" / ")[0]} (${n.stl}) pendant ${ex.secondes} secondes, le plus stable possible. Respire avant de commencer !` }),
+        el("p", { text: `Tiens ${texteNote(n, n.solfege.split(" / ")[0])} pendant ${ex.secondes} secondes, le plus stable possible. Respire avant de commencer !` }),
         el("div", { class: "commandes" }, el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerSon(ex.midi, 2) }), bouton),
         barreTenue, direct, resultat)));
   return { element };

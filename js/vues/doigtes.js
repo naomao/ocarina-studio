@@ -1,8 +1,9 @@
-import { el } from "../outils.js?v=22";
-import { NOTES } from "../notes.js?v=22";
-import { dessinOcarina } from "../dessin.js?v=22";
-import { contexteAudio } from "../lecteur.js?v=22";
-import { creerVerificateur } from "../verif.js?v=22";
+import { el } from "../outils.js?v=23";
+import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=23";
+import { NOTES } from "../notes.js?v=23";
+import { dessinOcarina } from "../dessin.js?v=23";
+import { contexteAudio } from "../lecteur.js?v=23";
+import { creerVerificateur } from "../verif.js?v=23";
 
 function jouerNote(midiEcrit) {
   const ctx = contexteAudio();
@@ -47,7 +48,7 @@ export function vueDoigtes(racine) {
     do n = NOTES[Math.floor(Math.random() * NOTES.length)];
     while (NOTES.length > 1 && n === precedent);
     precedent = n;
-    defiNote.replaceChildren("Joue : ", el("strong", { text: n.solfege }), el("span", { class: "stl", text: ` (${n.stl} · ${n.lettre})` }));
+    defiNote.replaceChildren("Joue : ", el("strong", { text: n.solfege + (motOctave(n.midi) ? " " + motOctave(n.midi) : "") }), el("span", { class: "stl", text: ` (${stlSansPoints(n)} · ${n.lettre})` }));
     defiCompte.textContent = reussis ? `${reussis} note${reussis > 1 ? "s" : ""} réussie${reussis > 1 ? "s" : ""}` : "";
     ecouter({ note: n, sortie: defiSortie, quandJuste: () => {
       reussis++;
@@ -71,7 +72,7 @@ export function vueDoigtes(racine) {
       const carte = el(
         "li",
         { class: "carte" },
-        el("div", { class: "tete" }, el("span", { class: "solfege", text: n.solfege }), el("span", { class: "stl", text: n.stl })),
+        el("div", { class: "tete" }, el("span", { class: "solfege" }, n.solfege, motOctave(n.midi) ? el("span", { class: "octave", text: motOctave(n.midi) }) : null), etiquetteStl(n)),
         el("div", { class: "lettre", text: `${n.lettre} · ${n.id}` }),
         dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege} ${n.id}` }),
         n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,

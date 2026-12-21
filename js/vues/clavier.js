@@ -1,25 +1,45 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=22";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=22";
-import { dessinOcarina } from "../dessin.js?v=22";
-import { preparer } from "../partition.js?v=22";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=22";
-import { ecouterMicro } from "../hauteur.js?v=22";
-import { jouerSon } from "./lecons.js?v=22";
+import { el } from "../outils.js?v=23";
+import { etiquetteStl, motOctave } from "./cellules.js?v=23";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=23";
+import { dessinOcarina } from "../dessin.js?v=23";
+import { preparer } from "../partition.js?v=23";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=23";
+import { ecouterMicro } from "../hauteur.js?v=23";
+import { jouerSon } from "./lecons.js?v=23";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
 // Durées en doubles croches (L:1/16).
+// Dessin : tête pleine ou vide, hampe, crochets, point.
 const DUREES = [
-  { id: 2, nom: "Croche", symbole: "♪" },
-  { id: 4, nom: "Noire", symbole: "♩" },
-  { id: 6, nom: "Noire pointée", symbole: "♩." },
-  { id: 8, nom: "Blanche", symbole: "𝅗𝅥" },
-  { id: 12, nom: "Blanche pointée", symbole: "𝅗𝅥." },
-  { id: 16, nom: "Ronde", symbole: "𝅝" },
-  { id: 1, nom: "Double croche", symbole: "𝅘𝅥𝅯" },
+  { id: 2, nom: "Croche", plein: true, hampe: true, crochets: 1 },
+  { id: 4, nom: "Noire", plein: true, hampe: true },
+  { id: 6, nom: "Noire pointée", plein: true, hampe: true, point: true },
+  { id: 8, nom: "Blanche", hampe: true },
+  { id: 12, nom: "Blanche pointée", hampe: true, point: true },
+  { id: 16, nom: "Ronde" },
+  { id: 1, nom: "Double croche", plein: true, hampe: true, crochets: 2 },
 ];
+const NS = "http://www.w3.org/2000/svg";
+function dessinDuree(d) {
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 30 34");
+  svg.setAttribute("class", "icone-duree");
+  svg.setAttribute("aria-hidden", "true");
+  const ajout = (tag, attrs) => {
+    const e = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+    svg.append(e);
+  };
+  ajout("ellipse", { cx: 10, cy: 27, rx: 6, ry: 4.3, transform: "rotate(-20 10 27)", fill: d.plein ? "currentColor" : "none", stroke: "currentColor", "stroke-width": 2 });
+  if (d.hampe) ajout("line", { x1: 15.4, y1: 26, x2: 15.4, y2: 3, stroke: "currentColor", "stroke-width": 2 });
+  for (let i = 0; i < (d.crochets || 0); i++) ajout("path", { d: `M15.4 ${3 + i * 6} q7 4 6 11`, fill: "none", stroke: "currentColor", "stroke-width": 2 });
+  if (d.point) ajout("circle", { cx: 22, cy: 27, r: 2.2, fill: "currentColor" });
+  return svg;
+}
+
 const MESURES = { "4/4": 16, "3/4": 12, "2/4": 8, "6/8": 12 };
 const nomNote = (midi) => {
   const n = NOTES.find((x) => x.midi === midi);
@@ -103,7 +123,7 @@ export function editeurClavier({ titre, dossier }) {
       type: "button", role: "radio", "aria-checked": d.id === duree ? "true" : "false",
       class: `duree-btn${d.id === duree ? " actif" : ""}`, title: d.nom,
       onclick: () => { duree = d.id; majDurees(); },
-    }, el("span", { class: "symbole", text: d.symbole }), el("span", { class: "nom", text: d.nom }))));
+    }, dessinDuree(d), el("span", { class: "nom", text: d.nom }))));
   }
 
   function ajouter(midi) {
@@ -116,14 +136,14 @@ export function editeurClavier({ titre, dossier }) {
     NOTES.map((n) => el("button", { type: "button", class: "touche", title: `${n.solfege} (${n.id})`, onclick: () => {
       jouerSon(n.midi, 0.5);
       ajouter(n.midi);
-    } }, dessinOcarina(n.ouverts), el("span", { class: "nom", text: nomNote(n.midi) }), el("span", { class: "stl", text: n.stl }))),
+    } }, dessinOcarina(n.ouverts), el("span", { class: "nom", text: nomNote(n.midi) }), motOctave(n.midi) ? el("span", { class: "octave", text: motOctave(n.midi) }) : null, etiquetteStl(n))),
     el("button", { type: "button", class: "touche silence", title: "Silence", onclick: () => ajouter(null) }, el("span", { class: "nom", text: "Silence" }), el("span", { class: "stl", text: "0" })));
 
   const apercu = el("div", { class: "portee apercu" });
   const liste = el("div", { class: "notes-saisies" });
   const message = el("p", { class: "message", role: "status" });
   function majApercu() {
-    liste.replaceChildren(...etat.notes.map((n, i) => el("span", { class: "puce" }, `${n.midi === null ? "Silence" : nomNote(n.midi)} ${DUREES.find((d) => d.id === n.duree)?.symbole || ""}`,
+    liste.replaceChildren(...etat.notes.map((n, i) => el("span", { class: "puce" }, `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
       i === etat.notes.length - 1 ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
     if (!etat.notes.length) {
       apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie." }));

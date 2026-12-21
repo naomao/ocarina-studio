@@ -408,3 +408,9 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .notes-saisies { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-bottom: 0.6rem; }
 .puce { background: var(--carte); border-radius: 999px; padding: 0.15rem 0.6rem; font-size: 0.9rem; box-shadow: 0 1px 2px rgba(0,0,0,0.08); display: inline-flex; gap: 0.3rem; align-items: center; }
 .puce .suppr { padding: 0 0.35rem; font-size: 0.85rem; }
+.icone-duree { width: 26px; height: 30px; }
+.octave { display: block; font-size: 0.7rem; font-weight: 600; color: var(--doux); text-transform: uppercase; letter-spacing: 0.03em; }
+.solfege .octave { display: inline; margin-left: 0.35rem; font-size: 0.65rem; vertical-align: middle; }
+.stl .chiffre { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
+.stl .point-dessus, .stl .point-dessous { font-size: 0.55em; height: 0.55em; line-height: 0.55em; }
+.etat-synchro { font-size: 0.85rem; }

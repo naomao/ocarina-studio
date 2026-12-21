@@ -1,19 +1,20 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el } from "../outils.js?v=22";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=22";
-import { contexteAudio, Metronome } from "../lecteur.js?v=22";
-import { ecouterMicro } from "../hauteur.js?v=22";
-import * as records from "../records-souffle.js?v=22";
-import { jouerSon } from "./lecons.js?v=22";
+import { el } from "../outils.js?v=23";
+import { texteNote } from "./cellules.js?v=23";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=23";
+import { contexteAudio, Metronome } from "../lecteur.js?v=23";
+import { ecouterMicro } from "../hauteur.js?v=23";
+import * as records from "../records-souffle.js?v=23";
+import { jouerSon } from "./lecons.js?v=23";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
 const nomNote = (midi) => {
   const n = NOTES.find((x) => x.midi === midi);
-  return n ? `${n.solfege.split(" / ")[0]} (${n.stl})` : "?";
+  return n ? texteNote(n, n.solfege.split(" / ")[0]) : "?";
 };
 const choixNote = (defaut) => el("select", { "aria-label": "Note" },
-  NOTES.map((n) => el("option", { value: n.midi, text: `${n.solfege} (${n.stl})`, selected: n.midi === defaut })));
+  NOTES.map((n) => el("option", { value: n.midi, text: texteNote(n), selected: n.midi === defaut })));
 const erreurMicro = (e) => (e?.name === "NotAllowedError" ? "Le micro est bloqué : autorise-le pour ce site." : "Impossible d'utiliser le micro.");
 
 // Mesure le bruit ambiant pendant ~0,7 s pour savoir à partir de quand on entend un souffle.

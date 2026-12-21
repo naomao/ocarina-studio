@@ -1,12 +1,13 @@
 // Entraînement ciblé : des exercices fabriqués à partir des notes et passages que tu rates le plus.
-import { el } from "../outils.js?v=22";
-import * as stats from "../stats-notes.js?v=22";
-import * as stock from "../stockage.js?v=22";
-import { NOTES } from "../notes.js?v=22";
-import { dessinOcarina } from "../dessin.js?v=22";
-import { creerVerificateur } from "../verif.js?v=22";
-import { preparer, mesures } from "../partition.js?v=22";
-import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=22";
+import { el } from "../outils.js?v=23";
+import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=23";
+import * as stats from "../stats-notes.js?v=23";
+import * as stock from "../stockage.js?v=23";
+import { NOTES } from "../notes.js?v=23";
+import { dessinOcarina } from "../dessin.js?v=23";
+import { creerVerificateur } from "../verif.js?v=23";
+import { preparer, mesures } from "../partition.js?v=23";
+import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=23";
 
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
 // Si♭ et Mi♭ plutôt que La♯ et Ré♯ (comme sur les partitions en Fa).
@@ -16,7 +17,7 @@ const nomCourt = (midi) => {
 };
 const nomComplet = (midi) => {
   const n = NOTES.find((x) => x.midi === midi);
-  return n ? `${nomCourt(midi)} (${n.stl})` : "?";
+  return n ? texteNote(n, nomCourt(midi)) : "?";
 };
 
 // Écrit une suite de mesures en ABC (tonalité de Do, altérations écrites à chaque fois).
@@ -111,7 +112,7 @@ export function vueEntrainement(racine) {
       const n = NOTES.find((x) => x.midi === midi);
       const sortie = el("p", { class: "verif" });
       const carte = el("li", { class: "carte" },
-        el("div", { class: "tete" }, el("span", { class: "solfege", text: n.solfege }), el("span", { class: "stl", text: n.stl })),
+        el("div", { class: "tete" }, el("span", { class: "solfege" }, n.solfege, motOctave(n.midi) ? el("span", { class: "octave", text: motOctave(n.midi) }) : null), etiquetteStl(n)),
         dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
         n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
         el("div", { class: "boutons-carte" },

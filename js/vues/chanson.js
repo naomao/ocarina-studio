@@ -1,13 +1,13 @@
-import { el, boutonConfirmation } from "../outils.js?v=25";
-import * as stock from "../stockage.js?v=25";
-import { champDossier } from "./dossier.js?v=25";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=25";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=25";
-import { dessinOcarina } from "../dessin.js?v=25";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=25";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=25";
-import { cellule } from "./cellules.js?v=25";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=25";
+import { el, boutonConfirmation } from "../outils.js?v=26";
+import * as stock from "../stockage.js?v=26";
+import { champDossier } from "./dossier.js?v=26";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=26";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=26";
+import { dessinOcarina } from "../dessin.js?v=26";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=26";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=26";
+import { cellule } from "./cellules.js?v=26";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=26";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -40,6 +40,8 @@ export function vueChanson(racine, id) {
   const prefs = preferences();
   const portee = el("div", { class: "portee" });
   const grille = el("div", { class: "grille" });
+  // abcjs fixe la hauteur en % de la largeur du parent : on réduit ce cadre pour réduire la portée.
+  const cadrePortee = el("div", { class: "cadre-portee" }, portee);
   const alerte = el("p", { class: "alerte", hidden: true });
   const infos = el("p", { class: "infos" });
   const temoins = el("span", { class: "temoins", "aria-hidden": "true" });
@@ -84,6 +86,7 @@ export function vueChanson(racine, id) {
     lecteur?.arreter();
     lecteur = new Lecteur(visuel, { surNote: surligner, surFin: finLecture });
     arreterKaraoke();
+    requestAnimationFrame(ajusterPupitre);
   }
 
   function surligner(ev) {
@@ -92,9 +95,51 @@ export function vueChanson(racine, id) {
     const cell = grille.querySelector(`[data-sc="${ev.startChar}"]`);
     if (cell) {
       cell.classList.add("joue");
-      if (!grille.hidden) cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
+    suivre(grille.hidden ? ev.elements?.[0]?.[0] : cell);
   }
+
+  // Fait défiler la page pour garder la note jouée bien visible (on ne peut pas scroller en jouant).
+  function suivre(elem) {
+    if (!elem?.getBoundingClientRect) return;
+    const r = elem.getBoundingClientRect();
+    const h = window.innerHeight;
+    if (r.top < h * 0.12 || r.bottom > h * 0.8) window.scrollBy({ top: r.top - h * 0.3, behavior: "smooth" });
+  }
+
+  // En mode pupitre, on réduit la partition pour qu'elle tienne sur l'écran (si elle reste lisible).
+  function ajusterPupitre() {
+    cadrePortee.style.maxWidth = "";
+    cadrePortee.style.margin = "";
+    grille.style.zoom = "";
+    if (!document.body.classList.contains("mode-pupitre")) return;
+    const cibles = [portee, grille].filter((x) => !x.hidden);
+    if (!cibles.length) return;
+    const haut = cibles[0].getBoundingClientRect().top + window.scrollY;
+    const dispo = window.innerHeight - haut - 12;
+    const pleineLargeur = cadrePortee.clientWidth;
+    const appliquer = (e) => {
+      if (!portee.hidden) {
+        cadrePortee.style.maxWidth = e < 1 ? Math.round(pleineLargeur * e) + "px" : "";
+        cadrePortee.style.margin = e < 1 ? "0 auto" : "";
+      }
+      if (!grille.hidden) grille.style.zoom = e < 1 ? String(e) : "";
+    };
+    const hauteur = () => Math.max(...cibles.map((x) => x.getBoundingClientRect().bottom + window.scrollY)) - haut;
+    if (hauteur() <= dispo) return;
+    // On cherche la plus grande taille qui tient (la grille se réorganise quand on la réduit).
+    let bas = 0.55, hautE = 1;
+    appliquer(bas);
+    if (hauteur() > dispo) return appliquer(1); // même réduite, trop longue : taille normale, la page défilera toute seule en jouant
+    for (let k = 0; k < 7; k++) {
+      const milieu = (bas + hautE) / 2;
+      appliquer(milieu);
+      if (hauteur() <= dispo) bas = milieu;
+      else hautE = milieu;
+    }
+    appliquer(bas);
+  }
+
 
   function finLecture() {
     racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
@@ -351,7 +396,7 @@ export function vueChanson(racine, id) {
           racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
           colorer(a.note, "joue");
           const cell = grille.querySelector(`[data-sc="${a.note.startChar}"]`);
-          if (cell && !grille.hidden) cell.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          suivre(grille.hidden ? racine.querySelector(".portee .joue") : cell);
         },
         surEcoute,
         surErreur(a) {
@@ -464,10 +509,12 @@ export function vueChanson(racine, id) {
         verrouEcran = await navigator.wakeLock?.request("screen");
       } catch {}
       window.scrollTo(0, 0);
+      setTimeout(ajusterPupitre, 400); // après le passage en plein écran
     } else {
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       verrouEcran?.release?.().catch(() => {});
       verrouEcran = null;
+      ajusterPupitre();
     }
   }
   const boutonPupitre = el("button", { type: "button", class: "bouton-pupitre", text: "🖥 Mode pupitre", onclick: () => pupitre(!document.body.classList.contains("mode-pupitre")) });
@@ -475,6 +522,8 @@ export function vueChanson(racine, id) {
     if (!document.fullscreenElement && document.body.classList.contains("mode-pupitre")) pupitre(false);
   };
   document.addEventListener("fullscreenchange", quitterPlein);
+  const auRedimensionnement = () => requestAnimationFrame(ajusterPupitre);
+  window.addEventListener("resize", auRedimensionnement);
   const boutonImprimer = el("button", { type: "button", text: "🖨 Imprimer", onclick: () => window.print() });
   const barreOutils = el("div", { class: "outils-chanson" },
     el("label", { class: "ton" }, "🎼 ", choixTon), boutonAdapter, boutonPupitre, boutonImprimer);
@@ -549,7 +598,7 @@ export function vueChanson(racine, id) {
       infos,
       onglets,
       alerte,
-      portee,
+      cadrePortee,
       grille,
       el("div", { class: "hors-pupitre" }, blocNotes(chanson), enregistrements.element),
       el("details", { class: "edition hors-pupitre" },
@@ -585,6 +634,7 @@ export function vueChanson(racine, id) {
     arreterKaraoke();
     if (document.body.classList.contains("mode-pupitre")) pupitre(false);
     document.removeEventListener("fullscreenchange", quitterPlein);
+    window.removeEventListener("resize", auRedimensionnement);
     pratique.nettoyer();
     enregistrements.nettoyer();
   };

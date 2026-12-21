@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=26";
-import { etiquetteStl, motOctave } from "./cellules.js?v=26";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=26";
-import { dessinOcarina } from "../dessin.js?v=26";
-import { preparer } from "../partition.js?v=26";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=26";
-import { ecouterMicro } from "../hauteur.js?v=26";
-import { jouerSon } from "./lecons.js?v=26";
+import { el } from "../outils.js?v=27";
+import { etiquetteStl, motOctave } from "./cellules.js?v=27";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=27";
+import { dessinOcarina } from "../dessin.js?v=27";
+import { preparer } from "../partition.js?v=27";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=27";
+import { ecouterMicro } from "../hauteur.js?v=27";
+import { jouerSon } from "./lecons.js?v=27";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -67,37 +67,56 @@ function texteHauteur(midi, alterees) {
 // notes : [{ midi | null (silence), duree (en doubles croches) }]
 export function versAbc({ titre, mesure, tempo, notes }) {
   const parMesure = MESURES[mesure] || 16;
-  const lignes = [];
+  const lignes = []; // une entrée par mesure : { texte, partie }
   let mesureCourante = [];
   let place = parMesure;
   let alterees = new Set();
-  let nbMesures = 0;
+  let partieEnAttente = null; // nom de partie à écrire au-dessus de la prochaine note
+  let debutPartie = false; // la mesure en cours commence une nouvelle partie
   const finMesure = () => {
-    lignes.push(mesureCourante.join(" "));
+    lignes.push({ texte: mesureCourante.join(" "), partie: debutPartie });
     mesureCourante = [];
     place = parMesure;
     alterees = new Set();
-    nbMesures++;
+    debutPartie = false;
   };
   for (const n of notes) {
+    if (n.partie !== undefined) {
+      partieEnAttente = n.partie.replace(/["\n]/g, "").trim() || "Partie";
+      if (place === parMesure) debutPartie = true;
+      continue;
+    }
     let reste = n.duree;
     while (reste > 0) {
       const ici = Math.min(reste, place);
       const lie = n.midi !== null && reste > ici;
       const hauteur = n.midi === null ? "z" : texteHauteur(n.midi, alterees);
-      mesureCourante.push(hauteur + (ici === 1 ? "" : ici) + (lie ? "-" : ""));
+      const etiquette = partieEnAttente ? `"^${partieEnAttente}"` : "";
+      partieEnAttente = null;
+      mesureCourante.push(etiquette + hauteur + (ici === 1 ? "" : ici) + (lie ? "-" : ""));
       reste -= ici;
       place -= ici;
       if (place === 0) finMesure();
     }
   }
   if (mesureCourante.length) finMesure();
-  // 4 mesures par ligne.
+  // 4 mesures par ligne ; chaque partie commence sur une nouvelle ligne, après une double barre.
   let corps = "";
+  let surLigne = 0;
   lignes.forEach((m, i) => {
-    corps += m + (i === lignes.length - 1 ? " |]" : " | ");
-    if (i % 4 === 3 && i !== lignes.length - 1) corps += "\n";
+    if (i > 0) {
+      if (m.partie) {
+        corps += " ||\n";
+        surLigne = 0;
+      } else if (surLigne === 4) {
+        corps += " |\n";
+        surLigne = 0;
+      } else corps += " | ";
+    }
+    corps += m.texte;
+    surLigne++;
   });
+  if (corps) corps += " |]";
   const noire = mesure === "6/8" ? "3/8" : "1/4";
   return `X:1\nT:${titre || "Sans titre"}\nM:${mesure}\nL:1/16\nQ:${noire}=${tempo}\nK:C\n${corps || "z16 |]"}`;
 }
@@ -139,13 +158,23 @@ export function editeurClavier({ titre, dossier }) {
     } }, dessinOcarina(n.ouverts), el("span", { class: "nom", text: nomNote(n.midi) }), motOctave(n.midi) ? el("span", { class: "octave", text: motOctave(n.midi) }) : null, etiquetteStl(n))),
     el("button", { type: "button", class: "touche silence", title: "Silence", onclick: () => ajouter(null) }, el("span", { class: "nom", text: "Silence" }), el("span", { class: "stl", text: "0" })));
 
+  // Parties (Couplet, Refrain…) : un repère glissé entre les notes.
+  const champPartie = el("input", { type: "text", placeholder: "Nom de la partie (ex. Refrain)", class: "champ-partie", "aria-label": "Nom de la partie" });
+  const boutonPartie = el("button", { type: "button", text: "➕ Commencer une partie", onclick: () => {
+    const nom = champPartie.value.trim() || `Partie ${etat.notes.filter((n) => n.partie !== undefined).length + 1}`;
+    etat.notes.push({ partie: nom });
+    champPartie.value = "";
+    sauver();
+    majApercu();
+  } });
+
   const apercu = el("div", { class: "portee apercu" });
   const liste = el("div", { class: "notes-saisies" });
   const message = el("p", { class: "message", role: "status" });
   function majApercu() {
-    liste.replaceChildren(...etat.notes.map((n, i) => el("span", { class: "puce" }, `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
+    liste.replaceChildren(...etat.notes.map((n, i) => el("span", { class: n.partie !== undefined ? "puce puce-partie" : "puce" }, n.partie !== undefined ? `▸ ${n.partie}` : `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
       i === etat.notes.length - 1 ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
-    if (!etat.notes.length) {
+    if (!etat.notes.some((n) => n.partie === undefined)) {
       apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie." }));
       return;
     }
@@ -161,7 +190,7 @@ export function editeurClavier({ titre, dossier }) {
       boutonEcouter.textContent = "▶ Écouter";
       return;
     }
-    if (!etat.notes.length) return;
+    if (!etat.notes.some((n) => n.partie === undefined)) return;
     const visuel = preparer(abc(), apercu, { add_classes: true });
     lecteur = new Lecteur(visuel, {
       surNote: (ev) => {
@@ -240,6 +269,7 @@ export function editeurClavier({ titre, dossier }) {
     el("h4", { text: "1. Durée" }), boutonsDuree,
     el("h4", { text: "2. Notes" }), clavier,
     el("div", { class: "commandes" }, boutonMicro, infoMicro),
+    el("div", { class: "commandes parties" }, champPartie, boutonPartie),
     el("h4", { text: "Ta mélodie" }), liste, apercu,
     el("div", { class: "commandes" }, boutonEcouter,
       el("button", { type: "button", text: "Tout effacer", onclick: () => { etat.notes = []; sauver(); majApercu(); } })),
@@ -248,7 +278,7 @@ export function editeurClavier({ titre, dossier }) {
   return {
     element,
     abc,
-    vide: () => !etat.notes.length,
+    vide: () => !etat.notes.some((n) => n.partie === undefined),
     viderBrouillon: () => { etat.notes = []; sauver(); },
     arreter: () => { lecteur?.arreter(); lecteur = null; stopMicro(); },
   };

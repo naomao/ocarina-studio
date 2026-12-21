@@ -54,8 +54,10 @@ export function mesures(visuel) {
       const duree = el.duration || 0;
       if (!duree) continue;
       const courante = resultat[resultat.length - 1];
+      // Texte écrit au-dessus de la note ("^Refrain") : début d'une partie.
+      const etiquette = (el.chord || []).filter((c) => c.position === "above").map((c) => c.name).join(" ") || undefined;
       if (el.rest) {
-        if (el.rest.type !== "spacer") courante.push({ type: "silence", duree, startChar: el.startChar });
+        if (el.rest.type !== "spacer") courante.push({ type: "silence", duree, startChar: el.startChar, etiquette });
         continue;
       }
       const hauteurs = el.midiPitches || [];
@@ -64,7 +66,7 @@ export function mesures(visuel) {
       if (midi === undefined) continue;
       const alteration = el.pitches?.[el.pitches.length - 1]?.accidental;
       const bemols = alteration === "flat" || (alteration !== "sharp" && bemolsArmure);
-      const note = { type: "note", midi, duree, startChar: el.startChar, bemols, lie: !!lie };
+      const note = { type: "note", midi, duree, startChar: el.startChar, bemols, lie: !!lie, etiquette };
       courante.push(note);
       precedent = note;
     }

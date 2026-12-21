@@ -414,3 +414,6 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .stl .chiffre { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; }
 .stl .point-dessus, .stl .point-dessous { font-size: 0.55em; height: 0.55em; line-height: 0.55em; }
 .etat-synchro { font-size: 0.85rem; }
+.editeur-clavier .parties .champ-partie { flex: 1 1 14rem; max-width: 20rem; }
+.notes-saisies .puce-partie { background: var(--accent); color: #fff; font-weight: 600; }
+.grille .titre-partie { flex-basis: 100%; font-weight: 700; color: var(--accent); margin-top: 0.4rem; }

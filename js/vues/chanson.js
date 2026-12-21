@@ -1,13 +1,13 @@
-import { el, boutonConfirmation } from "../outils.js?v=26";
-import * as stock from "../stockage.js?v=26";
-import { champDossier } from "./dossier.js?v=26";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=26";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=26";
-import { dessinOcarina } from "../dessin.js?v=26";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=26";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=26";
-import { cellule } from "./cellules.js?v=26";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=26";
+import { el, boutonConfirmation } from "../outils.js?v=27";
+import * as stock from "../stockage.js?v=27";
+import { champDossier } from "./dossier.js?v=27";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=27";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=27";
+import { dessinOcarina } from "../dessin.js?v=27";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=27";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=27";
+import { cellule } from "./cellules.js?v=27";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=27";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -62,10 +62,14 @@ export function vueChanson(racine, id) {
     visuel = preparer(abcAffiche, portee, { add_classes: true, visualTranspose: chanson.transposition || 0 });
     notes = mesures(visuel);
     grille.replaceChildren(
-      ...notes.map((m, i) =>
-        el("div", { class: "mesure", dataset: { mesure: i } },
+      ...notes.flatMap((m, i) => {
+        const etiquettes = m.map((n) => n.etiquette).filter(Boolean);
+        const mesure = el("div", { class: "mesure", dataset: { mesure: i } },
           el("span", { class: "numero", text: String(i + 1) }),
-          m.map((n) => cellule(n, style === "portee" ? "combine" : style)))),
+          m.map((n) => cellule(n, style === "portee" ? "combine" : style)));
+        // Une partie (Couplet, Refrain…) commence : son nom sur sa propre ligne.
+        return etiquettes.length ? [el("div", { class: "titre-partie", text: etiquettes.join(" · ") }), mesure] : [mesure];
+      }),
     );
     finBoucle.max = debutBoucle.max = String(notes.length);
     if (+finBoucle.value > notes.length || !+finBoucle.value) finBoucle.value = String(Math.min(notes.length, 4));

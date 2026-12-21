@@ -1,8 +1,8 @@
-import { el, telecharger } from "../outils.js?v=20";
-import * as stock from "../stockage.js?v=20";
-import { rendreGlissable } from "../glisser.js?v=20";
-import * as journal from "../journal.js?v=20";
-import * as diff from "../difficulte.js?v=20";
+import { el, telecharger } from "../outils.js?v=21";
+import * as stock from "../stockage.js?v=21";
+import { rendreGlissable } from "../glisser.js?v=21";
+import * as journal from "../journal.js?v=21";
+import * as diff from "../difficulte.js?v=21";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });

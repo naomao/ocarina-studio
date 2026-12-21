@@ -1,10 +1,10 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el } from "../outils.js?v=20";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=20";
-import { contexteAudio, Metronome } from "../lecteur.js?v=20";
-import { ecouterMicro } from "../hauteur.js?v=20";
-import * as records from "../records-souffle.js?v=20";
-import { jouerSon } from "./lecons.js?v=20";
+import { el } from "../outils.js?v=21";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=21";
+import { contexteAudio, Metronome } from "../lecteur.js?v=21";
+import { ecouterMicro } from "../hauteur.js?v=21";
+import * as records from "../records-souffle.js?v=21";
+import { jouerSon } from "./lecons.js?v=21";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
@@ -18,20 +18,23 @@ const erreurMicro = (e) => (e?.name === "NotAllowedError" ? "Le micro est bloqu�
 
 // Mesure le bruit ambiant pendant ~0,7 s pour savoir à partir de quand on entend un souffle.
 async function ouvrirMicroAvecSeuil(surMesure, options) {
-  let bruit = [];
+  const bruit = [];
+  const bruitAigus = [];
   let pret = false;
   let seuil = 0.02;
-  const couper = await ecouterMicro(contexteAudio(), (m, volume, t) => {
+  let seuilAigus = 0.005;
+  const couper = await ecouterMicro(contexteAudio(), (m, volume, t, aigus) => {
     if (!pret) {
       bruit.push(volume);
+      bruitAigus.push(aigus);
       return;
     }
-    surMesure(m, volume, t, seuil);
+    surMesure(m, volume, t, seuil, aigus, seuilAigus);
   }, options);
   await new Promise((r) => setTimeout(r, 700));
-  bruit.sort((a, b) => a - b);
-  const fond = bruit[Math.floor(bruit.length * 0.9)] || 0.002;
-  seuil = Math.max(0.012, fond * 4);
+  const haut = (l) => l.sort((a, b) => a - b)[Math.floor(l.length * 0.9)] || 0.001;
+  seuil = Math.max(0.012, haut(bruit) * 4);
+  seuilAigus = Math.max(0.0015, haut(bruitAigus) * 2.5);
   pret = true;
   return couper;
 }
@@ -107,12 +110,18 @@ export function vueSouffle(racine) {
     recordSss.textContent = r ? `🏆 Ton record : ${texteSec(r)}` : "";
   };
   let couperSss = null;
+  let finirSss = null; // termine la mesure (bouton « J'ai fini » ou fin du souffle)
+  const jaugeSss = el("span", { style: "width:0%" });
+  const barreSss = el("div", { class: "barre-progres volume-sss", hidden: true }, jaugeSss);
   function stopSss() {
     couperSss?.();
     couperSss = null;
+    finirSss = null;
+    barreSss.hidden = true;
     boutonSss.textContent = "🎤 Commencer";
   }
   boutonSss.addEventListener("click", async () => {
+    if (finirSss) return finirSss();
     if (couperSss) return stopSss(), (arretActif = null);
     prendre(stopSss);
     boutonSss.textContent = "■ Arrêter";
@@ -121,29 +130,42 @@ export function vueSouffle(racine) {
     affSss.textContent = "0,0 s";
     let debut = null;
     let dernierSon = 0;
+    const terminer = () => {
+      const duree = debut === null ? 0 : (dernierSon - debut) / 1000;
+      stopSss();
+      arretActif = null;
+      if (duree < 1) {
+        infoSss.textContent = "Trop court pour compter : réessaie en soufflant « sss » près du micro.";
+        return;
+      }
+      affSss.textContent = texteSec(duree);
+      const ancien = records.proposer(["expiration"], duree);
+      infoSss.textContent = duree > ancien && ancien ? "Nouveau record ! 🎉" : duree > ancien ? "Bien joué ! C'est ton premier record." : "Bien ! Essaie de souffler encore plus lentement.";
+      infoSss.className = "verif ok";
+      majRecordSss();
+    };
     try {
-      couperSss = await ouvrirMicroAvecSeuil((m, volume, t, seuil) => {
-        if (volume > seuil) {
-          if (debut === null) debut = t;
+      couperSss = await ouvrirMicroAvecSeuil((m, volume, t, seuil, aigus, seuilAigus) => {
+        // Au départ il faut un vrai « sss » ; ensuite un souffle plus faible suffit à continuer.
+        const limite = debut === null ? seuilAigus * 1.5 : seuilAigus * 0.8;
+        jaugeSss.style.width = `${Math.min(100, (100 * aigus) / (seuilAigus * 8))}%`;
+        if (aigus > limite) {
+          if (debut === null) {
+            debut = t;
+            finirSss = terminer;
+            boutonSss.textContent = "✋ J'ai fini";
+          }
           dernierSon = t;
           affSss.textContent = texteSec((t - debut) / 1000);
-          infoSss.textContent = "Continue, le plus régulier possible…";
-        } else if (debut !== null && t - dernierSon > 400) {
-          const duree = (dernierSon - debut) / 1000;
-          stopSss();
-          arretActif = null;
-          if (duree < 1) {
-            infoSss.textContent = "Trop court pour compter : réessaie en soufflant « sss » près du micro.";
-            return;
-          }
-          affSss.textContent = texteSec(duree);
-          const ancien = records.proposer(["expiration"], duree);
-          infoSss.textContent = duree > ancien && ancien ? "Nouveau record ! 🎉" : duree > ancien ? "Bien joué ! C'est ton premier record." : "Bien ! Essaie de souffler encore plus lentement.";
-          infoSss.className = "verif ok";
-          majRecordSss();
+          infoSss.textContent = "Continue, le plus régulier possible… (clique sur « J'ai fini » quand tu n'as plus d'air)";
+        } else if (debut !== null && t - dernierSon > 1500) {
+          terminer();
         }
       }, { intervalle: 0 });
-      if (couperSss) infoSss.textContent = "Inspire profondément, puis souffle « sssss » le plus longtemps possible.";
+      if (couperSss) {
+        barreSss.hidden = false;
+        infoSss.textContent = "Inspire profondément, puis souffle « sssss » le plus longtemps possible.";
+      }
     } catch (e) {
       stopSss();
       infoSss.textContent = erreurMicro(e);
@@ -338,7 +360,7 @@ export function vueSouffle(racine) {
       bloc("1. Respiration guidée (sans ocarina)", "Suis la bulle : elle grandit quand tu inspires et rétrécit quand tu souffles. Souffle lentement entre tes dents, sur un « sss » régulier.",
         el("div", { class: "commandes" }, choixRythme, boutonResp), bulle, infoResp),
       bloc("2. Le souffle le plus long", "Sans ocarina : après une grande inspiration, souffle « sssss » près du micro, le plus longtemps et le plus régulièrement possible.",
-        el("div", { class: "commandes" }, boutonSss), affSss, infoSss, recordSss),
+        el("div", { class: "commandes" }, boutonSss), barreSss, affSss, infoSss, recordSss),
       bloc("3. Note longue", "Tiens une note le plus longtemps possible en restant juste (dans la bande verte). C'est l'exercice préféré des joueurs d'instruments à vent !",
         el("div", { class: "commandes" }, noteLongue, el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerSon(+noteLongue.value, 1.5) }), boutonLongue),
         toile, affLongue, infoLongue, recordLongue),

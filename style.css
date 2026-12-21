@@ -386,3 +386,6 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
 .temps-langue .temps.ok { background: var(--ok); }
 .temps-langue .temps.ko { background: var(--ko); }
 .exercice .acc-courbe { width: 100%; max-width: 800px; height: auto; background: #fff; border-radius: 10px; margin-top: 0.6rem; }
+.barre-progres.volume-sss { height: 8px; margin-top: 0.6rem; max-width: 400px; }
+.barre-progres.volume-sss span { background: var(--accent); transition: width 0.08s linear; }
+.barre-progres[hidden] { display: none; }

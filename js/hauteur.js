@@ -82,7 +82,15 @@ export async function ecouterMicro(contexte, surMesure, { intervalle = 30 } = {}
       const court = Math.min(tampon.length, Math.round(contexte.sampleRate * 0.02));
       for (let i = tampon.length - court; i < tampon.length; i++) volume += tampon[i] * tampon[i];
       volume = Math.sqrt(volume / court);
-      surMesure(f ? { frequence: f, midi: midiDepuisFrequence(f), volume } : null, volume, t);
+      // Énergie des aigus (différence entre échantillons voisins) : un « sss » est surtout aigu,
+      // alors que le bruit d'une pièce est surtout grave.
+      let aigus = 0;
+      for (let i = 1; i < tampon.length; i++) {
+        const d = tampon[i] - tampon[i - 1];
+        aigus += d * d;
+      }
+      aigus = Math.sqrt(aigus / (tampon.length - 1));
+      surMesure(f ? { frequence: f, midi: midiDepuisFrequence(f), volume } : null, volume, t, aigus);
     }
     requestAnimationFrame(boucle);
   };

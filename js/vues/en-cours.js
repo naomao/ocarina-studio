@@ -1,8 +1,8 @@
-import { el } from "../outils.js?v=24";
-import * as stock from "../stockage.js?v=24";
-import * as journal from "../journal.js?v=24";
-import * as diff from "../difficulte.js?v=24";
-import * as chrono from "../chrono.js?v=24";
+import { el } from "../outils.js?v=25";
+import * as stock from "../stockage.js?v=25";
+import * as journal from "../journal.js?v=25";
+import * as diff from "../difficulte.js?v=25";
+import * as chrono from "../chrono.js?v=25";
 
 // Accès rapide aux chansons « En cours », la plus récemment travaillée en premier.
 export function vueEnCours(racine) {

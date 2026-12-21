@@ -1,8 +1,8 @@
 // Niveau de difficulté d'une chanson (1 à 5), calculé à partir de la partition, et notions
 // qu'elle fait travailler (pour recommander la chanson suivante).
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "./partition.js?v=24";
-import { solfege } from "./notation.js?v=24";
-import * as stock from "./stockage.js?v=24";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "./partition.js?v=25";
+import { solfege } from "./notation.js?v=25";
+import * as stock from "./stockage.js?v=25";
 
 const CLE_CACHE = "ocarina-studio.difficulte";
 const VERSION_CALCUL = 2;

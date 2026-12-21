@@ -1,8 +1,8 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=24";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=24";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=24";
-import * as stats from "./stats-notes.js?v=24";
+import { ecouterMicro } from "./hauteur.js?v=25";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=25";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=25";
+import * as stats from "./stats-notes.js?v=25";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après
@@ -159,7 +159,7 @@ export class Karaoke {
 // à la suivante. Une note est « juste du premier coup » si aucune fausse note n'a été tenue avant.
 const TENUE_JUSTE_MS = 150; // temps à tenir la bonne note pour la valider
 const TENUE_FAUSSE_MS = 600; // une fausse note tenue aussi longtemps compte comme une erreur
-const REPETITION_MS = 600; // note répétée : si on ne voit pas le coup de langue, on l'accepte quand même après ce temps
+const CREUX = 0.65; // note répétée : un creux de volume sous 65 % du maximum récent = coup de langue
 
 export class KaraokeSimple {
   constructor(notes, { surCourante, surEcoute, surErreur, surJugement, surFin }) {
@@ -179,6 +179,8 @@ export class KaraokeSimple {
     this.actif = true;
     this.reinitialiser();
     this.attenteRelache = false;
+    this.hauteurPrecedente = null;
+    this.recents = [];
     this.couper = await ecouterMicro(contexteAudio(), (m, volume, t) => this.mesureMicro(m, volume, t), { intervalle: 0 });
     if (!this.actif) return this.couper();
     this.rappels.surCourante?.(this.attendues[0], 0, this.attendues.length);
@@ -199,17 +201,16 @@ export class KaraokeSimple {
     const a = this.attendues[this.i];
     // Juste après une note validée, on l'entend encore un peu : ce n'est pas une erreur.
     // Et si la suivante est la même note, il faut d'abord la relâcher (coup de langue ou pause).
+    // On garde le volume des 200 dernières ms : un coup de langue (« du ») fait un creux bref.
+    this.recents = (this.recents || []).filter((r) => t - r.t <= 200);
+    const maxRecent = this.recents.reduce((x, r) => Math.max(x, r.v), 0);
+    this.recents.push({ t, v: volume });
+    const creux = m === null || volume < maxRecent * CREUX;
     if (this.attenteRelache) {
-      const memeNote = m && Math.abs(m.midi - this.hauteurPrecedente) <= 0.5;
-      this.dureeRelache = (this.dureeRelache || 0) + dt;
-      const suivanteIdentique = Math.abs(a.note.midi + DECALAGE_OCTAVE_SON - this.hauteurPrecedente) <= TOLERANCE;
-      if (!m || !memeNote || volume < this.pic * 0.7) this.attenteRelache = false;
-      else if (suivanteIdentique && this.dureeRelache >= REPETITION_MS) {
-        // Coup de langue trop discret pour le micro : on accepte la note répétée.
-        this.attenteRelache = false;
-        this.tenueJuste = TENUE_JUSTE_MS;
-      } else {
-        this.pic = Math.max(this.pic, volume);
+      const memeNote = m && Math.abs(m.midi - this.hauteurPrecedente) <= 0.8;
+      if (!m || !memeNote || creux) this.attenteRelache = false;
+      else {
+        // Toujours la note d'avant, sans coup de langue : on attend, sans compter d'erreur.
         this.rappels.surEcoute?.(m, this.attendues[this.i - 1].note);
         return;
       }
@@ -227,6 +228,12 @@ export class KaraokeSimple {
       return;
     }
     this.tenueJuste = 0;
+    // On joue encore la note d'avant (on n'est pas encore passé à la suivante) : pas une erreur.
+    if (this.hauteurPrecedente != null && Math.abs(m.midi - this.hauteurPrecedente) <= 0.5) {
+      this.tenueFausse = 0;
+      this.hauteurFausse = null;
+      return;
+    }
     const h = Math.round(m.midi);
     if (h !== this.hauteurFausse) {
       this.hauteurFausse = h;
@@ -251,7 +258,6 @@ export class KaraokeSimple {
     const suivante = this.attendues[this.i];
     this.reinitialiser();
     this.attenteRelache = true;
-    this.dureeRelache = 0;
     if (!suivante) return this.terminer();
     this.rappels.surCourante?.(suivante, this.i, this.attendues.length);
   }

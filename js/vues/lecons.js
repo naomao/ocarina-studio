@@ -1,15 +1,15 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el } from "../outils.js?v=19";
-import { LECONS, trouverLecon } from "../lecons.js?v=19";
-import * as progres from "../progres-lecons.js?v=19";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=19";
-import { dessinOcarina } from "../dessin.js?v=19";
-import { creerVerificateur } from "../verif.js?v=19";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=19";
-import { cellule } from "./cellules.js?v=19";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=19";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=19";
-import { ecouterMicro } from "../hauteur.js?v=19";
+import { el } from "../outils.js?v=20";
+import { LECONS, trouverLecon } from "../lecons.js?v=20";
+import * as progres from "../progres-lecons.js?v=20";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=20";
+import { dessinOcarina } from "../dessin.js?v=20";
+import { creerVerificateur } from "../verif.js?v=20";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=20";
+import { cellule } from "./cellules.js?v=20";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=20";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=20";
+import { ecouterMicro } from "../hauteur.js?v=20";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;
@@ -26,6 +26,11 @@ export function vueLecons(racine) {
       el("span", { class: "corps" },
         el("span", { class: "titre", text: "Entraînement ciblé" }),
         el("span", { class: "detail", text: "Des exercices fabriqués à partir des notes et passages que tu rates le plus." }))),
+    el("a", { href: "#/souffle", class: "carte-lecon entrainement souffle" },
+      el("span", { class: "numero-lecon", text: "🌬️" }),
+      el("span", { class: "corps" },
+        el("span", { class: "titre", text: "Souffle" }),
+        el("span", { class: "detail", text: "Respiration guidée, souffle le plus long, notes longues et coups de langue en rythme." }))),
     el("p", { class: "aide", text: "Un parcours pas à pas : à chaque leçon, de nouvelles notes à vérifier au micro, puis des petits exercices. Un exercice est réussi à partir de 80 %." }),
     el("ol", { class: "liste-lecons" },
       LECONS.map((l, i) => {

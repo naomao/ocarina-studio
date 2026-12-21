@@ -366,3 +366,23 @@ button.grand { font-size: 1.15rem; padding: 0.7rem 1.2rem; }
   .note.joue, .note.kara-juste, .note.kara-faux, .note.kara-erreur { background: none; box-shadow: none; }
   .page-chanson h2 { margin-top: 0; }
 }
+
+/* Souffle */
+.carte-lecon.souffle { background: #e9f4fb; margin-top: 0; }
+.bulle-souffle {
+  --duree: 4s; width: 180px; height: 180px; margin: 1rem auto; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #cfe7f5, #7fb6d3); display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; transform: scale(0.6);
+  transition: transform var(--duree) ease-in-out; color: #12384c;
+}
+.bulle-souffle.inspire { transform: scale(1); }
+.bulle-souffle.retiens { transform: scale(1); }
+.bulle-souffle.expire { transform: scale(0.6); }
+.bulle-souffle .phase { font-weight: 700; font-size: 0.95rem; padding: 0 0.6rem; }
+.bulle-souffle .compte { font-size: 2rem; font-weight: 700; }
+.grand-chrono { font-size: 2.2rem; font-weight: 700; margin: 0.4rem 0 0; font-variant-numeric: tabular-nums; }
+.temps-langue { display: flex; gap: 0.5rem; margin: 0.8rem 0 0.2rem; }
+.temps-langue .temps { width: 26px; height: 26px; border-radius: 50%; background: #e2e4e9; }
+.temps-langue .temps.ok { background: var(--ok); }
+.temps-langue .temps.ko { background: var(--ko); }
+.exercice .acc-courbe { width: 100%; max-width: 800px; height: auto; background: #fff; border-radius: 10px; margin-top: 0.6rem; }

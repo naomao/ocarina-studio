@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=28";
-import { etiquetteStl, motOctave } from "./cellules.js?v=28";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=28";
-import { dessinOcarina } from "../dessin.js?v=28";
-import { preparer } from "../partition.js?v=28";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=28";
-import { ecouterMicro } from "../hauteur.js?v=28";
-import { jouerSon } from "./lecons.js?v=28";
+import { el } from "../outils.js?v=29";
+import { etiquetteStl, motOctave } from "./cellules.js?v=29";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=29";
+import { dessinOcarina } from "../dessin.js?v=29";
+import { preparer } from "../partition.js?v=29";
+import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=29";
+import { ecouterMicro } from "../hauteur.js?v=29";
+import { jouerSon } from "./lecons.js?v=29";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -121,6 +121,17 @@ export function versAbc({ titre, mesure, tempo, notes }) {
   return `X:1\nT:${titre || "Sans titre"}\nM:${mesure}\nL:1/16\nQ:${noire}=${tempo}\nK:C\n${corps || "z16 |]"}`;
 }
 
+// Arrondit une durée jouée (en ms) à une durée de note, en doubles croches.
+const DUREES_POSSIBLES = [1, 2, 3, 4, 6, 8, 12, 16];
+export function arrondirDuree(ms, tempo, mesure) {
+  const unite = 60000 / tempo / (mesure === "6/8" ? 6 : 4); // durée d'une double croche
+  const u = ms / unite;
+  if (u > 16) return Math.max(16, Math.round(u / 4) * 4);
+  let meilleure = 1;
+  for (const d of DUREES_POSSIBLES) if (Math.abs(Math.log(u / d)) < Math.abs(Math.log(u / meilleure))) meilleure = d;
+  return meilleure;
+}
+
 export function editeurClavier({ titre, dossier }) {
   let etat = { mesure: "4/4", tempo: 90, notes: [] };
   try {
@@ -226,23 +237,62 @@ export function editeurClavier({ titre, dossier }) {
   const boutonMicro = el("button", { type: "button", text: "🎤 Dicter au micro" });
   const infoMicro = el("span", { class: "verif" });
   function stopMicro() {
+    finirRythme?.();
+    finirRythme = null;
+    pulsation.arreter();
+    temoins.replaceChildren();
     couperMicro?.();
     couperMicro = null;
     boutonMicro.textContent = "🎤 Dicter au micro";
     infoMicro.textContent = "";
   }
+  // Option : la dictée mesure le rythme joué (au tempo choisi, avec un métronome visuel).
+  const caseRythme = el("input", { type: "checkbox" });
+  caseRythme.checked = etat.rythme !== false;
+  caseRythme.addEventListener("change", () => { etat.rythme = caseRythme.checked; sauver(); });
+  const temoins = el("span", { class: "temoins", "aria-hidden": "true" });
+  // Métronome muet : un clic sonore serait entendu par le micro.
+  const pulsation = new Metronome((t, n) => {
+    temoins.replaceChildren(...Array.from({ length: n }, (_, i) => el("span", { class: i === t ? "temoin actif" : "temoin" })));
+  });
+  pulsation.clic = () => {};
+  let finirRythme = null;
+
   boutonMicro.addEventListener("click", async () => {
     if (couperMicro) return stopMicro();
     let candidate = null;
     let depuis = 0;
     let derniereAjoutee = null;
     let pic = 0;
+    const rythme = caseRythme.checked;
+    let enCours = null; // note en train de sonner : { note, debut }
+    let finSon = null; // moment où le son s'est arrêté
+    const arrondi = (ms) => arrondirDuree(ms, etat.tempo, etat.mesure);
+    // Ferme la note précédente : sa durée va de son début à la fin du son (ou au début de la suivante).
+    const fermer = (maintenant) => {
+      if (!enCours) return;
+      const fin = finSon ?? maintenant;
+      enCours.note.duree = arrondi(fin - enCours.debut);
+      const pause = maintenant - fin;
+      enCours = null;
+      if (finSon !== null && arrondi(pause) >= 2 && pause > 150) return arrondi(pause);
+      return 0;
+    };
+    finirRythme = () => {
+      if (rythme && enCours) {
+        fermer(performance.now());
+        sauver();
+        majApercu();
+      }
+      enCours = null;
+    };
     try {
       couperMicro = await ecouterMicro(contexteAudio(), (m, volume, t) => {
         if (!m) pic = 0;
         const midi = m ? Math.round(m.midi) - DECALAGE_OCTAVE_SON : null;
         const connue = midi !== null && NOTES.some((n) => n.midi === midi) && Math.abs(m.midi - Math.round(m.midi)) < 0.35;
         if (!connue) {
+          if (enCours && finSon === null) finSon = t;
           candidate = null;
           derniereAjoutee = null; // un silence permet de rejouer la même note
           infoMicro.textContent = "J'écoute…";
@@ -262,11 +312,20 @@ export function editeurClavier({ titre, dossier }) {
         infoMicro.textContent = `J'entends ${nomNote(midi)}`;
         if (t - depuis >= 250 && midi !== derniereAjoutee) {
           derniereAjoutee = midi;
-          ajouter(midi);
+          if (rythme) {
+            const silence = fermer(depuis);
+            if (silence) etat.notes.push({ midi: null, duree: silence });
+            ajouter(midi);
+            enCours = { note: etat.notes[etat.notes.length - 1], debut: depuis };
+            finSon = null;
+          } else ajouter(midi);
         }
       }, { intervalle: 0 });
       boutonMicro.textContent = "■ Arrêter la dictée";
-      infoMicro.textContent = "J'écoute… joue tes notes une par une (avec la durée choisie).";
+      if (rythme) {
+        pulsation.demarrer({ qpm: etat.tempo, mesure: { num: +etat.mesure.split("/")[0], den: +etat.mesure.split("/")[1] } });
+        infoMicro.textContent = `J'écoute… joue en suivant les points (tempo ${etat.tempo}). Les durées seront mesurées.`;
+      } else infoMicro.textContent = "J'écoute… joue tes notes une par une (avec la durée choisie).";
     } catch (e) {
       infoMicro.textContent = e?.name === "NotAllowedError" ? "Le micro est bloqué." : "Micro indisponible.";
     }
@@ -278,7 +337,8 @@ export function editeurClavier({ titre, dossier }) {
     el("div", { class: "commandes" }, choixMesure, el("label", {}, "Tempo ", champTempo)),
     el("h4", { text: "1. Durée" }), boutonsDuree,
     el("h4", { text: "2. Notes" }), clavier,
-    el("div", { class: "commandes" }, boutonMicro, infoMicro),
+    el("div", { class: "commandes" }, boutonMicro,
+      el("label", { class: "case" }, caseRythme, " Noter mon rythme (au tempo choisi)"), temoins, infoMicro),
     el("div", { class: "commandes parties" }, champPartie, boutonPartie),
     el("h4", { text: "Ta mélodie" }), liste, apercu,
     el("div", { class: "commandes" }, boutonEcouter,

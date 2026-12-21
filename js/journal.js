@@ -1,5 +1,5 @@
 // Journal d'entraînement : les séances, gardées dans le navigateur (localStorage).
-import { horodater } from "./fusion.js?v=28";
+import { horodater } from "./fusion.js?v=29";
 // Une séance = { id, debut (date ISO), duree (secondes), chanson (id ou ""), ressenti ("facile" | "moyen" | "dur" | "") }
 
 const CLE = "ocarina-studio.journal";

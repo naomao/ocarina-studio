@@ -1,8 +1,8 @@
 // Vérifier qu'une note est jouée juste : le micro écoute, il faut tenir la note une demi-seconde.
-import { NOTES } from "./notes.js?v=28";
-import { contexteAudio } from "./lecteur.js?v=28";
-import { ecouterMicro } from "./hauteur.js?v=28";
-import { solfege } from "./notation.js?v=28";
+import { NOTES } from "./notes.js?v=29";
+import { contexteAudio } from "./lecteur.js?v=29";
+import { ecouterMicro } from "./hauteur.js?v=29";
+import { solfege } from "./notation.js?v=29";
 
 const TOLERANCE_CENTS = 30; // juste si on est à moins de 30 cents de la note
 const TENUE_MS = 500; // il faut tenir la note juste une demi-seconde

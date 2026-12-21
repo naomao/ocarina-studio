@@ -1,11 +1,11 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, boutonConfirmation } from "../outils.js?v=27";
-import * as stock from "../stockage.js?v=27";
-import * as journal from "../journal.js?v=27";
-import * as chrono from "../chrono.js?v=27";
-import * as enr from "../enregistrements.js?v=27";
-import * as diff from "../difficulte.js?v=27";
+import { el, boutonConfirmation } from "../outils.js?v=28";
+import * as stock from "../stockage.js?v=28";
+import * as journal from "../journal.js?v=28";
+import * as chrono from "../chrono.js?v=28";
+import * as enr from "../enregistrements.js?v=28";
+import * as diff from "../difficulte.js?v=28";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {

@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=27";
-import { etiquetteStl, motOctave } from "./cellules.js?v=27";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=27";
-import { dessinOcarina } from "../dessin.js?v=27";
-import { preparer } from "../partition.js?v=27";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=27";
-import { ecouterMicro } from "../hauteur.js?v=27";
-import { jouerSon } from "./lecons.js?v=27";
+import { el } from "../outils.js?v=28";
+import { etiquetteStl, motOctave } from "./cellules.js?v=28";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=28";
+import { dessinOcarina } from "../dessin.js?v=28";
+import { preparer } from "../partition.js?v=28";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=28";
+import { ecouterMicro } from "../hauteur.js?v=28";
+import { jouerSon } from "./lecons.js?v=28";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -172,10 +172,20 @@ export function editeurClavier({ titre, dossier }) {
   const liste = el("div", { class: "notes-saisies" });
   const message = el("p", { class: "message", role: "status" });
   function majApercu() {
-    liste.replaceChildren(...etat.notes.map((n, i) => el("span", { class: n.partie !== undefined ? "puce puce-partie" : "puce" }, n.partie !== undefined ? `▸ ${n.partie}` : `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
+    liste.replaceChildren(...etat.notes.map((n, i) => el("span", {
+      class: n.partie !== undefined ? "puce puce-partie" : "puce modifiable",
+      title: n.partie !== undefined ? "" : "Clique pour lui donner la durée choisie",
+      onclick: (e) => {
+        // Cliquer sur une note déjà écrite lui donne la durée sélectionnée.
+        if (n.partie !== undefined || e.target.closest(".suppr")) return;
+        n.duree = duree;
+        sauver();
+        majApercu();
+      },
+    }, n.partie !== undefined ? `▸ ${n.partie}` : `${n.midi === null ? "Silence" : nomNote(n.midi)} · ${DUREES.find((d) => d.id === n.duree)?.nom.toLowerCase() || ""}`,
       i === etat.notes.length - 1 ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
     if (!etat.notes.some((n) => n.partie === undefined)) {
-      apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie." }));
+      apercu.replaceChildren(el("p", { class: "aide", text: "Choisis une durée, puis clique sur les doigtés pour écrire ta mélodie. Pour changer la durée d'une note déjà écrite : choisis la durée, puis clique sur la note dans la liste." }));
       return;
     }
     preparer(abc(), apercu, { add_classes: true });

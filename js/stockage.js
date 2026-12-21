@@ -1,6 +1,6 @@
 // Bibliothèque de chansons, gardée dans le navigateur (localStorage).
-import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=23";
-import { horodater } from "./fusion.js?v=23";
+import { CHANSONS_DE_DEPART } from "./chansons-domaine-public.js?v=24";
+import { horodater } from "./fusion.js?v=24";
 
 const CLE = "ocarina-studio.chansons";
 const FORMAT = "ocarina-studio";
@@ -11,13 +11,38 @@ function lire() {
     // Pas de date « maj » : les chansons de départ ne doivent pas écraser celles d'un autre appareil.
     const depart = CHANSONS_DE_DEPART.map((c) => ({ ...c, ajoutee: new Date().toISOString() }));
     remplacerTout(depart);
+    localStorage.setItem(CLE_GRAINES, JSON.stringify(CHANSONS_DE_DEPART.map((c) => c.id)));
     return depart;
   }
   try {
-    return ranger(JSON.parse(brut));
+    return nouvellesGraines(ranger(JSON.parse(brut)));
   } catch {
     return [];
   }
+}
+
+// Quand de nouvelles chansons de départ arrivent avec une mise à jour du site, on les ajoute
+// une seule fois (si on en supprime une, elle ne revient pas).
+const CLE_GRAINES = "ocarina-studio.graines";
+const PREMIERES_GRAINES = ["frere-jacques", "we-wish-you-a-merry-christmas", "twinkle-twinkle-little-star"];
+function nouvellesGraines(chansons) {
+  let offertes;
+  try {
+    offertes = JSON.parse(localStorage.getItem(CLE_GRAINES) || "null");
+  } catch {}
+  if (!Array.isArray(offertes)) offertes = PREMIERES_GRAINES;
+  const nouvelles = CHANSONS_DE_DEPART.filter((g) => !offertes.includes(g.id));
+  if (!nouvelles.length) {
+    if (!localStorage.getItem(CLE_GRAINES)) localStorage.setItem(CLE_GRAINES, JSON.stringify(offertes));
+    return chansons;
+  }
+  const ids = new Set(chansons.map((c) => c.id));
+  const abcs = new Set(chansons.map((c) => c.abc.trim()));
+  const maintenant = new Date().toISOString();
+  for (const g of nouvelles) if (!ids.has(g.id) && !abcs.has(g.abc.trim())) chansons.push({ ...g, ajoutee: maintenant });
+  localStorage.setItem(CLE_GRAINES, JSON.stringify([...offertes, ...nouvelles.map((g) => g.id)]));
+  remplacerTout(chansons); // sans date « maj » : identiques sur tous les appareils
+  return chansons;
 }
 
 // Range dans leur dossier les chansons de départ enregistrées avant l'arrivée des dossiers.

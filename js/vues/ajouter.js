@@ -1,6 +1,7 @@
-import { el } from "../outils.js?v=21";
-import * as stock from "../stockage.js?v=21";
-import { champDossier } from "./dossier.js?v=21";
+import { el } from "../outils.js?v=22";
+import * as stock from "../stockage.js?v=22";
+import { champDossier } from "./dossier.js?v=22";
+import { editeurClavier } from "./clavier.js?v=22";
 
 export function vueAjouter(racine) {
   const titre = el("input", { type: "text", placeholder: "Titre (si l'ABC n'en a pas)", class: "champ" });
@@ -41,7 +42,38 @@ export function vueAjouter(racine) {
     }
   });
 
+  const MODE = "ocarina-studio.mode-ajout";
+  let mode = localStorage.getItem(MODE) || "clavier";
+  const editeur = editeurClavier({ titre: () => titre.value.trim(), dossier });
+  const partieAbc = el("div", {});
+  const onglets = el("div", { class: "onglets" });
+  function afficherMode() {
+    localStorage.setItem(MODE, mode);
+    onglets.replaceChildren(...[["clavier", "🎹 Clavier d'ocarina"], ["abc", "📝 Texte ABC"]].map(([id, nom]) =>
+      el("button", { type: "button", class: `onglet${id === mode ? " actif" : ""}`, text: nom, onclick: () => { mode = id; afficherMode(); } })));
+    editeur.element.hidden = mode !== "clavier";
+    partieAbc.hidden = mode !== "abc";
+    titre.placeholder = mode === "clavier" ? "Titre de la chanson" : "Titre (si l'ABC n'en a pas)";
+    if (mode !== "clavier") editeur.arreter();
+  }
+
   function enregistrer() {
+    if (mode === "clavier") {
+      if (editeur.vide()) {
+        erreurs.textContent = "Ajoute d'abord quelques notes.";
+        return;
+      }
+      if (!titre.value.trim()) {
+        erreurs.textContent = "Donne un titre à ta chanson.";
+        titre.focus();
+        return;
+      }
+      editeur.arreter();
+      const id = stock.ajouter(editeur.abc(), dossier.querySelector("input").value);
+      editeur.viderBrouillon();
+      location.hash = `#/chanson/${encodeURIComponent(id)}`;
+      return;
+    }
     if (!zone.value.trim()) {
       erreurs.textContent = "La partition est vide.";
       return;
@@ -50,20 +82,27 @@ export function vueAjouter(racine) {
     location.hash = ids.length === 1 ? `#/chanson/${encodeURIComponent(ids[0])}` : "#/";
   }
 
+  partieAbc.append(
+    el("p", { class: "aide", text: "Colle une partition ABC, ou choisis un fichier .abc. L'aperçu s'affiche en dessous : écoute-la ensuite sur sa page pour vérifier." }),
+    zone,
+    el("label", { class: "aide" }, "Ou un fichier : ", fichier),
+    apercu,
+  );
   racine.replaceChildren(
     el(
       "section",
       {},
       el("p", {}, el("a", { href: "#/", text: "← Bibliothèque" })),
       el("h2", { text: "Ajouter une chanson" }),
-      el("p", { class: "aide", text: "Colle une partition ABC, ou choisis un fichier .abc. L'aperçu s'affiche en dessous : écoute-la ensuite sur sa page pour vérifier." }),
+      onglets,
       titre,
       dossier,
-      zone,
-      el("label", { class: "aide" }, "Ou un fichier : ", fichier),
+      editeur.element,
+      el("div", {}, partieAbc),
       erreurs,
-      apercu,
       el("button", { type: "button", class: "principal", text: "Enregistrer dans ma bibliothèque", onclick: enregistrer }),
     ),
   );
+  afficherMode();
+  return () => editeur.arreter();
 }

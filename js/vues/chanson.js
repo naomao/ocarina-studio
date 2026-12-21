@@ -1,13 +1,13 @@
-import { el, boutonConfirmation } from "../outils.js?v=21";
-import * as stock from "../stockage.js?v=21";
-import { champDossier } from "./dossier.js?v=21";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=21";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=21";
-import { dessinOcarina } from "../dessin.js?v=21";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=21";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=21";
-import { cellule } from "./cellules.js?v=21";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=21";
+import { el, boutonConfirmation } from "../outils.js?v=22";
+import * as stock from "../stockage.js?v=22";
+import { champDossier } from "./dossier.js?v=22";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=22";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=22";
+import { dessinOcarina } from "../dessin.js?v=22";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=22";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=22";
+import { cellule } from "./cellules.js?v=22";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=22";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },

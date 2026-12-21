@@ -1,16 +1,16 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=21";
-import { vueAjouter } from "./vues/ajouter.js?v=21";
-import { vueChanson } from "./vues/chanson.js?v=21";
-import { vueDoigtes } from "./vues/doigtes.js?v=21";
-import { vueJournal } from "./vues/journal.js?v=21";
-import { vueAccordeur } from "./vues/accordeur.js?v=21";
-import { vueDoublons } from "./vues/doublons.js?v=21";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=21";
-import { vueEntrainement } from "./vues/entrainement.js?v=21";
-import { vueSouffle } from "./vues/souffle.js?v=21";
-import { vueReglages } from "./vues/reglages.js?v=21";
-import * as synchro from "./synchro.js?v=21";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=21";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=22";
+import { vueAjouter } from "./vues/ajouter.js?v=22";
+import { vueChanson } from "./vues/chanson.js?v=22";
+import { vueDoigtes } from "./vues/doigtes.js?v=22";
+import { vueJournal } from "./vues/journal.js?v=22";
+import { vueAccordeur } from "./vues/accordeur.js?v=22";
+import { vueDoublons } from "./vues/doublons.js?v=22";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=22";
+import { vueEntrainement } from "./vues/entrainement.js?v=22";
+import { vueSouffle } from "./vues/souffle.js?v=22";
+import { vueReglages } from "./vues/reglages.js?v=22";
+import * as synchro from "./synchro.js?v=22";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=22";
 
 const racine = document.querySelector("#contenu");
 let nettoyer = () => {};
@@ -26,7 +26,7 @@ function router() {
   });
   if (page === "chanson" && param) nettoyer = vueChanson(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "dossier" && param) vueBibliotheque(racine, decodeURIComponent(param));
-  else if (page === "ajouter") vueAjouter(racine);
+  else if (page === "ajouter") nettoyer = vueAjouter(racine) || nettoyer;
   else if (page === "doigtes") nettoyer = vueDoigtes(racine) || nettoyer;
   else if (page === "doublons") vueDoublons(racine);
   else if (page === "en-cours") vueEnCours(racine);

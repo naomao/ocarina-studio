@@ -177,4 +177,64 @@ K:F
 A A B c | c B A G | F F G A | A3/2 G/ G2 | A A B c | c B A G | F F G A | G3/2 F/ F2 |
 G G A F | G A/B/ A F | G A/B/ A G | F G C2 | A A B c | c B A G | F F G A | G3/2 F/ F2 |]`,
   },
+  {
+    id: "nananere",
+    dossier: "Réactions",
+    abc: `X:1
+T:Nananère
+C:Comptine de cour de récré
+M:4/4
+L:1/4
+Q:1/4=120
+K:C
+G G E A | G2 E2 |]`,
+  },
+  {
+    id: "womp-womp",
+    dossier: "Réactions",
+    abc: `X:1
+T:Womp womp (trombone triste)
+C:Effet sonore
+M:4/4
+L:1/8
+Q:1/4=90
+K:C
+G2 ^F2 =F2 E2- | E8 |]`,
+  },
+  {
+    id: "ta-da",
+    dossier: "Réactions",
+    abc: `X:1
+T:Ta-da !
+C:Effet sonore
+M:4/4
+L:1/8
+Q:1/4=120
+K:C
+C E G c4 z |]`,
+  },
+  {
+    id: "dun-dun-duuun",
+    dossier: "Réactions",
+    abc: `X:1
+T:Dun dun duuun (suspense)
+C:Effet sonore
+M:4/4
+L:1/8
+Q:1/4=100
+K:C
+D2 z D2 z z2 | _B,8 |]`,
+  },
+  {
+    id: "shave-and-a-haircut",
+    dossier: "Réactions",
+    abc: `X:1
+T:Pom pom pom-pom pom… pom pom (Shave and a haircut)
+C:Traditionnel (1899)
+M:4/4
+L:1/8
+Q:1/4=120
+K:C
+c2 G G A2 G2 | z2 B2 c2 z2 |]`,
+  },
 ];

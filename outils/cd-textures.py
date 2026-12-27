@@ -39,10 +39,6 @@ def eclipse():
     f=n1(bruit(71,130));im=cm(.25+.75*np.clip((Y+1)/2+(f-.5)*.4,0,1),["#0c1413","#10211f","#3a1a10","#b8431c","#f59a35"])
     d=np.hypot(X-.36,Y+.46);b=np.clip((.25-d)*60,0,1)[...,None];s=cm(np.clip(.5+(Y+.46)*1.8,0,1),["#fdf0c9","#f8c766","#ee6a2a"])
     h=np.exp(-np.maximum(d-.25,0)*7)[...,None]*hx("#f28a3a")*.6;return np.clip((im+h)*(1-b)+s*b,0,1)
-def ondes():
-    f=tord(R,bruit(81,75),bruit(82,75),210);v=.5+.5*np.sin(f*34);return cm(v**1.5*(.45+.55*n1(bruit(83,110))),["#0a0d0c","#1b2a28","#5b6f63","#efe4c4","#ffffff"])
-def dunes():
-    f=n1(tord(bruit(91,90),bruit(92,60),bruit(93,60),420));v=.5+.5*np.sin(f*21);return cm(n1(f)*.55+v*.4,["#23100b","#7c2616","#dc5326","#f6a24a","#fbe3ae"])
 def orbites():
     im=cm(np.clip(R*.8+(bruit(95,120)-.5)*.5,0,1),["#f6a24a","#7a2f17","#132322","#0b1413"])
     for i,r in enumerate([.44,.6,.76,.9]):
@@ -57,6 +53,22 @@ def cretes():
         w=np.exp(-((Y-l)/.0055)**2)[...,None];im=im*(1-w)+cm(np.full((1,1),i/25),["#CCD386","#EF9645","#E34526"])[0,0]*w
     return im
 def irise():return cm(.5+.5*np.cos(2*(A-.55)+.5*np.sin(R*3)),["#3c4340","#7f8781","#d9ddd6"])
+def chaleur(m,cols,seed,larg,flou=7,remous=30):
+    # carte de chaleur autour d'une forme : la couleur suit la distance au bord
+    d=DT(m)-DT(~m);d=G(d.astype('f4'),flou)+(bruit(seed,60)-.5)*remous;return cm(.5+d/larg,cols)
+def forme(dessin,angle=0):
+    im=Image.new('L',(S,S));dessin(ImageDraw.Draw(im),S/880);return np.asarray(im.rotate(angle,center=(S/2,S/2),resample=Image.BICUBIC))>127
+def note():
+    def f(q,k):
+        for x,y in((275,640),(590,570)):
+            e=Image.new('L',(S,S));ImageDraw.Draw(e).ellipse([k*(x-112),k*(y-80),k*(x+112),k*(y+80)],fill=255);q.bitmap((0,0),e.rotate(20,center=(k*x,k*y)),fill=255)
+        q.polygon([(k*a,k*b) for a,b in((318,250),(696,166),(696,300),(318,384))],fill=255);q.rectangle([k*318,k*300,k*384,k*640],fill=255);q.rectangle([k*633,k*220,k*699,k*570],fill=255)
+    return chaleur(forme(f),["#f1ead6","#efe6cf","#bcd0ea","#3f6fe0","#5a4fb0","#e2452a","#f79a3c","#fbe0a0","#fff6df"],101,190)
+def sourire():
+    def f(q,k):
+        for x in(300,580):q.ellipse([k*(x-58),k*175,k*(x+58),k*345],fill=255)
+        q.arc([k*170,k*150,k*710,k*720],18,162,fill=255,width=int(k*92))
+    return chaleur(forme(f,-8),["#0b1a3a","#12327e","#1f6fd6","#3fc0c4","#b8e07a","#fbd34a","#f5762b","#d92d22"],111,205)
 def disque(im,nom,ang=.6,force=.5):
     g=np.random.default_rng(1).normal(0,.045,(S,S,1));im=np.clip(im+g,0,1)
     # reflets de diffraction : des éventails dont la couleur change avec le rayon
@@ -74,7 +86,7 @@ def disque(im,nom,ang=.6,force=.5):
         q=np.exp(-((R-r)/w)**2)*k;im=im*(1-q[...,None])+q[...,None];a=np.maximum(a,q*(R<.98))
     a*=np.clip((R-.125)*S/2,0,1)
     Image.fromarray((np.dstack([np.clip(im,0,1),a])*255).astype('u1')).save(f'cd-{nom}.png')
-L=[('ocarina',ocarina,.5,.34),('liquide',lambda:liquide(11,COU+["#1c0a08"]),.9,.4),('niveaux',niveaux,.3,.45),('eclipse',eclipse,1.1,.4),('spirale',spirale,.7,.36),('ondes',ondes,.2,.45),('irise',irise,.55,1.1),('braise',lambda:liquide(57,['#fdf0c9','#F9DB54','#ee6a2a','#40776A','#0E2C32']),.4,.4),('dunes',dunes,.75,.42),('orbites',orbites,1.0,.42),('cretes',cretes,.35,.4),('foret',lambda:liquide(24,VER),.8,.4)]
+L=[('note',note,.6,.3),('sourire',sourire,.7,.32),('ocarina',ocarina,.5,.34),('liquide',lambda:liquide(11,COU+["#1c0a08"]),.9,.4),('niveaux',niveaux,.3,.45),('eclipse',eclipse,1.1,.4),('spirale',spirale,.7,.36),('irise',irise,.55,1.1),('braise',lambda:liquide(57,['#fdf0c9','#F9DB54','#ee6a2a','#40776A','#0E2C32']),.4,.4),('orbites',orbites,1.0,.42),('cretes',cretes,.35,.4),('foret',lambda:liquide(24,VER),.8,.4)]
 import sys
 for n,f,a,k in L:
   if len(sys.argv)<2 or n in sys.argv:disque(f(),n,a,k)

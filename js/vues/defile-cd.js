@@ -4,18 +4,21 @@ import { el } from "../outils.js?v=33";
 
 // Nom de l'image et couleurs des deux lueurs du fond.
 const DISQUES = {
-  ocarina: ["oklch(0.6 0.17 45)", "oklch(0.52 0.08 175)"],
-  liquide: ["oklch(0.52 0.09 170)", "oklch(0.62 0.15 55)"],
   niveaux: ["oklch(0.5 0.07 160)", "oklch(0.48 0.08 185)"],
   eclipse: ["oklch(0.62 0.18 45)", "oklch(0.42 0.12 35)"],
-  spirale: ["oklch(0.55 0.19 33)", "oklch(0.42 0.12 40)"],
-  ondes: ["oklch(0.62 0.15 60)", "oklch(0.5 0.08 170)"],
-  foret: ["oklch(0.55 0.1 150)", "oklch(0.6 0.12 85)"],
+  liquide: ["oklch(0.52 0.09 170)", "oklch(0.62 0.15 55)"],
   braise: ["oklch(0.68 0.15 75)", "oklch(0.5 0.08 180)"],
-  dunes: ["oklch(0.6 0.17 40)", "oklch(0.66 0.13 70)"],
+  foret: ["oklch(0.55 0.1 150)", "oklch(0.6 0.12 85)"],
   orbites: ["oklch(0.52 0.13 40)", "oklch(0.48 0.07 175)"],
   cretes: ["oklch(0.6 0.13 55)", "oklch(0.55 0.09 125)"],
+  spirale: ["oklch(0.55 0.19 33)", "oklch(0.42 0.12 40)"],
 };
+// Quelques dossiers ont un disque dessiné pour eux.
+const RESERVES = [
+  { motif: /ocarina/i, image: "ocarina", lueurs: ["oklch(0.6 0.17 45)", "oklch(0.52 0.08 175)"] },
+  { motif: /^musique$/i, image: "note", lueurs: ["oklch(0.6 0.17 40)", "oklch(0.5 0.14 260)"] },
+  { motif: /^réactions?$/i, image: "sourire", lueurs: ["oklch(0.62 0.11 195)", "oklch(0.48 0.15 258)"] },
+];
 const SANS_DOSSIER = ["oklch(0.55 0.03 170)", "oklch(0.55 0.05 60)"];
 
 // Chaque dossier garde le même disque d'une visite à l'autre (choisi d'après son nom).
@@ -24,10 +27,9 @@ function attribuer(categories) {
   const pris = new Set();
   const choix = new Map();
   const parNom = categories.filter((c) => c.chemin).sort((a, b) => a.chemin.localeCompare(b.chemin, "fr"));
-  const ocarina = parNom.find((c) => /ocarina/i.test(c.nom));
-  if (ocarina) {
-    choix.set(ocarina, "ocarina");
-    pris.add("ocarina");
+  for (const r of RESERVES) {
+    const c = parNom.find((x) => r.motif.test(x.nom));
+    if (c) choix.set(c, r.image);
   }
   for (const c of parNom) {
     if (choix.has(c)) continue;
@@ -122,7 +124,7 @@ export function defileCd(categories, { depart = 0, surChoix }) {
     places.forEach((p, i) => (i === courant ? p.bouton.setAttribute("aria-current", "true") : p.bouton.removeAttribute("aria-current")));
     precedent.disabled = courant === 0;
     suivant.disabled = courant === categories.length - 1;
-    const [un, deux] = DISQUES[images[courant]] || SANS_DOSSIER;
+    const [un, deux] = DISQUES[images[courant]] || RESERVES.find((r) => r.image === images[courant])?.lueurs || SANS_DOSSIER;
     document.documentElement.style.setProperty("--lueur-1", un);
     document.documentElement.style.setProperty("--lueur-2", deux);
   }

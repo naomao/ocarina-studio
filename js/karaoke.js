@@ -1,8 +1,8 @@
 // Karaoké : on joue avec la partition, le micro écoute, et chaque note est jugée juste ou fausse.
-import { ecouterMicro } from "./hauteur.js?v=34";
-import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=34";
-import { DECALAGE_OCTAVE_SON } from "./notes.js?v=34";
-import * as stats from "./stats-notes.js?v=34";
+import { ecouterMicro } from "./hauteur.js?v=35";
+import { contexteAudio, Metronome, tempsParMesure } from "./lecteur.js?v=35";
+import { DECALAGE_OCTAVE_SON } from "./notes.js?v=35";
+import * as stats from "./stats-notes.js?v=35";
 
 const ABCJS = window.ABCJS;
 export const LATENCE_MS = 90; // retard du micro : le son entendu arrive un peu après

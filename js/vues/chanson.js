@@ -1,15 +1,15 @@
-import { el, ecrire, boutonConfirmation } from "../outils.js?v=34";
-import * as stock from "../stockage.js?v=34";
-import { champDossier } from "./dossier.js?v=34";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=34";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=34";
-import { dessinOcarina } from "../dessin.js?v=34";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=34";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=34";
-import { cellule } from "./cellules.js?v=34";
-import { ouvrirPleinePage } from "./pleine-page.js?v=34";
-import * as chrono from "../chrono.js?v=34";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=34";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=35";
+import * as stock from "../stockage.js?v=35";
+import { champDossier } from "./dossier.js?v=35";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=35";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=35";
+import { dessinOcarina } from "../dessin.js?v=35";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=35";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=35";
+import { cellule } from "./cellules.js?v=35";
+import { ouvrirPleinePage } from "./pleine-page.js?v=35";
+import * as chrono from "../chrono.js?v=35";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=35";
 
 const STYLES = [
   { id: "combine", nom: "Portée et dessins" },

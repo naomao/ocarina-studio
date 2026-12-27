@@ -1,7 +1,7 @@
 // Cases de la grille sous la portée (dessin d'ocarina, nom de note, chiffre STL).
-import { el } from "../outils.js?v=34";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=34";
-import { dessinOcarina } from "../dessin.js?v=34";
+import { el } from "../outils.js?v=35";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=35";
+import { dessinOcarina } from "../dessin.js?v=35";
 
 // Chiffre STL avec ses marques de durée : soulignés (croches), tirets (notes longues), point (pointée).
 export function celluleStl(note) {

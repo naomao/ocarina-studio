@@ -315,6 +315,53 @@ button.cd, button.cd:hover, button.cd:active { position: absolute; inset: 0; min
 .nom-cd { grid-column: 1 / -1; margin: 0; font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.4rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; }
 .compte-cd { margin: 0; font: 500 0.9rem/1.3 "DM Mono", ui-monospace, monospace; color: var(--doux); }
 .contenu-cd.change .nom-cd, .contenu-cd.change .liste-chansons { animation: entree 0.3s var(--glisse); }
+/* « En cours » : un bac à CD, les boîtiers l'un derrière l'autre (js/vues/bac-cd.js place chacun). */
+.page-en-cours > h2 { font-size: 1.35rem; margin-bottom: 0; }
+.bac-cd {
+  position: relative; height: clamp(300px, 100svh - 16.4rem, 600px); margin-inline: calc(50% - 50vw); overflow: hidden;
+  touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab;
+  /* Le boîtier qui tombe s'efface en bas au lieu d'être coupé. */
+  -webkit-mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 2rem), #0000); mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 2rem), #0000);
+}
+.bac-cd:active { cursor: grabbing; }
+button.boite-bac, button.boite-bac:hover, button.boite-bac:active {
+  position: absolute; left: 50%; top: 0; display: block; width: var(--largeur); height: calc(var(--bandeau) + var(--largeur) * 0.925); min-height: 0; max-width: none;
+  padding: 0; border: 0; border-radius: 6px; background: oklch(0.2 0.01 155); color: #fff; overflow: hidden; cursor: inherit;
+  transform-origin: 50% 0; transition: none; will-change: transform; box-shadow: 0 -8px 26px oklch(0.06 0.01 155 / 0.6);
+}
+.boite-bac .bande { position: absolute; inset: 0; background: center / cover; }
+.boite-bac .bande::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.5;
+  background: linear-gradient(95deg, color-mix(in oklch, var(--teinte-1), #000 20%), color-mix(in oklch, var(--teinte-2), #000 20%));
+}
+.boite-bac img { position: absolute; left: 7.5%; top: var(--bandeau); width: 90.5%; height: auto; -webkit-user-drag: none; }
+.boite-bac .boitier { box-shadow: inset 0 0 0 1.5px #ffffff80, inset 0 10px 10px -8px #ffffff80, inset 0 0 22px #ffffff18; }
+.titre-bac {
+  position: absolute; left: 10%; right: 5%; top: 0; height: var(--bandeau); display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
+  font-size: calc(var(--bandeau) * 0.43); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-align: left; text-shadow: 0 1px 5px #000a;
+}
+.titre-bac > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.titre-bac.long > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 0.8em; line-height: 1.12; }
+.titre-bac small { flex: none; font: 500 0.8rem/1 "DM Mono", ui-monospace, monospace; letter-spacing: -0.02em; }
+.petit .titre-bac small { display: none; }
+.boite-bac:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.nom-bac { display: none; }
+.detail-bac { margin: 0.2rem 0 0.7rem; font: 500 0.86rem/1.4 "DM Mono", ui-monospace, monospace; color: var(--doux); }
+@media (max-width: 759px) { .detail-bac .prefixe { display: none; } .detail-bac::first-letter { text-transform: uppercase; } }
+@media (max-width: 350px) { .actions-bac { gap: 0.4rem; } .actions-bac button { padding-inline: 0.65rem; font-size: 0.92rem; } }
+.actions-bac { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.fleches-bac { display: none; gap: 0.35rem; margin-top: 1.4rem; }
+.suite-bac { margin-top: 1.6rem; }
+@media (min-width: 760px) {
+  .page-en-cours { display: grid; grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1.05fr); column-gap: 2rem; }
+  .bac-cd { grid-area: 1 / 2 / 3 / 3; height: clamp(300px, 100svh - 11rem, 700px); margin-inline: 0; }
+  .cote-bac { align-self: center; }
+  .nom-bac { display: block; margin: 0 0 1rem; font-size: clamp(2.5rem, 1.3rem + 3.4vw, 4.2rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; }
+  .detail-bac { margin-bottom: 1.1rem; }
+  .fleches-bac { display: flex; }
+  .suite-bac { grid-column: 1 / -1; }
+}
+
 .vide { color: var(--doux); line-height: 1.5; }
 .badge { display: inline-block; margin-left: 0.5rem; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; vertical-align: 0.1em; white-space: nowrap; }
 .badge.statut-en-cours { background: var(--ambre-clair); color: var(--ambre); }

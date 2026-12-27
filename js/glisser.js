@@ -13,6 +13,7 @@ export function rendreGlissable(element, { etiquette, auDepot }) {
   let cible = null;
   let glisse = false;
   let finGlisser = 0;
+  let defilement = 0; // vitesse, quand on approche du haut ou du bas de l'écran
 
   element.classList.add("glissable");
   element.addEventListener("dragstart", (e) => e.preventDefault()); // pas le glisser natif du navigateur
@@ -86,9 +87,18 @@ export function rendreGlissable(element, { etiquette, auDepot }) {
     document.body.append(fantome);
     if (navigator.vibrate) navigator.vibrate(15);
     suivre(x, y);
+    requestAnimationFrame(defiler);
+  }
+
+  function defiler() {
+    if (!glisse) return;
+    if (defilement) window.scrollBy(0, defilement);
+    requestAnimationFrame(defiler);
   }
 
   function suivre(x, y) {
+    const bord = 90;
+    defilement = y < bord ? -(bord - y) / 6 : y > window.innerHeight - bord ? (y - window.innerHeight + bord) / 6 : 0;
     fantome.style.transform = `translate(${x + 12}px, ${y + 12}px)`;
     const sous = document.elementFromPoint(x, y);
     const nouvelle = sous ? sous.closest("[data-cible]") : null;

@@ -1,30 +1,37 @@
-/* Couleurs : une seule famille de bleus (l'émail de l'ocarina), du fond de page au texte.
-   Les autres teintes ne servent qu'à dire quelque chose : juste, faux, en cours. */
+/* Polices du site (libres, licence OFL dans polices/). Les partitions gardent la police du système. */
+@font-face { font-family: "Host Grotesk"; font-weight: 400 599; font-display: swap; src: url("polices/host-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Host Grotesk"; font-weight: 600 800; font-display: swap; src: url("polices/host-grotesk-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-weight: 400 700; font-display: swap; src: url("polices/dm-mono-latin-500-normal.woff2") format("woff2"); }
+
+/* Couleurs : nuit presque noire, texte crème, orange chaud. Plus une surface est haute, plus elle est claire.
+   Le vert et le rouge disent juste et faux. */
 [hidden] { display: none !important; }
 :root {
-  --teinte-site: 233;
-  --fond: oklch(0.972 0.005 var(--teinte-site));
-  --fond-efface: oklch(0.972 0.005 var(--teinte-site) / 0);
-  --carte: oklch(1 0 0);
-  --creux: oklch(0.945 0.012 var(--teinte-site));
-  --encre: oklch(0.2609 0.0238 267.1);
-  --doux: oklch(0.49 0.03 245);
-  --accent: oklch(0.5144 0.0822 233.3);
-  --accent-fonce: oklch(0.44 0.078 233.3);
-  --accent-clair: oklch(0.9472 0.016 227);
-  --ok: oklch(0.53 0.115 154.9);
-  --ok-clair: oklch(0.95 0.032 157);
-  --ko: oklch(0.5433 0.174 29.7);
-  --ko-clair: oklch(0.955 0.022 25);
-  --ambre: oklch(0.47 0.09 75);
-  --ambre-clair: oklch(0.955 0.045 88);
-  --etoile: oklch(0.66 0.14 72);
+  --fond: oklch(0.163 0.006 155);
+  --carte: oklch(0.213 0.008 140);
+  --haut: oklch(0.262 0.01 120);
+  --creux: oklch(0.94 0.03 85 / 0.08);
+  --encre: oklch(0.944 0.021 85);
+  --doux: oklch(0.79 0.024 85);
+  --accent: oklch(0.803 0.143 66);
+  --accent-fonce: oklch(0.855 0.115 74);
+  --accent-clair: oklch(0.803 0.143 66 / 0.16);
+  --sur-accent: oklch(0.2 0.03 55);
+  --ok: oklch(0.77 0.12 155);
+  --ok-clair: oklch(0.77 0.12 155 / 0.15);
+  --ko: oklch(0.72 0.155 28);
+  --ko-clair: oklch(0.72 0.155 28 / 0.15);
+  --ambre: oklch(0.855 0.115 78);
+  --ambre-clair: oklch(0.855 0.115 78 / 0.13);
+  --etoile: oklch(0.803 0.143 66);
   --joue: oklch(0.8859 0.1539 91.2);
-  /* Traits et ombres : la teinte du site, en transparence, pour se fondre sur tous les fonds. */
-  --trait: oklch(0.35 0.05 240 / 0.14);
-  --trait-fort: oklch(0.35 0.05 240 / 0.24);
-  --ombre: 0 1px 2px oklch(0.35 0.06 240 / 0.07), 0 4px 14px oklch(0.35 0.06 240 / 0.05);
-  --ombre-haute: 0 2px 4px oklch(0.35 0.06 240 / 0.08), 0 12px 32px oklch(0.35 0.06 240 / 0.16);
+  --lueur-1: oklch(0.6 0.17 45);
+  --lueur-2: oklch(0.52 0.08 175);
+  /* Traits en crème transparent, ombres noires : ils se fondent sur tous les fonds. */
+  --trait: oklch(0.944 0.021 85 / 0.13);
+  --trait-fort: oklch(0.944 0.021 85 / 0.26);
+  --ombre: 0 6px 20px oklch(0.08 0.01 155 / 0.35);
+  --ombre-haute: 0 14px 40px oklch(0.08 0.01 155 / 0.7);
   /* Arrondis concentriques : intérieur = extérieur - marge. */
   --rayon: 20px;
   --marge: 14px;
@@ -32,14 +39,50 @@
   --rayon-bouton: 11px;
   --glisse: cubic-bezier(0.2, 0.7, 0.2, 1);
   --barre-bas: 0px;
-  color-scheme: light;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --police-systeme: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+  font-family: "Host Grotesk", var(--police-systeme);
+  font-weight: 500;
   color: var(--encre);
   background: var(--fond);
   -webkit-text-size-adjust: 100%;
   scroll-padding: 8rem 0 6rem;
 }
+
+/* Le papier : partitions et doigtés restent sombres sur clair, comme imprimés. */
+.feuille, .touche, .apercu, .carte .ocarina, .tenue-corps .ocarina, .acc-dessin .ocarina {
+  --papier: oklch(0.988 0.007 85);
+  --carte: var(--papier);
+  --creux: oklch(0.94 0.015 85);
+  --encre: oklch(0.2609 0.0238 267.1);
+  --doux: oklch(0.47 0.025 90);
+  --accent: oklch(0.44 0.075 165);
+  --accent-fonce: oklch(0.38 0.07 165);
+  --accent-clair: oklch(0.93 0.045 85);
+  --lecture: oklch(0.62 0.19 42);
+  --ok: oklch(0.53 0.115 154.9);
+  --ok-clair: oklch(0.95 0.032 157);
+  --ko: oklch(0.5433 0.174 29.7);
+  --ko-clair: oklch(0.955 0.022 25);
+  --trait: oklch(0.35 0.03 85 / 0.16);
+  color: var(--encre);
+  background-color: var(--papier);
+  color-scheme: light;
+}
+
+/* Lueurs floues derrière la page, avec un grain qui évite les bandes. Leurs couleurs suivent le CD choisi. */
+.lueurs { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--fond); }
+.lueurs i { position: absolute; border-radius: 50%; transition: background-color 0.9s, opacity 0.6s; }
+.avec-cd .lueurs i { opacity: 0.6; }
+.lueurs i:first-child { width: max(75vw, 34rem); height: 34rem; right: max(-20vw, -24rem); top: -6rem; background-color: var(--lueur-1); }
+.lueurs i:last-child { width: max(75vw, 34rem); height: 34rem; left: max(-24vw, -22rem); top: 5rem; background-color: var(--lueur-2); }
+.lueurs i { opacity: 0.2; -webkit-mask-image: radial-gradient(closest-side, #000, #0008 35%, #0003 65%, #0000); mask-image: radial-gradient(closest-side, #000, #0008 35%, #0003 65%, #0000); }
+.lueurs::after {
+  content: ""; position: absolute; inset: 0; opacity: 0.4; mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23g)' opacity='.55'/%3E%3C/svg%3E");
+}
 body { margin: 0; min-height: 100svh; }
+button, input, select, textarea { font-family: inherit; }
 a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 a:hover { color: var(--accent-fonce); }
 main {
@@ -63,13 +106,13 @@ details[open] > :not(summary) { animation: entree 0.26s var(--glisse); }
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
   padding: 0.55rem max(1rem, calc((100vw - 1100px) / 2));
-  background: var(--carte); border-bottom: 1px solid var(--trait);
+  background: oklch(0.163 0.006 155 / 0.82); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-bottom: 1px solid var(--trait);
 }
 .entete h1 { display: flex; align-items: center; margin: 0; font-size: 1.15rem; letter-spacing: -0.01em; white-space: nowrap; }
 .entete h1 a { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--encre); text-decoration: none; border-radius: 6px; }
 .marque { width: 2.3rem; height: auto; }
 .marque path { fill: var(--accent); }
-.marque g { fill: var(--carte); }
+.marque g { fill: var(--sur-accent); }
 nav { display: flex; align-items: center; gap: 0.1rem; }
 nav a, .bouton-plus {
   display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; padding: 0.45rem 0.65rem; border-radius: 10px; text-decoration: none;
@@ -84,18 +127,12 @@ nav .icone, .bouton-plus { display: none; }
 /* Téléphone et petite tablette : le menu devient une barre en bas, sous le pouce. */
 @media (max-width: 900px) {
   :root { --barre-bas: calc(3.9rem + env(safe-area-inset-bottom)); scroll-padding: 5rem 0 7rem; }
-  .entete { position: static; background: none; border: 0; padding: 0.9rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left)); }
+  .entete { position: static; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: 0; padding: 0.9rem max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left)); }
   main { padding-top: 1rem; }
   nav {
     position: fixed; z-index: 20; inset: auto 0 0; gap: 0; justify-content: space-around;
     padding: 0.35rem max(0.4rem, env(safe-area-inset-right)) calc(0.35rem + env(safe-area-inset-bottom)) max(0.4rem, env(safe-area-inset-left));
-    background: var(--carte); border-top: 1px solid var(--trait);
-  }
-  /* La page s'efface en douceur avant de passer sous la barre. */
-  nav::before {
-    content: ""; position: absolute; inset: auto 0 100%; height: 1.6rem; pointer-events: none;
-    background: linear-gradient(to top, var(--fond), transparent);
-    background: linear-gradient(in oklab to top, var(--fond), var(--fond-efface));
+    background: var(--fond); border-top: 1px solid var(--trait);
   }
   nav > a, .bouton-plus {
     position: relative; flex: 1 1 0; max-width: 8rem; min-width: 0; min-height: 3.2rem; box-sizing: border-box;
@@ -111,7 +148,7 @@ nav .icone, .bouton-plus { display: none; }
   .entete nav > a .compteur { position: absolute; top: 0; left: calc(50% + 0.7rem); font-size: 0.7rem; }
   #menu-plus {
     display: flex; flex-direction: column; position: absolute; right: max(0.6rem, env(safe-area-inset-right)); bottom: calc(100% + 0.5rem);
-    min-width: 12rem; max-height: calc(100dvh - 7rem); padding: 6px; background: var(--carte); border: 1px solid var(--trait);
+    min-width: 12rem; max-height: calc(100dvh - 7rem); padding: 6px; background: var(--haut); border: 1px solid var(--trait);
     border-radius: 18px; box-shadow: var(--ombre-haute); transform-origin: bottom right;
     opacity: 0; transform: translateY(8px) scale(0.97); visibility: hidden;
     transition: opacity 0.18s, transform 0.22s var(--glisse), visibility 0.22s;
@@ -128,38 +165,38 @@ h3 { font-size: 1.15rem; letter-spacing: -0.01em; margin: 1.8rem 0 0.6rem; }
 .compositeur { margin-top: -0.5rem; }
 .message { color: var(--accent-fonce); font-weight: 600; }
 .message:empty, .verif:empty, .detail:empty, .kara-resultat:empty { display: none; }
-.alerte { color: oklch(0.45 0.15 29.7); background: var(--ko-clair); padding: 0.7rem 0.9rem; border-radius: 14px; line-height: 1.5; }
+.alerte { color: oklch(0.86 0.07 30); background: var(--ko-clair); padding: 0.7rem 0.9rem; border-radius: 14px; line-height: 1.5; }
 
 /* Boutons, listes et champs : même hauteur, même arrondi, texte sur une ligne. */
 button, .bouton, select {
   font: inherit; font-size: 1rem; font-weight: 550; line-height: 1.25; box-sizing: border-box; min-height: 2.6rem; max-width: 100%;
   padding: 0.5rem 0.9rem; border-radius: var(--rayon-bouton); border: 1px solid var(--trait-fort);
-  background-color: var(--carte); color: var(--encre); cursor: pointer; text-decoration: none; white-space: nowrap;
+  background-color: var(--haut); color: var(--encre); cursor: pointer; text-decoration: none; white-space: nowrap;
 }
 button, .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
   transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--glisse);
 }
-button:hover, .bouton:hover { background-color: var(--accent-clair); color: var(--encre); }
+button:hover, .bouton:hover { background-color: oklch(0.31 0.014 110); color: var(--encre); }
 button:active, .bouton:active { transform: scale(0.97); }
-button.principal, .bouton.principal { background-color: var(--accent); color: oklch(1 0 0); border-color: transparent; font-weight: 600; }
-button.principal:hover, .bouton.principal:hover { background-color: var(--accent-fonce); color: oklch(1 0 0); }
-button.danger, button.danger:hover { background-color: var(--ko); color: oklch(1 0 0); border-color: transparent; }
+button.principal, .bouton.principal { background-color: var(--accent); color: var(--sur-accent); border-color: transparent; font-weight: 600; }
+button.principal:hover, .bouton.principal:hover { background-color: var(--accent-fonce); color: var(--sur-accent); }
+button.danger, button.danger:hover { background-color: var(--ko); color: var(--sur-accent); border-color: transparent; }
 button:disabled { opacity: 0.6; cursor: default; }
 button.discret { background-color: transparent; border-color: transparent; color: var(--doux); }
-button.discret.danger { background-color: var(--ko); color: oklch(1 0 0); }
+button.discret.danger { background-color: var(--ko); color: var(--sur-accent); }
 button.discret:not(.danger):hover { background-color: var(--creux); color: var(--encre); }
 button.petit { min-height: 2.2rem; padding: 0.2rem 0.6rem; font-size: 0.9rem; }
 button.grand { font-size: 1.1rem; min-height: 3rem; padding: 0.6rem 1.3rem; }
 select {
   appearance: none; -webkit-appearance: none; padding-right: 2.1rem; text-overflow: ellipsis;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23566474' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c2b9a7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat; background-position: right 0.6rem center; background-size: 1.1rem;
 }
 input[type="checkbox"] { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; accent-color: var(--accent); }
 .recherche, .champ, .champ-partie, .notes-perso, .zone-abc, .num-mesure, input.minutes, input[type="date"] {
   box-sizing: border-box; font: inherit; font-size: 1rem; min-height: 2.6rem; padding: 0.5rem 0.8rem; color: inherit;
-  background: var(--carte); border: 1px solid var(--trait-fort); border-radius: var(--rayon-bouton);
+  background: var(--creux); border: 1px solid var(--trait-fort); border-radius: var(--rayon-bouton);
 }
 .recherche, .champ, .notes-perso, .zone-abc { width: 100%; }
 .champ { margin: 0 0 0.6rem; }
@@ -176,15 +213,15 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; a
 }
 
 /* Surfaces : toutes les cartes du site partagent le même fond, trait, arrondi et ombre. */
-.carte, .carte-chanson, .pratique, .bloc, .karaoke, .defi, .acc-principal, .intro-lecon, .exercice,
+.carte, .pratique, .bloc, .karaoke, .defi, .acc-principal, .intro-lecon, .exercice,
 .carte-lecon, .graphique-jours, .cartes-stats, .groupe-doublons, .reglages {
   background: var(--carte); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: var(--marge) 1rem;
 }
 .pratique, .bloc, .karaoke, .defi, .graphique-jours, .cartes-stats, .groupe-doublons { margin: 0.8rem 0; }
 .bloc h3 { margin-top: 0.2rem; }
-.carte-chanson, .carte-lecon, .case-dossier { transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s var(--glisse); }
+.carte-lecon { transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s var(--glisse); }
 @media (hover: hover) {
-  .carte-chanson:hover, .carte-lecon:hover { border-color: oklch(0.5144 0.0822 233.3 / 0.5); box-shadow: var(--ombre-haute); }
+  .carte-lecon:hover { border-color: oklch(0.803 0.143 66 / 0.5); box-shadow: var(--ombre-haute); }
 }
 summary { display: flex; align-items: center; gap: 0.5rem; list-style: none; cursor: pointer; font-weight: 650; min-height: 1.6rem; border-radius: 6px; }
 summary::-webkit-details-marker { display: none; }
@@ -203,10 +240,10 @@ details[open] > summary { margin-bottom: 0.7rem; }
 .onglets, .statuts { display: flex; flex-wrap: wrap; gap: 2px; padding: 4px; width: fit-content; max-width: 100%; box-sizing: border-box; background: var(--creux); border-radius: 14px; }
 .onglets { margin: 0.8rem 0; }
 .onglet, .statut { flex: 1 0 auto; min-height: 2.3rem; padding: 0.35rem 0.85rem; border-radius: 10px; border-color: transparent; background-color: transparent; color: var(--doux); }
-.onglet:hover, .statut:hover { background-color: oklch(1 0 0 / 0.6); }
-.onglet.actif, .statut.actif { background-color: var(--carte); color: var(--encre); font-weight: 650; box-shadow: 0 1px 3px oklch(0.35 0.06 240 / 0.18); }
+.onglet:hover, .statut:hover { background-color: var(--creux); }
+.onglet.actif, .statut.actif { background-color: oklch(0.34 0.014 105); color: var(--encre); font-weight: 650; box-shadow: 0 1px 3px oklch(0.08 0.01 155 / 0.4); }
 .statut.actif.statut-en-cours { background-color: var(--ambre-clair); color: var(--ambre); }
-.statut.actif.statut-maitrisee { background-color: var(--ok-clair); color: oklch(0.4 0.09 155); }
+.statut.actif.statut-maitrisee { background-color: var(--ok-clair); color: var(--ok); }
 
 /* Bibliothèque */
 .barre { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 0.9rem; }
@@ -214,45 +251,72 @@ details[open] > summary { margin-bottom: 0.7rem; }
 .barre-recherche { display: flex; gap: 0.5rem; margin: 0.6rem 0 1rem; }
 .barre-recherche .recherche { flex: 1 1 0; min-width: 0; }
 .barre-recherche .tri { flex: none; }
-.liste-chansons { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.liste-chansons li { display: grid; }
-.carte-chanson { display: flex; flex-direction: column; gap: 0.25rem; text-decoration: none; color: var(--encre); }
-.carte-chanson .titre { font-weight: 650; font-size: 1.1rem; line-height: 1.3; }
-.carte-chanson .compositeur { font-size: 0.92rem; font-weight: 500; margin: 0; }
+.liste-chansons { list-style: none; padding: 0; margin: 0; display: grid; gap: 0 2.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.liste-chansons li { display: grid; min-width: 0; }
+.ligne-chanson {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.3rem 1rem; min-height: 3.2rem; padding: 0.55rem 0; box-sizing: border-box;
+  border-bottom: 1px solid var(--trait); color: var(--encre); text-decoration: none; transition: color 0.18s, border-color 0.18s;
+}
+.ligne-chanson .titre { min-width: 0; font-size: 1.12rem; line-height: 1.25; overflow-wrap: anywhere; }
+.ligne-chanson .chemin { display: block; margin-top: 0.2rem; }
+.ligne-chanson .etat { flex: none; text-align: right; font: 500 0.86rem/1.4 "DM Mono", ui-monospace, monospace; color: var(--doux); }
+.statut-ligne { display: block; }
+.ligne-chanson.en-cours, .ligne-chanson.en-cours .statut-ligne { color: var(--accent); }
+.ligne-chanson.maitrisee .statut-ligne { color: var(--ok); }
+.ligne-chanson:hover { color: var(--accent-fonce); border-color: var(--trait-fort); }
+
+/* Les CD : une piste qui défile, chaque CD placé en perspective selon sa distance au milieu (js/vues/defile-cd.js). */
+.page-bibliotheque .barre { margin-bottom: 0.2rem; }
+.page-bibliotheque .barre h2 { font-size: 1.35rem; letter-spacing: -0.02em; }
+.rond { width: 2.75rem; padding: 0; flex: none; }
+.defile-cd {
+  --disque: 290; --boite: 196; --ecart: 208; --suite: 68; --pas: 150; --hauteur: 350px;
+  position: relative; margin-inline: calc(50% - 50vw);
+}
+.piste {
+  list-style: none; margin: 0; padding: 0 calc(50% - var(--pas) * 0.5px); height: var(--hauteur); display: flex;
+  overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+  /* L'ombre du disque s'efface au bord au lieu d'être coupée. */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 1.7rem), #0000); mask-image: linear-gradient(#000 calc(100% - 1.7rem), #0000);
+}
+.piste::-webkit-scrollbar { display: none; }
+.place { position: relative; flex: none; width: calc(var(--pas) * 1px); height: 100%; scroll-snap-align: center; pointer-events: none; }
+button.cd, button.cd:hover, button.cd:active { position: absolute; inset: 0; min-height: 0; padding: 0; border: 0; background: none; transform: none; overflow: visible; }
+.objet { position: absolute; left: 50%; top: 50%; width: calc(var(--boite) * 1.1px); height: calc(var(--boite) * 1px); margin: calc(var(--boite) * -0.5px) 0 0 calc(var(--boite) * -0.55px); pointer-events: auto; will-change: transform; }
+.disque { position: absolute; left: 50%; top: 50%; width: calc(var(--disque) * 1px); height: calc(var(--disque) * 1px); max-width: none; border-radius: 50%; -webkit-user-drag: none; }
+.cd[aria-current] .disque { filter: drop-shadow(0 22px 26px oklch(0.06 0.01 155 / 0.65)); }
+.boitier, .reflet { position: absolute; inset: 0; border-radius: 5px; pointer-events: none; }
+.boitier {
+  background: linear-gradient(125deg, #ffffff2e, #ffffff08 30%, #ffffff12 55%, #ffffff05 70%, #ffffff26);
+  box-shadow: inset 0 0 0 1.5px #ffffff75, inset 0 0 0 7px #ffffff10, inset 0 0 0 8px #ffffff30, inset 0 0 26px #ffffff1c, 0 26px 40px oklch(0.06 0.01 155 / 0.6);
+}
+.boitier::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 7%; background: repeating-linear-gradient(#ffffff38 0 2px, #0000 2px 7px); border-right: 1.5px solid #ffffff60; }
+.reflet { background: linear-gradient(112deg, #0000 22%, #ffffff30 30%, #ffffff12 38%, #0000 39% 70%, #ffffff1f 76%, #0000 80%); }
+.cd:focus-visible { outline: none; }
+.cd:focus-visible .objet { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
+.cd[aria-current]:focus-visible .objet { outline: none; }
+.cd[aria-current]:focus-visible .disque { outline: 3px solid var(--accent); outline-offset: 4px; }
+.fleche { display: none; }
+@media (min-width: 700px) {
+  .defile-cd { --disque: 370; --boite: 262; --ecart: 345; --suite: 148; --pas: 230; --hauteur: 430px; }
+  .fleche {
+    display: inline-flex; position: absolute; z-index: 2; top: calc(100% - 1.6rem); left: 50%; width: 2.75rem; padding: 0; border-radius: 50%;
+  }
+  .fleche.avant { margin-left: -3.1rem; }
+  .fleche.apres { margin-left: 0.35rem; }
+  .fleche:disabled { opacity: 0.35; }
+  .contenu-cd { padding-top: 1.6rem; }
+}
+.tete-cd { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.35rem 1rem; margin-bottom: 0.7rem; }
+.nom-cd { grid-column: 1 / -1; margin: 0; font-size: clamp(2.5rem, 1.5rem + 4.4vw, 4.4rem); line-height: 1; letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; }
+.compte-cd { margin: 0; font: 500 0.9rem/1.3 "DM Mono", ui-monospace, monospace; color: var(--doux); }
+.contenu-cd.change .nom-cd, .contenu-cd.change .liste-chansons { animation: entree 0.3s var(--glisse); }
 .vide { color: var(--doux); line-height: 1.5; }
-.sauvegarde { margin-top: 2.5rem; padding-top: 0.2rem; border-top: 1px solid var(--trait); }
-.sauvegarde button { margin: 0 0.4rem 0.5rem 0; }
 .badge { display: inline-block; margin-left: 0.5rem; padding: 0.12rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; vertical-align: 0.1em; white-space: nowrap; }
 .badge.statut-en-cours { background: var(--ambre-clair); color: var(--ambre); }
-.badge.statut-maitrisee { background: var(--ok-clair); color: oklch(0.4 0.09 155); }
+.badge.statut-maitrisee { background: var(--ok-clair); color: var(--ok); }
 .badge.statut-decouvrir { background: var(--creux); color: var(--doux); }
 
-/* Dossiers : un ocarina émaillé par dossier. Même clarté partout, seule la teinte change. */
-.grille-dossiers { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: 0.8rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 155px), 1fr)); }
-@media (min-width: 600px) { .grille-dossiers { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); } }
-.grille-dossiers li { display: grid; }
-.case-dossier {
-  display: flex; flex-direction: column; gap: 0.15rem; padding: 1rem; border-radius: var(--rayon); text-decoration: none;
-  color: oklch(0.33 0.06 var(--teinte)); border: 1px solid oklch(0.45 0.09 var(--teinte) / 0.16);
-  background: oklch(0.945 0.032 var(--teinte));
-  background: linear-gradient(in oklch 160deg, oklch(0.965 0.02 var(--teinte)), oklch(0.925 0.043 var(--teinte)));
-  box-shadow: 0 1px 2px oklch(0.4 0.08 var(--teinte) / 0.1), 0 4px 14px oklch(0.4 0.08 var(--teinte) / 0.08);
-}
-.case-dossier:hover { color: oklch(0.33 0.06 var(--teinte)); }
-@media (hover: hover) {
-  .case-dossier:hover { transform: translateY(-3px); box-shadow: 0 2px 4px oklch(0.4 0.08 var(--teinte) / 0.12), 0 12px 28px oklch(0.4 0.08 var(--teinte) / 0.18); }
-  .case-dossier:hover .ocarina { transform: rotate(-4deg); }
-}
-.case-dossier .ocarina { width: min(100%, 8.2rem); margin: 0 0 0.9rem auto; overflow: visible; transition: transform 0.35s var(--glisse); filter: drop-shadow(0 5px 7px oklch(0.4 0.09 var(--teinte) / 0.3)); }
-.case-dossier .corps { fill: oklch(0.62 0.1 var(--teinte)); stroke: oklch(0.72 0.09 var(--teinte)); stroke-width: 3; }
-/* Vu de dessus, on ne voit pas les trous des pouces. */
-.case-dossier .trou[data-trou$="T"] { display: none; }
-.case-dossier .trou.bouche { fill: oklch(0.36 0.07 var(--teinte)); stroke: none; }
-.case-dossier .nom { font-size: 1.15rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.case-dossier .compte { font-size: 0.9rem; font-weight: 550; opacity: 0.85; }
-.sous-titre { color: var(--doux); font-size: 1.05rem; margin: 1rem 0 0.6rem; }
-.fil { margin: 0 0 0.4rem; }
-.fil .sep, .fil .ici { color: var(--doux); }
 .chemin { color: var(--doux); font-size: 0.88rem; font-weight: 500; }
 .rangement { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .rangement .champ-dossier { flex: 1 1 14rem; }
@@ -264,12 +328,13 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .source-glisser { opacity: 0.4; }
 .fantome-glisser {
   position: fixed; left: 0; top: 0; z-index: 1000; pointer-events: none;
-  padding: 0.5rem 0.9rem; border-radius: 12px; background: var(--encre); color: oklch(1 0 0);
+  padding: 0.5rem 0.9rem; border-radius: 12px; background: var(--encre); color: var(--fond);
   font-weight: 650; box-shadow: var(--ombre-haute); max-width: 70vw;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .cible-survolee { outline: 3px solid var(--accent); outline-offset: 3px; }
-.case-dossier.cible-survolee { transform: scale(1.03); }
+.cd.cible-survolee { outline: none; }
+.cd.cible-survolee .disque { outline: 4px solid var(--accent); outline-offset: 4px; }
 .astuce, .aide-en-cours { color: var(--doux); font-size: 0.92rem; font-weight: 500; line-height: 1.5; max-width: 68ch; margin-top: 1rem; }
 
 /* Page chanson */
@@ -278,19 +343,14 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .options-ecoute, .boucle, .outils-chanson { margin: 0.5rem 0; }
 .options-ecoute { gap: 0.5rem 1rem; }
 .page-chanson .compositeur { display: flex; flex-wrap: wrap; gap: 0 0.8rem; }
-/* La barre d'écoute reste sous la main ; la partition s'efface en passant dessous. */
-.page-chanson > .commandes { position: sticky; top: 3.6rem; z-index: 5; margin: 0; padding: 0.5rem 0; background: var(--fond); }
-.page-chanson > .commandes::after {
-  content: ""; position: absolute; inset: 100% 0 auto; height: 1rem; pointer-events: none;
-  background: linear-gradient(var(--fond), transparent);
-  background: linear-gradient(in oklab, var(--fond), var(--fond-efface));
-}
+/* La barre d'écoute reste sous la main, posée au-dessus de la page (arrondi 17 = 11 + marge 6). */
+.page-chanson > .commandes { position: sticky; top: 4rem; z-index: 5; margin: 0.6rem 0 0.6rem -6px; padding: 6px; width: fit-content; background: var(--carte); border: 1px solid var(--trait); border-radius: 17px; box-shadow: var(--ombre-haute); }
 .temoins { display: inline-flex; gap: 0.35rem; }
 .temoin { width: 14px; height: 14px; border-radius: 50%; background: var(--trait-fort); }
 .temoin.actif { background: var(--accent); }
 .boucle .num-mesure { width: 3.8rem; }
 .boucle .detail { flex-basis: 100%; }
-@media (max-width: 900px) { .page-chanson > .commandes { top: 0; } }
+@media (max-width: 900px) { .page-chanson > .commandes { top: 0.5rem; } }
 @media (max-width: 600px) {
   .page-chanson > .onglets { display: grid; grid-template-columns: repeat(3, 1fr); width: auto; }
   .statuts { width: auto; }
@@ -298,9 +358,12 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
   .outils-chanson > * { flex: 1 1 auto; }
 }
 
-/* Partition : ces règles donnent l'aspect des notes et des dessins. */
+/* Partition : ces règles donnent l'aspect des notes et des dessins.
+   La feuille déborde d'autant que sa marge : la musique garde exactement la largeur de la page. */
+.feuille { margin: 0.8rem -1rem 1rem; padding: 1rem; border-radius: var(--rayon); font-family: var(--police-systeme); font-weight: 400; }
+@media (max-width: 900px) { .page-chanson .feuille { border-radius: 0; } }
 .portee { background: var(--carte); border-radius: 12px; padding: 0.4rem; margin-bottom: 0.8rem; box-sizing: border-box; }
-.portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--accent); }
+.portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--lecture); }
 .grille { display: flex; flex-wrap: wrap; gap: 0.6rem 0; }
 .mesure {
   position: relative; display: flex; flex-wrap: wrap; align-items: stretch; flex: 0 0 auto; max-width: 100%; box-sizing: border-box;
@@ -357,11 +420,12 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .stl { font-size: 1.6rem; font-weight: 600; color: var(--accent); }
 .lettre { color: var(--doux); font-size: 0.95rem; font-weight: 500; }
 .remarque { font-size: 0.9rem; font-weight: 500; line-height: 1.4; color: var(--ambre); background: var(--ambre-clair); padding: 0.45rem 0.6rem; margin: 0.3rem 0 0; border-radius: var(--rayon-interieur); }
+.carte .ocarina, .tenue-corps .ocarina, .acc-dessin .ocarina { box-sizing: border-box; padding: 0.5rem; border-radius: 12px; }
 .carte .ocarina { margin: 0.5rem 0; }
 .boutons-carte { margin-top: auto; padding-top: 0.4rem; }
 .boutons-carte button { flex: 1 1 auto; padding-inline: 0.6rem; }
 button.ecouter { color: var(--accent-fonce); }
-.carte.verifie { outline: 3px solid oklch(0.5144 0.0822 233.3 / 0.35); }
+.carte.verifie { outline: 3px solid oklch(0.803 0.143 66 / 0.4); }
 .carte.reussie { background: var(--ok-clair); outline: 2px solid var(--ok); }
 .verif { margin: 0.6rem 0 0; font-weight: 600; color: var(--doux); }
 .verif.ok { color: var(--ok); }
@@ -384,9 +448,8 @@ button.ecouter { color: var(--accent-fonce); }
 .resume-pratique { margin: 0.5rem 0 0; color: var(--doux); font-size: 0.92rem; font-weight: 500; }
 .niveau { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; margin-top: 0.7rem; }
 .etoiles { color: var(--etoile); letter-spacing: 0.05em; }
-.carte-chanson .etoiles { font-size: 0.9rem; }
 .enregistrer .icone { color: var(--ko); }
-.enregistrer.actif, .enregistrer.actif:hover { background-color: var(--ko); color: oklch(1 0 0); border-color: transparent; }
+.enregistrer.actif, .enregistrer.actif:hover { background-color: var(--ko); color: var(--sur-accent); border-color: transparent; }
 .enregistrer.actif .icone { color: inherit; }
 .enregistrements { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.5rem; }
 .enregistrements li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
@@ -417,7 +480,7 @@ button.ecouter { color: var(--accent-fonce); }
 .graphique-jours .colonne { flex: 1; width: min(70%, 3.2rem); display: flex; align-items: flex-end; background: var(--creux); border-radius: 8px; overflow: hidden; }
 .graphique-jours .colonne span {
   display: block; width: 100%; border-radius: 8px; background: var(--accent);
-  background: linear-gradient(in oklch, oklch(0.6 0.085 230), oklch(0.5 0.082 234));
+  background: linear-gradient(in oklch, oklch(0.83 0.135 76), oklch(0.66 0.17 45));
 }
 .graphique-jours .minutes { font-size: 0.82rem; font-weight: 600; color: var(--doux); min-height: 1.1rem; }
 .graphique-jours .nom { font-size: 0.85rem; font-weight: 550; color: var(--doux); margin-top: 0.3rem; }
@@ -450,7 +513,7 @@ button.ecouter { color: var(--accent-fonce); }
   position: relative; box-sizing: border-box; width: min(100%, 460px); height: 56px; margin: 1.9rem 0 0.4rem; border-radius: 14px;
   background: var(--creux); box-shadow: inset 0 0 0 1px var(--trait);
 }
-.acc-zone-juste { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: oklch(0.53 0.115 154.9 / 0.2); border-inline: 2px solid oklch(0.53 0.115 154.9 / 0.45); box-sizing: border-box; }
+.acc-zone-juste { position: absolute; left: 40%; width: 20%; top: 0; bottom: 0; background: oklch(0.77 0.12 155 / 0.2); border-inline: 2px solid oklch(0.77 0.12 155 / 0.5); box-sizing: border-box; }
 .acc-aiguille { position: absolute; left: 50%; top: -6px; bottom: -6px; width: 6px; margin-left: -3px; background: var(--encre); border-radius: 3px; transition: left 0.12s linear, background-color 0.2s; }
 .acc-cadran.juste .acc-aiguille { background: var(--ok); }
 .acc-cadran.faux .acc-aiguille { background: var(--ko); }
@@ -460,16 +523,15 @@ button.ecouter { color: var(--accent-fonce); }
 .acc-conseil { font-weight: 650; font-size: 1.15rem; min-height: 1.4rem; margin: 0.2rem 0; }
 .acc-dessin svg { width: 220px; max-width: 70vw; }
 .acc-principal .case { text-align: left; max-width: 34rem; }
-.acc-courbe { display: block; width: 100%; height: 200px; background: var(--fond); border-radius: var(--rayon-interieur); margin-top: 0.8rem; }
+.acc-courbe { display: block; width: 100%; height: 200px; background: var(--creux); border-radius: var(--rayon-interieur); margin-top: 0.8rem; }
 .acc-resultat { font-weight: 600; }
 .acc-resultat:empty { display: none; }
 
 /* Chansons en cours */
 .entete nav .compteur {
   display: inline-block; box-sizing: border-box; min-width: 1.5em; padding: 0 0.4em; border-radius: 999px;
-  background: var(--accent); color: oklch(1 0 0); font-size: 0.8em; font-weight: 700; text-align: center; line-height: 1.5;
+  background: var(--accent); color: var(--sur-accent); font-size: 0.8em; font-weight: 700; text-align: center; line-height: 1.5;
 }
-.carte-chanson .derniere { font-size: 0.9rem; font-weight: 500; color: var(--doux); }
 
 /* Réglages et synchro */
 .entete h1 .etat-synchro { gap: 0.25rem; margin-left: 0.8rem; font-size: 0.85rem; font-weight: 600; letter-spacing: 0; color: var(--doux); }
@@ -503,9 +565,9 @@ button.ecouter { color: var(--accent-fonce); }
 .carte-lecon .titre { font-weight: 650; font-size: 1.1rem; line-height: 1.3; }
 .carte-lecon .detail, .etat-lecon .detail { margin: 0; }
 .numero-lecon { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-clair); color: var(--accent-fonce); font-weight: 700; }
-.carte-lecon.conseillee { border-color: oklch(0.5144 0.0822 233.3 / 0.5); }
-.carte-lecon.conseillee .numero-lecon { background: var(--accent); color: oklch(1 0 0); }
-.carte-lecon.terminee .numero-lecon { background: var(--ok); color: oklch(1 0 0); }
+.carte-lecon.conseillee { border-color: oklch(0.803 0.143 66 / 0.5); }
+.carte-lecon.conseillee .numero-lecon { background: var(--accent); color: var(--sur-accent); }
+.carte-lecon.terminee .numero-lecon { background: var(--ok); color: var(--sur-accent); }
 .etat-lecon { max-width: 420px; margin-bottom: 1rem; }
 .etat-lecon .detail { margin-top: 0.4rem; }
 .intro-lecon { line-height: 1.6; padding-block: 0.3rem; }
@@ -527,9 +589,9 @@ button.ecouter { color: var(--accent-fonce); }
 .bulle-souffle {
   --duree: 4s; width: 190px; height: 190px; margin: 1rem auto; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  color: oklch(0.3 0.06 235); background: oklch(0.84 0.06 230);
-  background: radial-gradient(in oklch circle at 40% 32%, oklch(0.94 0.028 226), oklch(0.85 0.058 230) 55%, oklch(0.77 0.075 233));
-  box-shadow: 0 14px 34px oklch(0.5 0.09 233 / 0.28);
+  color: oklch(0.24 0.05 45); background: oklch(0.8 0.13 66);
+  background: radial-gradient(in oklch circle at 40% 32%, oklch(0.94 0.075 92), oklch(0.8 0.14 66) 50%, oklch(0.62 0.17 42));
+  box-shadow: 0 0 60px oklch(0.6 0.17 45 / 0.35);
   transform: scale(0.6); transition: transform var(--duree) ease-in-out;
 }
 .bulle-souffle.inspire, .bulle-souffle.retiens { transform: scale(1); }
@@ -538,7 +600,7 @@ button.ecouter { color: var(--accent-fonce); }
 .bulle-souffle .compte { font-size: 2rem; font-weight: 700; }
 .grand-chrono { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; margin: 0.6rem 0 0; font-variant-numeric: tabular-nums; }
 .temps-langue { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0.2rem; }
-.temps-langue .temps { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--creux); box-shadow: inset 0 0 0 1px var(--trait); color: oklch(1 0 0); font-weight: 700; font-size: 0.95rem; }
+.temps-langue .temps { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--creux); box-shadow: inset 0 0 0 1px var(--trait); color: var(--sur-accent); font-weight: 700; font-size: 0.95rem; }
 .temps-langue .temps.ok { background: var(--ok); }
 .temps-langue .temps.ko { background: var(--ko); }
 .barre-progres.volume-sss { height: 8px; margin-top: 0.6rem; max-width: 400px; }
@@ -549,7 +611,7 @@ button.ecouter { color: var(--accent-fonce); }
 .durees { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .duree-btn { flex-direction: column; gap: 0.1rem; min-width: 4.8rem; padding: 0.35rem 0.6rem; }
 .duree-btn .nom { font-size: 0.82rem; font-weight: 600; }
-.duree-btn.actif, .duree-btn.actif:hover { background-color: var(--accent); color: oklch(1 0 0); border-color: transparent; }
+.duree-btn.actif, .duree-btn.actif:hover { background-color: var(--accent); color: var(--sur-accent); border-color: transparent; }
 .clavier-ocarina { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 0.4rem; }
 .touche { flex-direction: column; justify-content: flex-start; gap: 0.1rem; padding: 0.45rem 0.2rem; border-radius: 14px; border-color: var(--trait); }
 .touche .ocarina { width: 80px; }
@@ -562,7 +624,7 @@ button.ecouter { color: var(--accent-fonce); }
 .puce .suppr { min-height: 1.6rem; padding: 0 0.35rem; margin-right: -0.45rem; border: 0; border-radius: 999px; background: none; color: var(--doux); }
 .icone-duree { width: 26px; height: 30px; }
 .editeur-clavier .parties .champ-partie { flex: 1 1 14rem; max-width: 20rem; }
-.notes-saisies .puce-partie { background: var(--accent); color: oklch(1 0 0); font-weight: 600; }
+.notes-saisies .puce-partie { background: var(--accent); color: var(--sur-accent); font-weight: 600; }
 .notes-saisies .puce.modifiable { cursor: pointer; }
 .notes-saisies .puce.modifiable:hover { border-color: var(--accent); }
 .notes-saisies .puce.choisie { outline: 3px solid var(--accent); }
@@ -591,9 +653,40 @@ button.ecouter { color: var(--accent-fonce); }
 .mode-pupitre .style-lettres .note .nom, .mode-pupitre .style-solfege .note .nom { font-size: 2.4rem; }
 .mode-pupitre .style-stl .stl-note { font-size: 2.2rem; }
 
+/* Partition en pleine page */
+.en-pleine-page { overflow: hidden; }
+.pleine-page {
+  position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--fond); animation: entree 0.26s var(--glisse);
+}
+.haut-page, .bas-page { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.5rem max(0.75rem, env(safe-area-inset-right)) 0.5rem max(0.75rem, env(safe-area-inset-left)); }
+.haut-page { padding-top: max(0.5rem, env(safe-area-inset-top)); }
+.haut-page .onglets { margin: 0 auto 0 0; flex-wrap: nowrap; }
+.bas-page { padding-bottom: max(0.6rem, env(safe-area-inset-bottom)); }
+.pages { display: flex; align-items: center; gap: 0.3rem; }
+.compteur-pages { min-width: 4.2rem; text-align: center; font: 500 0.95rem/1 "DM Mono", ui-monospace, monospace; }
+.pleine-page > .message { margin: 0; padding: 0.5rem 0.9rem 0; }
+.zone-page { flex: 1; min-height: 0; overflow: hidden auto; background: oklch(0.988 0.007 85); overscroll-behavior: contain; }
+.zone-page:focus-visible { outline-offset: -3px; }
+.zone-page .feuille { box-sizing: border-box; max-width: 1100px; margin: 0 auto; padding: 1rem 0.5rem 0.5rem; border-radius: 0; }
+.pleine-page .feuille h2 { margin: 0 0 0.6rem; font-size: 1.5rem; text-align: center; }
+.pleine-page .feuille .compositeur { text-align: center; margin-bottom: 0.6rem; }
+.pleine-page .portee { padding: 0; margin: 0; }
+.zone-page .note { min-width: min(7.2rem, calc((100vw - 2rem) / 4)); }
+.zone-page .ocarina { width: min(7rem, calc((100vw - 2.4rem) / 4)); }
+.zone-page .note .nom.petit { font-size: 1.15rem; }
+.zone-page .stl-note { font-size: 1.25rem; }
+.impression { display: none; }
+
 @media print {
   .entete, .hors-pupitre, .boucle, .options-ecoute, .karaoke, .outils-chanson, .commandes, .onglets, .alerte, .infos, .edition, button { display: none !important; }
-  :root, body { background: #fff; }
+  :root, body { background: #fff; color: #1f2430; color-scheme: light; }
+  .lueurs { display: none; }
+  .feuille { margin: 0; padding: 0; background: none; }
+  .en-pleine-page > :not(.pleine-page), .pleine-page > :not(.impression) { display: none !important; }
+  .pleine-page { position: static; background: none; animation: none; }
+  .pleine-page .impression { display: block; }
+  .impression .abcjs-staff-wrapper { break-inside: avoid; }
+  .impression .note { min-width: 5.6rem; }
   .portee, .grille { box-shadow: none; }
   .mesure { break-inside: avoid; }
   .note.joue, .note.kara-juste, .note.kara-faux, .note.kara-erreur { background: none; box-shadow: none; }
@@ -601,7 +694,7 @@ button.ecouter { color: var(--accent-fonce); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  main.entree, details[open] > :not(summary) { animation: none; }
-  button, .bouton, summary::after, .carte-chanson, .carte-lecon, .case-dossier, .case-dossier .ocarina, #menu-plus, .barre-progres span { transition: none; }
-  button:active, .bouton:active, .case-dossier:hover, .case-dossier:hover .ocarina { transform: none; }
+  main.entree, details[open] > :not(summary), .contenu-cd.change .nom-cd, .contenu-cd.change .liste-chansons, .pleine-page { animation: none; }
+  button, .bouton, summary::after, .ligne-chanson, .carte-lecon, .lueurs, .lueurs i, #menu-plus, .barre-progres span { transition: none; }
+  button:active, .bouton:active { transform: none; }
 }

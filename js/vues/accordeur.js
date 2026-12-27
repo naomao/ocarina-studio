@@ -206,20 +206,20 @@ export function vueAccordeur(racine) {
   function dessinerCourbe() {
     const { ctx, L, H } = preparerToile(toile);
     const y = (c) => H / 2 - (Math.max(-50, Math.min(50, c)) / 50) * (H / 2 - 10);
-    ctx.fillStyle = "rgba(46,139,87,0.15)";
+    ctx.fillStyle = "rgba(111,201,146,0.2)";
     ctx.fillRect(0, y(10), L, y(-10) - y(10));
-    ctx.strokeStyle = "#c9ccd3";
+    ctx.strokeStyle = "rgba(243,236,221,0.3)";
     ctx.beginPath();
     ctx.moveTo(0, H / 2);
     ctx.lineTo(L, H / 2);
     ctx.stroke();
-    ctx.fillStyle = "#6b7080";
+    ctx.fillStyle = "#c2b9a7";
     ctx.font = "600 13px -apple-system, sans-serif";
     ctx.fillText("+50", 4, 18);
     ctx.fillText("-50", 4, H - 6);
     const m = tenue?.mesures || [];
     if (!m.length) return;
-    ctx.strokeStyle = "#2f6f8f";
+    ctx.strokeStyle = "#ffa94a";
     ctx.lineWidth = 3;
     ctx.beginPath();
     m.forEach((p, i) => {

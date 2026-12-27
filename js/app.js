@@ -32,7 +32,7 @@ function router() {
     else a.removeAttribute("aria-current");
   });
   if (page === "chanson" && param) nettoyer = vueChanson(racine, decodeURIComponent(param)) || nettoyer;
-  else if (page === "dossier" && param) vueBibliotheque(racine, decodeURIComponent(param));
+  else if (page === "dossier" && param) nettoyer = vueBibliotheque(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "ajouter") nettoyer = vueAjouter(racine) || nettoyer;
   else if (page === "doigtes") nettoyer = vueDoigtes(racine) || nettoyer;
   else if (page === "doublons") vueDoublons(racine);
@@ -44,7 +44,8 @@ function router() {
   else if (page === "reglages") nettoyer = vueReglages(racine) || nettoyer;
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
-  else vueBibliotheque(racine);
+  else nettoyer = vueBibliotheque(racine) || nettoyer;
+  document.body.classList.toggle("avec-cd", !page || page === "dossier"); // lueurs du fond plus fortes
   boutonPlus.classList.toggle("actif", !!document.querySelector("#menu-plus .actif"));
   majCompteur();
   window.scrollTo(0, 0);

@@ -173,7 +173,7 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
   const grille = el("div", { class: "grille style-combine" });
   const direct = el("p", { class: "kara-direct" });
   const resultat = el("p", { class: "kara-resultat", role: "status" });
-  const element = el("div", { class: "exercice" }, titre, portee, grille, direct, resultat);
+  const element = el("div", { class: "exercice" }, titre, el("div", { class: "feuille" }, portee, grille), direct, resultat);
   const abcAffiche = ex.abc.replace(/^[TCSNZH]:.*(\r?\n|$)/gm, "");
   const visuel = preparer(abcAffiche, portee, { add_classes: true, staffwidth: 520 });
   const parMesure = mesures(visuel);

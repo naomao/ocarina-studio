@@ -191,13 +191,13 @@ export function vueSouffle(racine) {
   function dessiner() {
     const { ctx, L, H } = preparerToile(toile);
     const y = (c) => H / 2 - (Math.max(-50, Math.min(50, c)) / 50) * (H / 2 - 10);
-    ctx.fillStyle = "rgba(46,139,87,0.15)";
+    ctx.fillStyle = "rgba(111,201,146,0.2)";
     ctx.fillRect(0, y(15), L, y(-15) - y(15));
-    ctx.strokeStyle = "#c9ccd3";
+    ctx.strokeStyle = "rgba(243,236,221,0.3)";
     ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(L, H / 2); ctx.stroke();
     if (!points.length) return;
     const duree = Math.max(10, points[points.length - 1].t + 1);
-    ctx.strokeStyle = "#2f6f8f";
+    ctx.strokeStyle = "#ffa94a";
     ctx.lineWidth = 3;
     ctx.beginPath();
     points.forEach((p, i) => (i ? ctx.lineTo((p.t / duree) * L, y(p.c)) : ctx.moveTo((p.t / duree) * L, y(p.c))));

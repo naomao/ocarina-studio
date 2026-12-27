@@ -8,6 +8,7 @@ import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=33";
 import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=33";
 import { icone } from "../icones.js?v=33";
 import { cellule } from "./cellules.js?v=33";
+import { ouvrirPleinePage } from "./pleine-page.js?v=33";
 import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=33";
 
 const STYLES = [
@@ -123,7 +124,7 @@ export function vueChanson(racine, id) {
     const cibles = [portee, grille].filter((x) => !x.hidden);
     if (!cibles.length) return;
     const haut = cibles[0].getBoundingClientRect().top + window.scrollY;
-    const dispo = window.innerHeight - haut - 12;
+    const dispo = window.innerHeight - haut - 28; // la marge du bas de la feuille
     const pleineLargeur = cadrePortee.clientWidth;
     const appliquer = (e) => {
       if (!portee.hidden) {
@@ -533,7 +534,20 @@ export function vueChanson(racine, id) {
   const auRedimensionnement = () => requestAnimationFrame(ajusterPupitre);
   window.addEventListener("resize", auRedimensionnement);
   const boutonImprimer = el("button", { type: "button", icone: "imprimer", text: "Imprimer", onclick: () => window.print() });
+  let pleinePage = null;
+  const boutonPleinePage = el("button", { type: "button", class: "principal", icone: "agrandir", text: "Pleine page", onclick: () => {
+    lecteur.arreter();
+    finLecture();
+    metronome.arreter();
+    arreterKaraoke();
+    pleinePage = ouvrirPleinePage(chanson, prefs, () => {
+      pleinePage = null;
+      sauverPreferences(prefs);
+      boutonPleinePage.focus();
+    });
+  } });
   const barreOutils = el("div", { class: "outils-chanson" },
+    boutonPleinePage,
     choixTon, boutonAdapter, boutonPupitre, boutonImprimer);
 
   const onglets = el("div", { class: "onglets", role: "tablist" },
@@ -608,8 +622,7 @@ export function vueChanson(racine, id) {
       barreOutils,
       onglets,
       alerte,
-      cadrePortee,
-      grille,
+      el("div", { class: "feuille" }, cadrePortee, grille),
       el("div", { class: "hors-pupitre" }, blocNotes(chanson), enregistrements.element,
         el("details", { class: "bloc" }, el("summary", { text: "Ranger dans un dossier" }), rangement)),
       el("details", { class: "bloc edition hors-pupitre" },
@@ -640,6 +653,7 @@ export function vueChanson(racine, id) {
 
   // Nettoyage quand on quitte la page.
   return () => {
+    pleinePage?.fermer();
     lecteur?.arreter();
     metronome.arreter();
     arreterKaraoke();

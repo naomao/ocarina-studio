@@ -1,5 +1,5 @@
-import { el } from "../outils.js?v=32";
-import * as synchro from "../synchro.js?v=32";
+import { el } from "../outils.js?v=33";
+import * as synchro from "../synchro.js?v=33";
 
 const LIEN_CLE = "https://github.com/settings/tokens/new?scopes=gist&description=Ocarina%20Studio";
 const FORMAT = new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" });
@@ -12,7 +12,7 @@ export function vueReglages(racine) {
     const r = synchro.reglages();
     const e = synchro.etat();
     if (e.etat === "en-cours") return "Synchronisation…";
-    if (e.etat === "erreur") return "⚠️ " + e.message;
+    if (e.etat === "erreur") return "Problème de synchro : " + e.message;
     return r?.derniere ? `✓ Dernière synchro : ${FORMAT.format(new Date(r.derniere))}` : "";
   }
 
@@ -20,7 +20,7 @@ export function vueReglages(racine) {
     const r = synchro.reglages();
     if (r?.jeton) {
       zone.replaceChildren(
-        el("p", {}, "✅ Cet appareil est synchronisé avec le compte GitHub ", el("strong", { text: r.compte || "" }), "."),
+        el("p", {}, "Cet appareil est synchronisé avec le compte GitHub ", el("strong", { text: r.compte || "" }), "."),
         el("p", { class: "etat-synchro-detail", text: texteEtat() }),
         el("p", { class: "aide", text: "Tes chansons, leurs statuts, tes notes, ton niveau, tes séances et ton objectif se mettent à jour tout seuls sur tous tes appareils connectés. Les enregistrements audio restent sur l'appareil où tu les as faits." }),
         el("div", { class: "actions" },

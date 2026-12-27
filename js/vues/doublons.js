@@ -1,7 +1,7 @@
 // Page « Doublons » : chansons qui ont le même titre dans le même dossier.
-import { el } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import * as journal from "../journal.js?v=32";
+import { el } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import * as journal from "../journal.js?v=33";
 
 // Supprime les autres chansons du groupe, et rattache leurs séances à celle qu'on garde.
 function garder(garde, groupe) {
@@ -22,14 +22,14 @@ export function vueDoublons(racine) {
     const groupes = stock.doublons();
     const contenu = [];
     if (!groupes.length) {
-      contenu.push(el("p", { class: "vide", text: "Aucun doublon : chaque chanson n'est là qu'une fois. 🎉" }));
+      contenu.push(el("p", { class: "vide", text: "Aucun doublon : chaque chanson n'est là qu'une fois." }));
     } else {
       contenu.push(
-        el("p", { class: "aide", text: "Ces chansons ont le même titre dans le même dossier. Pour chacune, la version proposée en premier est la plus longue (ou celle où tu as déjà mis un statut ou des notes). Tes séances, ton statut et tes notes sont gardés." }),
+        el("p", { class: "aide", text: "Ces chansons ont le même titre dans le même dossier. Pour chacune, la version proposée en premier est la plus longue (ou celle où tu as déjà mis un statut ou des notes). « Supprimer tous les doublons » garde chaque version proposée. Tes séances, ton statut et tes notes sont gardés." }),
         el("button", {
           type: "button",
           class: "principal",
-          text: `Tout nettoyer : garder la version proposée (${groupes.length} chanson${groupes.length > 1 ? "s" : ""})`,
+          text: "Supprimer tous les doublons",
           onclick: () => {
             let n = 0;
             for (const g of groupes) {

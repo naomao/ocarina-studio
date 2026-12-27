@@ -1,14 +1,15 @@
-import { el, telecharger } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import { rendreGlissable } from "../glisser.js?v=32";
-import * as journal from "../journal.js?v=32";
-import * as diff from "../difficulte.js?v=32";
+import { el, telecharger } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import { rendreGlissable } from "../glisser.js?v=33";
+import * as journal from "../journal.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import * as diff from "../difficulte.js?v=33";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
   const recherche = el("input", {
     type: "search",
-    placeholder: "Rechercher une chanson…",
+    placeholder: "Rechercher…",
     class: "recherche",
     "aria-label": "Rechercher une chanson",
   });
@@ -53,12 +54,19 @@ export function vueBibliotheque(racine, chemin = "") {
     return el("li", {}, lien);
   }
 
-  // Couleur stable par nom de dossier.
-  const TEINTES = [200, 150, 25, 280, 340, 45, 175, 230];
+  // Couleur stable par nom de dossier (angle de teinte OKLCH), comme des émaux de céramique.
+  const TEINTES = [230, 160, 45, 80, 195, 20, 125, 255];
   function teinte(nom) {
     let h = 0;
     for (const ch of nom) h = (h * 31 + ch.codePointAt(0)) >>> 0;
     return TEINTES[h % TEINTES.length];
+  }
+
+  function ocarinaDecor() {
+    const dessin = dessinOcarina([]);
+    dessin.removeAttribute("role");
+    dessin.setAttribute("aria-hidden", "true");
+    return dessin;
   }
 
   function caseDossier(nom, cheminComplet, nb) {
@@ -68,6 +76,7 @@ export function vueBibliotheque(racine, chemin = "") {
       el(
         "a",
         { href: lienDossier(cheminComplet), class: "case-dossier", style: `--teinte:${teinte(nom)}`, "data-cible": cheminComplet },
+        ocarinaDecor(),
         el("span", { class: "nom", text: nom }),
         el("span", { class: "compte", text: `${nb} chanson${nb > 1 ? "s" : ""}` }),
       ),
@@ -159,11 +168,11 @@ export function vueBibliotheque(racine, chemin = "") {
     el(
       "section",
       {},
+      chemin ? filAriane() : null,
       el("div", { class: "barre" },
         el("h2", { text: chemin ? chemin.split("/").pop() : "Ma bibliothèque" }),
-        el("a", { href: "#/ajouter", class: "bouton principal", text: "+ Ajouter une chanson" }),
+        el("a", { href: "#/ajouter", class: "bouton principal", icone: "plus", text: "Ajouter une chanson" }),
       ),
-      chemin ? filAriane() : null,
       (() => {
         const n = stock.doublons().reduce((t, g) => t + g.length - 1, 0);
         return n && !chemin
@@ -177,7 +186,7 @@ export function vueBibliotheque(racine, chemin = "") {
         el("p", { class: "aide", text: "Tes chansons et ton journal sont gardés dans ce navigateur. Exporte-les de temps en temps pour ne rien perdre, ou pour les passer sur un autre appareil (les enregistrements audio restent sur l'appareil)." }),
         el("button", {
           type: "button",
-          text: "Exporter mes chansons et mon journal",
+          text: "Exporter chansons et journal",
           onclick: () => {
             const date = new Date().toISOString().slice(0, 10);
             telecharger(`ocarina-studio-${date}.json`, stock.exporter(journal.seances()));

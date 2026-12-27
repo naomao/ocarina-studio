@@ -1,11 +1,11 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el } from "../outils.js?v=32";
-import { texteNote } from "./cellules.js?v=32";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=32";
-import { contexteAudio, Metronome } from "../lecteur.js?v=32";
-import { ecouterMicro } from "../hauteur.js?v=32";
-import * as records from "../records-souffle.js?v=32";
-import { jouerSon } from "./lecons.js?v=32";
+import { el, ecrire, preparerToile } from "../outils.js?v=33";
+import { texteNote } from "./cellules.js?v=33";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=33";
+import { contexteAudio, Metronome } from "../lecteur.js?v=33";
+import { ecouterMicro } from "../hauteur.js?v=33";
+import * as records from "../records-souffle.js?v=33";
+import { jouerSon } from "./lecons.js?v=33";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
@@ -56,7 +56,7 @@ export function vueSouffle(racine) {
   const choixRythme = el("select", { "aria-label": "Rythme de respiration" }, RYTHMES.map((r) => el("option", { value: r.id, text: r.nom })));
   const bulle = el("div", { class: "bulle-souffle" }, el("span", { class: "phase" }), el("span", { class: "compte" }));
   const infoResp = el("p", { class: "detail" });
-  const boutonResp = el("button", { type: "button", class: "principal", text: "▶ Commencer (5 respirations)" });
+  const boutonResp = el("button", { type: "button", class: "principal", icone: "lecture", text: "Commencer (5 respirations)" });
   let minuteResp = null;
   function stopResp() {
     clearTimeout(minuteResp);
@@ -64,7 +64,7 @@ export function vueSouffle(racine) {
     bulle.className = "bulle-souffle";
     bulle.querySelector(".phase").textContent = "";
     bulle.querySelector(".compte").textContent = "";
-    boutonResp.textContent = "▶ Commencer (5 respirations)";
+    ecrire(boutonResp, "Commencer (5 respirations)", "lecture");
   }
   boutonResp.addEventListener("click", () => {
     if (minuteResp) return stopResp(), (arretActif = null);
@@ -78,7 +78,7 @@ export function vueSouffle(racine) {
     }
     let i = 0;
     let reste = 0;
-    boutonResp.textContent = "■ Arrêter";
+    ecrire(boutonResp, "Arrêter", "arret");
     const tic = () => {
       if (reste <= 0) {
         if (i >= etapes.length) {
@@ -105,10 +105,10 @@ export function vueSouffle(racine) {
   const affSss = el("p", { class: "grand-chrono", text: "0,0 s" });
   const infoSss = el("p", { class: "verif" });
   const recordSss = el("p", { class: "detail" });
-  const boutonSss = el("button", { type: "button", class: "principal", text: "🎤 Commencer" });
+  const boutonSss = el("button", { type: "button", class: "principal", icone: "micro", text: "Commencer" });
   const majRecordSss = () => {
     const r = records.tout().expiration;
-    recordSss.textContent = r ? `🏆 Ton record : ${texteSec(r)}` : "";
+    ecrire(recordSss, r ? `Ton record : ${texteSec(r)}` : "", r ? "trophee" : "");
   };
   let couperSss = null;
   let finirSss = null; // termine la mesure (bouton « J'ai fini » ou fin du souffle)
@@ -119,13 +119,13 @@ export function vueSouffle(racine) {
     couperSss = null;
     finirSss = null;
     barreSss.hidden = true;
-    boutonSss.textContent = "🎤 Commencer";
+    ecrire(boutonSss, "Commencer", "micro");
   }
   boutonSss.addEventListener("click", async () => {
     if (finirSss) return finirSss();
     if (couperSss) return stopSss(), (arretActif = null);
     prendre(stopSss);
-    boutonSss.textContent = "■ Arrêter";
+    ecrire(boutonSss, "Arrêter", "arret");
     infoSss.textContent = "Silence une seconde : je mesure le bruit de la pièce…";
     infoSss.className = "verif";
     affSss.textContent = "0,0 s";
@@ -154,7 +154,7 @@ export function vueSouffle(racine) {
           if (debut === null) {
             debut = t;
             finirSss = terminer;
-            boutonSss.textContent = "✋ J'ai fini";
+            ecrire(boutonSss, "J'ai fini", "main");
           }
           dernierSon = t;
           affSss.textContent = texteSec((t - debut) / 1000);
@@ -180,18 +180,16 @@ export function vueSouffle(racine) {
   const affLongue = el("p", { class: "grand-chrono", text: "0,0 s" });
   const infoLongue = el("p", { class: "verif" });
   const recordLongue = el("p", { class: "detail" });
-  const boutonLongue = el("button", { type: "button", class: "principal", text: "🎤 Commencer" });
+  const boutonLongue = el("button", { type: "button", class: "principal", icone: "micro", text: "Commencer" });
   const majRecordLongue = () => {
     const r = records.tout().tenues[noteLongue.value];
-    recordLongue.textContent = r ? `🏆 Ton record sur ${nomNote(+noteLongue.value)} : ${texteSec(r)}` : "";
+    ecrire(recordLongue, r ? `Ton record sur ${nomNote(+noteLongue.value)} : ${texteSec(r)}` : "", r ? "trophee" : "");
   };
   noteLongue.addEventListener("change", majRecordLongue);
   let couperLongue = null;
   let points = [];
   function dessiner() {
-    const ctx = toile.getContext("2d");
-    const L = toile.width, H = toile.height;
-    ctx.clearRect(0, 0, L, H);
+    const { ctx, L, H } = preparerToile(toile);
     const y = (c) => H / 2 - (Math.max(-50, Math.min(50, c)) / 50) * (H / 2 - 10);
     ctx.fillStyle = "rgba(46,139,87,0.15)";
     ctx.fillRect(0, y(15), L, y(-15) - y(15));
@@ -208,7 +206,7 @@ export function vueSouffle(racine) {
   function stopLongue() {
     couperLongue?.();
     couperLongue = null;
-    boutonLongue.textContent = "🎤 Commencer";
+    ecrire(boutonLongue, "Commencer", "micro");
   }
   boutonLongue.addEventListener("click", async () => {
     if (couperLongue) return stopLongue(), (arretActif = null);
@@ -217,7 +215,7 @@ export function vueSouffle(racine) {
     points = [];
     dessiner();
     affLongue.textContent = "0,0 s";
-    boutonLongue.textContent = "■ Arrêter";
+    ecrire(boutonLongue, "Arrêter", "arret");
     infoLongue.className = "verif";
     infoLongue.textContent = `Inspire, puis joue ${nomNote(+noteLongue.value)} et tiens-la le plus longtemps possible.`;
     let debut = null;
@@ -263,26 +261,25 @@ export function vueSouffle(racine) {
     }
   });
   majRecordLongue();
-  dessiner();
 
   // --- 4. Coups de langue en rythme ---
   const noteLangue = choixNote(65);
-  const choixTempo = el("select", { "aria-label": "Tempo" }, [60, 80, 100].map((t) => el("option", { value: t, text: `${t} battements par minute`, selected: t === 60 })));
+  const choixTempo = el("select", { "aria-label": "Tempo" }, [60, 80, 100].map((t) => el("option", { value: t, text: `Tempo ${t}`, selected: t === 60 })));
   const temps = el("div", { class: "temps-langue" });
   const infoLangue = el("p", { class: "verif" });
   const recordLangue = el("p", { class: "detail" });
-  const boutonLangue = el("button", { type: "button", class: "principal", text: "🎤 Commencer" });
+  const boutonLangue = el("button", { type: "button", class: "principal", icone: "micro", text: "Commencer" });
   const NB = 8;
   const majRecordLangue = () => {
     const r = records.tout().langue[choixTempo.value];
-    recordLangue.textContent = r ? `🏆 Ton record à ${choixTempo.value} : ${r} %` : "";
+    ecrire(recordLangue, r ? `Ton record à ${choixTempo.value} : ${r} %` : "", r ? "trophee" : "");
   };
   choixTempo.addEventListener("change", majRecordLangue);
   let stopLangueFn = null;
   function stopLangue() {
     stopLangueFn?.();
     stopLangueFn = null;
-    boutonLangue.textContent = "🎤 Commencer";
+    ecrire(boutonLangue, "Commencer", "micro");
   }
   boutonLangue.addEventListener("click", async () => {
     if (stopLangueFn) return stopLangue(), (arretActif = null);
@@ -292,7 +289,7 @@ export function vueSouffle(racine) {
     const beat = 60000 / tempo;
     const cases = Array.from({ length: NB }, () => el("span", { class: "temps" }));
     temps.replaceChildren(...cases);
-    boutonLangue.textContent = "■ Arrêter";
+    ecrire(boutonLangue, "Arrêter", "arret");
     infoLangue.className = "verif";
     infoLangue.textContent = "Écoute les 4 clics de départ, puis joue une note courte sur chaque clic (« tu, tu, tu… »).";
     const attaques = [];
@@ -334,6 +331,7 @@ export function vueSouffle(racine) {
         const a = attaques.reduce((best, x) => (Math.abs(x - attendu) < Math.abs(best - attendu) ? x : best), Infinity);
         const ok = Math.abs(a - attendu) <= 150;
         cases[k].classList.add(ok ? "ok" : "ko");
+        cases[k].textContent = ok ? "✓" : "✗";
         if (ok) {
           reussis++;
           ecarts.push(a - attendu);
@@ -353,7 +351,7 @@ export function vueSouffle(racine) {
   const bloc = (titre, texte, ...contenu) => el("div", { class: "exercice" }, el("h4", { text: titre }), el("p", { class: "aide", text: texte }), ...contenu);
   racine.replaceChildren(
     el("p", {}, el("a", { href: "#/lecons", text: "← Leçons" })),
-    el("h2", { text: "🌬️ Souffle" }),
+    el("h2", { text: "Souffle" }),
     el("div", { class: "intro-lecon" },
       el("p", { text: "À l'ocarina, c'est le souffle qui règle la justesse : trop fort, la note monte ; trop faible, elle baisse. Un souffle calme et régulier, c'est la clé d'un beau son." }),
       el("p", { text: "Respire par le ventre (il se gonfle quand tu inspires), garde les épaules basses et détendues. Quelques minutes de ces exercices avant de jouer font une vraie différence." })),
@@ -363,12 +361,13 @@ export function vueSouffle(racine) {
       bloc("2. Le souffle le plus long", "Sans ocarina : après une grande inspiration, souffle « sssss » près du micro, le plus longtemps et le plus régulièrement possible.",
         el("div", { class: "commandes" }, boutonSss), barreSss, affSss, infoSss, recordSss),
       bloc("3. Note longue", "Tiens une note le plus longtemps possible en restant juste (dans la bande verte). C'est l'exercice préféré des joueurs d'instruments à vent !",
-        el("div", { class: "commandes" }, noteLongue, el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerSon(+noteLongue.value, 1.5) }), boutonLongue),
+        el("div", { class: "commandes" }, noteLongue, el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerSon(+noteLongue.value, 1.5) }), boutonLongue),
         toile, affLongue, infoLongue, recordLongue),
       bloc("4. Coups de langue en rythme", "Joue une note courte sur chaque clic du métronome en donnant un coup de langue (« tu »), sans couper ton souffle entre les notes.",
         el("div", { class: "commandes" }, noteLangue, choixTempo, boutonLangue), temps, infoLangue, recordLangue),
     ),
   );
+  dessiner(); // une fois la page affichée, pour connaître la taille de la toile
   return () => {
     arretActif?.();
     arretActif = null;

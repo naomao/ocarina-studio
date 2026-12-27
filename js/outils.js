@@ -1,3 +1,5 @@
+import { icone } from "./icones.js?v=33";
+
 // Petits outils pour construire les pages sans HTML brut (tout le texte passe par textContent).
 export function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
@@ -6,14 +8,34 @@ export function el(tag, attrs = {}, ...enfants) {
     if (k === "class") e.className = v;
     else if (k === "text") e.textContent = v;
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "icone") continue; // posée à la fin, devant le texte
     else if (k === "dataset") Object.assign(e.dataset, v);
     else e.setAttribute(k, v === true ? "" : v);
   }
+  if (attrs.icone) e.prepend(icone(attrs.icone));
   for (const enfant of enfants.flat(Infinity)) {
     if (enfant === null || enfant === undefined || enfant === false) continue;
     e.append(enfant instanceof Node ? enfant : document.createTextNode(String(enfant)));
   }
   return e;
+}
+
+// Change le texte d'un bouton, avec son icône devant.
+export function ecrire(e, texte, nomIcone) {
+  e.textContent = texte;
+  if (nomIcone) e.prepend(icone(nomIcone));
+}
+
+// Règle une toile à sa taille affichée (nette sur les écrans Retina) et la vide.
+export function preparerToile(toile) {
+  const L = toile.clientWidth || 800;
+  const H = toile.clientHeight || 200;
+  const densite = window.devicePixelRatio || 1;
+  toile.width = Math.round(L * densite);
+  toile.height = Math.round(H * densite);
+  const ctx = toile.getContext("2d");
+  ctx.scale(densite, densite);
+  return { ctx, L, H };
 }
 
 export function telecharger(nomFichier, contenu, type = "application/json") {
@@ -26,8 +48,14 @@ export function telecharger(nomFichier, contenu, type = "application/json") {
 }
 
 // Bouton qui demande une deuxième pression pour confirmer (pas de fenêtre de dialogue).
-export function boutonConfirmation(texte, texteConfirmer, action, classe = "") {
-  const b = el("button", { type: "button", class: classe, text: texte });
+export function boutonConfirmation(texte, texteConfirmer, action, classe = "", nomIcone = "") {
+  const b = el("button", { type: "button", class: classe });
+  // Avec une icône, le bouton au repos ne montre qu'elle : le texte est lu par VoiceOver.
+  const reposer = () => {
+    ecrire(b, nomIcone ? "" : texte, nomIcone);
+    if (nomIcone) b.setAttribute("aria-label", texte);
+  };
+  reposer();
   let arme = false;
   let delai;
   b.addEventListener("click", () => {
@@ -38,10 +66,11 @@ export function boutonConfirmation(texte, texteConfirmer, action, classe = "") {
     }
     arme = true;
     b.textContent = texteConfirmer;
+    b.removeAttribute("aria-label");
     b.classList.add("danger");
     delai = setTimeout(() => {
       arme = false;
-      b.textContent = texte;
+      reposer();
       b.classList.remove("danger");
     }, 4000);
   });

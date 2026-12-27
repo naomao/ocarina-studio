@@ -1,11 +1,11 @@
 // Page « Accordeur » : la note jouée au micro, sa justesse, un conseil de souffle,
 // une note de référence et un exercice de note tenue.
-import { el } from "../outils.js?v=32";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=32";
-import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { contexteAudio } from "../lecteur.js?v=32";
-import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=32";
+import { el, ecrire, preparerToile } from "../outils.js?v=33";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=33";
+import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { contexteAudio } from "../lecteur.js?v=33";
+import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=33";
 
 const CLE_RECORDS = "ocarina-studio.notes-tenues";
 const DUREE_TENUE = 8; // secondes
@@ -44,9 +44,9 @@ export function vueAccordeur(racine) {
   const detailNote = el("div", { class: "acc-detail", text: "Joue une note" });
   const aiguille = el("div", { class: "acc-aiguille" });
   const cadran = el("div", { class: "acc-cadran" },
-    el("span", { class: "graduation g-50", text: "-50" }),
-    el("span", { class: "graduation g0", text: "0" }),
-    el("span", { class: "graduation g50", text: "+50" }),
+    el("span", { class: "graduation g-50", text: "trop bas" }),
+    el("span", { class: "graduation g0", text: "juste" }),
+    el("span", { class: "graduation g50", text: "trop haut" }),
     el("div", { class: "acc-zone-juste" }),
     aiguille);
   const centsTexte = el("div", { class: "acc-cents", text: "" });
@@ -58,7 +58,7 @@ export function vueAccordeur(racine) {
   const caseReelle = el("input", { type: "checkbox" });
   caseReelle.addEventListener("change", () => (afficheReelle = caseReelle.checked));
 
-  const bouton = el("button", { type: "button", class: "principal grand", text: "🎤 Activer le micro" });
+  const bouton = el("button", { type: "button", class: "principal grand", icone: "micro", text: "Activer le micro" });
   bouton.addEventListener("click", async () => {
     if (arreterMicro) {
       couper();
@@ -66,7 +66,7 @@ export function vueAccordeur(racine) {
     }
     try {
       arreterMicro = await ecouterMicro(contexteAudio(), surMesure);
-      bouton.textContent = "■ Couper le micro";
+      ecrire(bouton, "Couper le micro", "arret");
       message.textContent = "";
     } catch (e) {
       console.error(e);
@@ -77,7 +77,7 @@ export function vueAccordeur(racine) {
   function couper() {
     arreterMicro?.();
     arreterMicro = null;
-    bouton.textContent = "🎤 Activer le micro";
+    ecrire(bouton, "Activer le micro", "micro");
     if (tenue) finirTenue();
   }
 
@@ -114,7 +114,7 @@ export function vueAccordeur(racine) {
     cadran.classList.toggle("juste", juste);
     cadran.classList.toggle("faux", Math.abs(cents) > 20);
     conseil.textContent = juste
-      ? "Juste ! 👍"
+      ? "Juste !"
       : cents > 0
         ? "Trop haut : souffle un peu moins fort."
         : "Trop bas : souffle un peu plus fort.";
@@ -133,7 +133,7 @@ export function vueAccordeur(racine) {
     el("h3", { text: "Note de référence" }),
     el("p", { class: "aide", text: "Le site joue la note, à la même hauteur que ton ocarina. Écoute-la, puis essaie de l'imiter." }),
     el("div", { class: "ligne-outils" }, choixRef,
-      el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerReference(+choixRef.value) }),
+      el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerReference(+choixRef.value) }),
       el("button", { type: "button", text: "Voir le doigté", onclick: () => {
         const d = doigte(+choixRef.value);
         zoneDessin.replaceChildren(dessinOcarina(d.ouverts, { titre: `Doigté ${d.solfege}` }));
@@ -164,7 +164,7 @@ export function vueAccordeur(racine) {
       if (!arreterMicro) return;
     }
     tenue = { cible: +choixTenue.value + DECALAGE_OCTAVE_SON, debut: null, mesures: [] };
-    boutonTenue.textContent = "■ Arrêter";
+    ecrire(boutonTenue, "Arrêter", "arret");
     resultatTenue.textContent = "Joue la note quand tu veux : le chrono démarre dès qu'elle est entendue.";
     dessinerCourbe();
   });
@@ -204,10 +204,7 @@ export function vueAccordeur(racine) {
   }
 
   function dessinerCourbe() {
-    const ctx = toile.getContext("2d");
-    const L = toile.width;
-    const H = toile.height;
-    ctx.clearRect(0, 0, L, H);
+    const { ctx, L, H } = preparerToile(toile);
     const y = (c) => H / 2 - (Math.max(-50, Math.min(50, c)) / 50) * (H / 2 - 10);
     ctx.fillStyle = "rgba(46,139,87,0.15)";
     ctx.fillRect(0, y(10), L, y(-10) - y(10));
@@ -217,7 +214,7 @@ export function vueAccordeur(racine) {
     ctx.lineTo(L, H / 2);
     ctx.stroke();
     ctx.fillStyle = "#6b7080";
-    ctx.font = "14px sans-serif";
+    ctx.font = "600 13px -apple-system, sans-serif";
     ctx.fillText("+50", 4, 18);
     ctx.fillText("-50", 4, H - 6);
     const m = tenue?.mesures || [];
@@ -236,7 +233,7 @@ export function vueAccordeur(racine) {
     el("h3", { text: "Exercice : note tenue" }),
     el("p", { class: "aide", text: `Tiens une note ${DUREE_TENUE} secondes en gardant un souffle régulier. La courbe doit rester dans la bande verte.` }),
     el("div", { class: "ligne-outils" }, choixTenue,
-      el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerReference(+choixTenue.value) }),
+      el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerReference(+choixTenue.value) }),
       boutonTenue),
     toile,
     resultatTenue,

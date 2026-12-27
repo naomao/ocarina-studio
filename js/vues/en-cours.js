@@ -1,8 +1,8 @@
-import { el } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import * as journal from "../journal.js?v=32";
-import * as diff from "../difficulte.js?v=32";
-import * as chrono from "../chrono.js?v=32";
+import { el } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import * as journal from "../journal.js?v=33";
+import * as diff from "../difficulte.js?v=33";
+import * as chrono from "../chrono.js?v=33";
 
 // Accès rapide aux chansons « En cours », la plus récemment travaillée en premier.
 export function vueEnCours(racine) {
@@ -16,7 +16,7 @@ export function vueEnCours(racine) {
     const s = stats.get(c.id);
     const titre = stock.titreDepuisAbc(c.abc);
     return el("li", {}, el("a", { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
-      el("span", { class: "titre" }, titre, c.id === chronoActif ? el("span", { class: "badge statut-en-cours", text: "⏱ chrono lancé" }) : null),
+      el("span", { class: "titre" }, titre, c.id === chronoActif ? el("span", { class: "badge statut-en-cours", icone: "chrono", text: "chrono lancé" }) : null),
       el("span", { class: "etoiles", title: `Niveau ${diff.niveau(c)} sur 5`, text: diff.etoiles(diff.niveau(c)) }),
       el("span", { class: "derniere", text: s
         ? `Dernière fois : ${journal.texteJour(s.derniere).toLowerCase()} · ${journal.texteDuree(s.duree)} au total`

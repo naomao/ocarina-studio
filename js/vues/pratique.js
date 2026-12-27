@@ -1,11 +1,12 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, boutonConfirmation } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import * as journal from "../journal.js?v=32";
-import * as chrono from "../chrono.js?v=32";
-import * as enr from "../enregistrements.js?v=32";
-import * as diff from "../difficulte.js?v=32";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import * as journal from "../journal.js?v=33";
+import * as chrono from "../chrono.js?v=33";
+import * as enr from "../enregistrements.js?v=33";
+import { icone } from "../icones.js?v=33";
+import * as diff from "../difficulte.js?v=33";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {
@@ -37,7 +38,7 @@ export function barrePratique(chanson) {
     zoneNiveau.replaceChildren(
       el("span", { class: "etoiles", title: `Niveau ${diff.niveau(chanson)} sur 5`, text: diff.etoiles(diff.niveau(chanson)) }),
       el("label", { class: "case" }, "Niveau ", choix),
-      a.notions.length ? el("span", { class: "detail", text: `Travaille : ${a.notions.map((x) => x.nom).join(", ")}` }) : null,
+      ...(a.notions.length ? [el("span", { class: "detail", text: `Travaille : ${a.notions.map((x) => x.nom).join(", ")}` })] : []),
     );
   }
 
@@ -50,10 +51,11 @@ export function barrePratique(chanson) {
     zoneConseil.hidden = !r;
     if (!r) return;
     zoneConseil.replaceChildren(
-      "🎯 Chanson suivante conseillée : ",
+      icone("cible"),
+      "Chanson suivante conseillée : ",
       el("a", { href: `#/chanson/${encodeURIComponent(r.chanson.id)}`, text: stock.titreDepuisAbc(r.chanson.abc) }),
       el("span", { class: "etoiles", text: ` ${diff.etoiles(r.niveau)}` }),
-      r.nouvelles.length ? el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
+      ...(r.nouvelles.length ? [el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` })] : []),
     );
   }
 
@@ -130,7 +132,7 @@ export function barrePratique(chanson) {
         el("button", {
           type: "button",
           class: "principal",
-          text: "⏱ Commencer une séance",
+          icone: "chrono", text: "Commencer une séance",
           onclick: () => {
             chrono.demarrer(chanson.id);
             message.textContent = "";
@@ -177,7 +179,7 @@ export function barrePratique(chanson) {
         text: "Terminer la séance",
         onclick: () => demanderRessenti(chrono.terminer()),
       }),
-      el("button", { type: "button", class: "discret", text: "✏️ Corriger le temps", onclick: () => corrigerTemps() }),
+      el("button", { type: "button", class: "discret", icone: "crayon", text: "Corriger le temps", onclick: () => corrigerTemps() }),
     );
     zoneChrono.classList.toggle("en-pause", !e.depuis);
     if (e.depuis) minuteur = setInterval(() => (temps.textContent = journal.texteChrono(chrono.secondes())), 1000);
@@ -236,7 +238,7 @@ export function blocNotes(chanson) {
 export function blocEnregistrements(chanson) {
   const liste = el("ul", { class: "enregistrements" });
   const message = el("p", { class: "message", role: "status" });
-  const bouton = el("button", { type: "button", class: "enregistrer", text: "● Enregistrer" });
+  const bouton = el("button", { type: "button", class: "enregistrer", icone: "enregistrer", text: "Enregistrer" });
   const urls = [];
   let encours = null;
   let minuteur = null;
@@ -278,7 +280,7 @@ export function blocEnregistrements(chanson) {
       await encours.arreter();
       encours = null;
       bouton.disabled = false;
-      bouton.textContent = "● Enregistrer";
+      ecrire(bouton, "Enregistrer", "enregistrer");
       bouton.classList.remove("actif");
       message.textContent = "Enregistrement gardé.";
       afficher();
@@ -293,7 +295,7 @@ export function blocEnregistrements(chanson) {
     }
     message.textContent = "";
     bouton.classList.add("actif");
-    const maj = () => (bouton.textContent = `■ Arrêter (${journal.texteChrono((Date.now() - encours.debut) / 1000)})`);
+    const maj = () => (ecrire(bouton, `Arrêter (${journal.texteChrono((Date.now() - encours.debut) / 1000)})`, "arret"));
     maj();
     minuteur = setInterval(maj, 500);
   });

@@ -1,18 +1,22 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=32";
-import { vueAjouter } from "./vues/ajouter.js?v=32";
-import { vueChanson } from "./vues/chanson.js?v=32";
-import { vueDoigtes } from "./vues/doigtes.js?v=32";
-import { vueJournal } from "./vues/journal.js?v=32";
-import { vueAccordeur } from "./vues/accordeur.js?v=32";
-import { vueDoublons } from "./vues/doublons.js?v=32";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=32";
-import { vueEntrainement } from "./vues/entrainement.js?v=32";
-import { vueSouffle } from "./vues/souffle.js?v=32";
-import { vueReglages } from "./vues/reglages.js?v=32";
-import * as synchro from "./synchro.js?v=32";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=32";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=33";
+import { vueAjouter } from "./vues/ajouter.js?v=33";
+import { vueChanson } from "./vues/chanson.js?v=33";
+import { vueDoigtes } from "./vues/doigtes.js?v=33";
+import { vueJournal } from "./vues/journal.js?v=33";
+import { vueAccordeur } from "./vues/accordeur.js?v=33";
+import { vueDoublons } from "./vues/doublons.js?v=33";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=33";
+import { vueEntrainement } from "./vues/entrainement.js?v=33";
+import { vueSouffle } from "./vues/souffle.js?v=33";
+import { vueReglages } from "./vues/reglages.js?v=33";
+import * as synchro from "./synchro.js?v=33";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=33";
+
+import { ecrire } from "./outils.js?v=33";
+import { icone } from "./icones.js?v=33";
 
 const racine = document.querySelector("#contenu");
+const boutonPlus = document.querySelector(".bouton-plus");
 let nettoyer = () => {};
 
 function router() {
@@ -22,7 +26,10 @@ function router() {
   const [, page, param] = chemin.split("/");
   document.querySelectorAll(".entete nav a").forEach((a) => {
     const cible = a.getAttribute("href").replace(/^#\//, "");
-    a.classList.toggle("actif", cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)) || (cible === "lecons" && ["entrainement", "souffle"].includes(page)));
+    const actif = cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)) || (cible === "lecons" && ["entrainement", "souffle"].includes(page));
+    a.classList.toggle("actif", actif);
+    if (actif) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
   });
   if (page === "chanson" && param) nettoyer = vueChanson(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "dossier" && param) vueBibliotheque(racine, decodeURIComponent(param));
@@ -38,6 +45,7 @@ function router() {
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
   else vueBibliotheque(racine);
+  boutonPlus.classList.toggle("actif", !!document.querySelector("#menu-plus .actif"));
   majCompteur();
   window.scrollTo(0, 0);
 }
@@ -53,7 +61,35 @@ function majCompteur() {
 // Le statut se change sur la page d'une chanson : on remet le nombre à jour après chaque clic.
 document.addEventListener("click", () => setTimeout(majCompteur, 0));
 
-window.addEventListener("hashchange", router);
+// Sur téléphone, le menu est une barre en bas ; « Plus » ouvre les autres pages.
+document.querySelectorAll(".entete nav [data-icone]").forEach((e) => e.prepend(icone(e.dataset.icone)));
+const menuPlus = document.querySelector("#menu-plus");
+function ouvrirMenu(ouvert) {
+  menuPlus.classList.toggle("ouvert", ouvert);
+  boutonPlus.setAttribute("aria-expanded", String(ouvert));
+}
+boutonPlus.addEventListener("click", () => ouvrirMenu(!menuPlus.classList.contains("ouvert")));
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".bouton-plus")) ouvrirMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || !menuPlus.classList.contains("ouvert")) return;
+  ouvrirMenu(false);
+  boutonPlus.focus();
+});
+
+// Petite apparition en douceur, seulement quand on change de page.
+function animerEntree() {
+  racine.classList.remove("entree");
+  void racine.offsetWidth; // relance l'animation
+  racine.classList.add("entree");
+}
+racine.addEventListener("animationend", (e) => e.target === racine && racine.classList.remove("entree"));
+
+window.addEventListener("hashchange", () => {
+  router();
+  animerEntree();
+});
 router();
 
 // Synchro entre appareils : petit indicateur dans l'en-tête, et la page se met à jour
@@ -61,7 +97,9 @@ router();
 const indicateur = document.querySelector(".etat-synchro");
 window.addEventListener(synchro.EVENEMENT_ETAT, ({ detail }) => {
   indicateur.hidden = !synchro.active();
-  indicateur.textContent = { "en-cours": "☁️ synchro…", ok: "☁️ ✓", erreur: "☁️ ⚠️" }[detail.etat] || "";
+  const [texte, nomIcone] = { "en-cours": ["Synchro…", "actualiser"], ok: ["À jour", "coche"], erreur: ["Synchro en panne", "alerte"] }[detail.etat] || ["", ""];
+  ecrire(indicateur, texte, nomIcone);
+  indicateur.classList.toggle("panne", detail.etat === "erreur");
   indicateur.title = detail.etat === "erreur" ? detail.message : "Synchronisation";
 });
 window.addEventListener("ocarina-recu", () => {

@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import { rendreGlissable } from "../glisser.js?v=35";
-import { ligne } from "./ligne-chanson.js?v=35";
-import { defileCd } from "./defile-cd.js?v=35";
-import * as diff from "../difficulte.js?v=35";
+import { el } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import { rendreGlissable } from "../glisser.js?v=36";
+import { ligne } from "./ligne-chanson.js?v=36";
+import { defileCd } from "./defile-cd.js?v=36";
+import * as diff from "../difficulte.js?v=36";
 
 // Le dernier CD regardé, pour le retrouver au retour d'une chanson.
 const CLE_CD = "ocarina-studio.cd";
@@ -89,8 +89,7 @@ export function vueBibliotheque(racine, chemin = "") {
   const chansonsCd = el("ul", { class: "liste-chansons" });
   const contenuCd = el("div", { class: "contenu-cd" },
     el("div", { class: "tete-cd" }, nomCd, compteCd, tri),
-    chansonsCd,
-    el("p", { class: "astuce", text: "Pour ranger une chanson ailleurs, fais-la glisser sur un autre CD. Sur iPhone, appuie longtemps dessus avant de la glisser." }));
+    chansonsCd);
 
   function remplirCd() {
     const c = cats[actuel];

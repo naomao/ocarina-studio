@@ -1,7 +1,7 @@
-import { el, telecharger } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import * as journal from "../journal.js?v=35";
-import * as synchro from "../synchro.js?v=35";
+import { el, telecharger } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import * as journal from "../journal.js?v=36";
+import * as synchro from "../synchro.js?v=36";
 
 const LIEN_CLE = "https://github.com/settings/tokens/new?scopes=gist&description=Ocarina%20Studio";
 const FORMAT = new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" });

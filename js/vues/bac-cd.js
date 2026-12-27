@@ -1,6 +1,6 @@
 // Le bac à CD des chansons en cours : les boîtiers sont rangés l'un derrière l'autre, le titre sur le bandeau du haut.
 // On tire celui de devant vers le bas pour voir le suivant, vers le haut pour revenir ; le bac tourne en rond.
-import { el } from "../outils.js?v=35";
+import { el } from "../outils.js?v=36";
 
 // Nom de l'image et couleurs des deux lueurs du fond (elles teintent aussi le bandeau).
 const POCHETTES = {
@@ -49,11 +49,27 @@ function attribuer(ids) {
   return choix;
 }
 
+// Si l'image n'arrive pas (réseau coupé un instant), on réessaie ; en attendant, la version floue reste visible.
+function pochette(nom) {
+  const src = `images/pochettes/${nom}.webp`;
+  let essais = 0;
+  const img = el("img", { alt: "", width: 640, height: 640, draggable: "false" });
+  img.addEventListener("load", () => img.classList.add("chargee"));
+  img.addEventListener("error", () => {
+    if (essais >= 5) return;
+    essais++;
+    setTimeout(() => (img.src = `${src}?essai=${essais}`), 400 * 2 ** essais);
+  });
+  img.src = src;
+  return img;
+}
+
 const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
 const borner = (x, min, max) => Math.max(min, Math.min(max, x));
-const TIRER = 190; // pixels à parcourir pour passer un boîtier
-const DERRIERE = 3; // boîtiers visibles derrière celui de devant
+const TIRER = 190; // pixels à parcourir pour qu'un boîtier suive le doigt jusqu'au bout
+const ASSEZ = 0.22; // part du chemin qui suffit pour passer au suivant en lâchant
 const MARGE = 16; // pixels libres en haut, où le boîtier du fond apparaît en fondu
+const DERRIERE = 3; // boîtiers visibles derrière celui de devant
 
 // chansons : [{ id, titre, etat }] ; surChoix(index) quand un autre boîtier passe devant ; surOuvrir(index) quand on touche celui de devant.
 export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
@@ -73,12 +89,11 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
       type: "button", class: "boite-bac",
       onclick: () => {
         if (i === courant) return surOuvrir(i);
-        const ecart = modulo(i - courant);
-        allerA(Math.round(cible) + (ecart > n / 2 && ecart > DERRIERE ? ecart - n : ecart));
+        allerA(Math.round(cible) + modulo(i - modulo(Math.round(cible))));
       },
     },
       el("span", { class: "bande", style: `background-image: url(images/pochettes/${nom}-bande.webp)` }),
-      el("img", { src: `images/pochettes/${nom}.webp`, alt: "", width: 640, height: 640, draggable: "false" }),
+      pochette(nom),
       el("span", { class: "boitier" }),
       el("span", { class: `titre-bac${c.titre.length > 19 ? " long" : ""}` }, el("span", { text: c.titre }), el("small", { text: c.etat })),
       el("span", { class: "reflet" }));
@@ -92,15 +107,17 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
     const L = element.clientWidth;
     const H = element.clientHeight;
     if (!L || !H) return;
-    const pas = borner(H * 0.1, 38, 64);
+    const pas = borner(H * 0.1, 36, 64);
     const bandeau = pas - 5;
     const rangs = Math.min(n - 1, DERRIERE);
-    const etroit = L < 600; // sur téléphone, le bas du boîtier de devant peut dépasser un peu
-    const largeur = Math.min(L * 0.76, ((H - DERRIERE * pas - bandeau - MARGE * 2) / 0.925) * (etroit ? 1.15 : 1), 400);
-    const hauteur = bandeau + largeur * 0.925;
-    taille = { pas, haut: Math.max(MARGE, (H - hauteur - rangs * pas) / 2) + rangs * pas, chute: H * 0.72 };
+    const largeur = Math.min(L * 0.7, 400);
+    // La pochette est carrée si la place le permet ; sinon on la rogne, pour que le boîtier de devant reste entier.
+    const pochetteH = Math.min(largeur * 0.905, H - MARGE * 2 - rangs * pas - bandeau - largeur * 0.02);
+    const hauteur = bandeau + pochetteH + largeur * 0.02;
+    taille = { pas, haut: (H - hauteur - rangs * pas) / 2 + rangs * pas, chute: H * 0.72 };
     element.style.setProperty("--largeur", `${largeur.toFixed(1)}px`);
     element.style.setProperty("--bandeau", `${bandeau.toFixed(1)}px`);
+    element.style.setProperty("--image", `${pochetteH.toFixed(1)}px`);
     element.classList.toggle("petit", largeur < 215); // le titre prend toute la place
     placer();
   }
@@ -175,16 +192,20 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
   // Le doigt (ou la souris) déplace directement les boîtiers : pas de défilement natif, qui se bloquait parfois sur iPhone.
   let geste = null;
   let glisse = false; // vrai juste après un glissement : le clic qui suit n'ouvre rien
+  // Un geste passe un seul boîtier, même s'il est rapide ou très long.
   function fin(e) {
     if (!geste || e.pointerId !== geste.id) return;
-    const { origine, vitesse, bouge, temps } = geste;
+    const { base, vitesse, bouge, temps } = geste;
     geste = null;
     if (!bouge) {
-      if (position !== Math.round(position)) allerA(Math.round(position));
+      if (position !== base) allerA(base);
       return;
     }
-    const elan = e.type === "pointercancel" || e.timeStamp - temps > 80 ? 0 : vitesse * 170;
-    allerA(borner(Math.round(position + elan), Math.floor(origine) - 2, Math.ceil(origine) + 2));
+    const lance = e.type !== "pointercancel" && e.timeStamp - temps < 80 ? vitesse : 0; // pixels par ms
+    const ecart = position - base;
+    let sens = Math.abs(ecart) > ASSEZ ? Math.sign(ecart) : 0;
+    if (Math.abs(lance) > 0.3) sens = Math.sign(lance) === Math.sign(ecart) ? Math.sign(lance) : 0;
+    allerA(base + sens);
     setTimeout(() => (glisse = false), 0);
   }
   if (n > 1) {
@@ -192,7 +213,7 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
       if (geste || e.button > 0) return;
       glisse = false;
       arreter(); // attrape le bac au vol
-      geste = { id: e.pointerId, y: e.clientY, x: e.clientX, dernier: e.clientY, temps: e.timeStamp, origine: position, vitesse: 0, bouge: false };
+      geste = { id: e.pointerId, y: e.clientY, x: e.clientX, dernier: e.clientY, temps: e.timeStamp, origine: position, base: Math.round(cible), vitesse: 0, bouge: false };
     });
     element.addEventListener("pointermove", (e) => {
       if (!geste || e.pointerId !== geste.id) return;
@@ -204,10 +225,10 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
         element.setPointerCapture(e.pointerId);
       }
       const dt = e.timeStamp - geste.temps;
-      if (dt > 0) geste.vitesse = 0.6 * ((e.clientY - geste.dernier) / TIRER / dt) + 0.4 * geste.vitesse;
+      if (dt > 0) geste.vitesse = 0.6 * ((e.clientY - geste.dernier) / dt) + 0.4 * geste.vitesse;
       geste.dernier = e.clientY;
       geste.temps = e.timeStamp;
-      position = geste.origine + (e.clientY - geste.y) / TIRER;
+      position = borner(geste.origine + (e.clientY - geste.y) / TIRER, geste.base - 1, geste.base + 1);
       placer();
     });
     element.addEventListener("pointerup", fin);
@@ -227,18 +248,33 @@ export function bacCd(chansons, { depart = 0, surChoix, surOuvrir }) {
     });
   }
 
-  // Molette et pavé tactile du Mac.
+  // Molette et pavé tactile du Mac : un mouvement, un boîtier. L'élan du pavé est ignoré
+  // jusqu'à une pause ou un nouveau mouvement, reconnu parce qu'il repart plus fort.
   let repos = 0;
+  let cumul = 0;
+  let passe = false;
+  let force = 0;
   if (n > 1) {
     element.addEventListener("wheel", (e) => {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
-      arreter();
-      position += borner(e.deltaMode ? e.deltaY * 30 : e.deltaY, -90, 90) / 260;
-      cible = position;
-      placer();
+      const dy = e.deltaMode ? e.deltaY * 30 : e.deltaY;
+      if (passe && Math.abs(dy) > 15 && Math.abs(dy) > force * 1.6) {
+        passe = false;
+        cumul = 0;
+      }
+      force = Math.abs(dy);
+      cumul += dy;
+      if (!passe && Math.abs(cumul) > 30) {
+        passe = true;
+        avancerDe(Math.sign(cumul));
+      }
       clearTimeout(repos);
-      repos = setTimeout(() => allerA(Math.round(position)), 110);
+      repos = setTimeout(() => {
+        passe = false;
+        cumul = 0;
+        force = 0;
+      }, 200);
     }, { passive: false });
   }
 

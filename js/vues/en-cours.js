@@ -1,10 +1,10 @@
-import { el } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import * as journal from "../journal.js?v=35";
-import * as diff from "../difficulte.js?v=35";
-import { ligne } from "./ligne-chanson.js?v=35";
-import { bacCd } from "./bac-cd.js?v=35";
-import * as chrono from "../chrono.js?v=35";
+import { el } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import * as journal from "../journal.js?v=36";
+import * as diff from "../difficulte.js?v=36";
+import { ligne } from "./ligne-chanson.js?v=36";
+import { bacCd } from "./bac-cd.js?v=36";
+import * as chrono from "../chrono.js?v=36";
 
 let derniere = ""; // la chanson laissée devant, pour la retrouver en revenant sur la page
 
@@ -19,7 +19,7 @@ export function vueEnCours(racine) {
   if (!enCours.length) {
     racine.replaceChildren(
       el("h2", { text: "Chansons en cours" }),
-      el("p", { class: "vide", text: "Aucune chanson en cours pour l'instant. Ouvre une chanson et appuie sur « En cours », ou lance le chrono : elle apparaîtra ici." }),
+      el("p", { class: "vide", text: "Aucune chanson en cours pour l'instant. Choisis « En cours » sur la page d'une chanson pour la retrouver ici." }),
     );
     return null;
   }
@@ -68,10 +68,8 @@ export function vueEnCours(racine) {
     el("h2", { text: "Chansons en cours" }),
     bac.element,
     el("div", { class: "cote-bac" }, fiche, fleches),
-    el("div", { class: "suite-bac" },
-      enCours.length > 1 && el("details", {}, el("summary", { text: "Voir la liste" }),
-        el("ul", { class: "liste-chansons" }, enCours.map((c) => el("li", {}, ligne(c, detail(c), etat(c)))))),
-      el("p", { class: "aide-en-cours", text: "Astuce : quand tu maîtrises une chanson, passe-la en « Maîtrisée » dans sa page, elle quittera ce bac." })),
+    enCours.length > 1 && el("details", { class: "suite-bac" }, el("summary", { text: "Voir la liste" }),
+      el("ul", { class: "liste-chansons" }, enCours.map((c) => el("li", {}, ligne(c, detail(c), etat(c)))))),
   ));
   return bac.nettoyer;
 }

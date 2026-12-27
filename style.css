@@ -318,14 +318,14 @@ button.cd, button.cd:hover, button.cd:active { position: absolute; inset: 0; min
 /* « En cours » : un bac à CD, les boîtiers l'un derrière l'autre (js/vues/bac-cd.js place chacun). */
 .page-en-cours > h2 { font-size: 1.35rem; margin-bottom: 0; }
 .bac-cd {
-  position: relative; height: clamp(300px, 100svh - 16.4rem, 600px); margin-inline: calc(50% - 50vw); overflow: hidden;
+  position: relative; height: clamp(300px, 100svh - 16.4rem, 620px); margin-inline: calc(50% - 50vw); overflow: hidden;
   touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab;
   /* Le boîtier qui tombe s'efface en bas au lieu d'être coupé. */
-  -webkit-mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 2rem), #0000); mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 2rem), #0000);
+  -webkit-mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 0.9rem), #0000); mask-image: linear-gradient(#0000, #000 0.9rem calc(100% - 0.9rem), #0000);
 }
 .bac-cd:active { cursor: grabbing; }
 button.boite-bac, button.boite-bac:hover, button.boite-bac:active {
-  position: absolute; left: 50%; top: 0; display: block; width: var(--largeur); height: calc(var(--bandeau) + var(--largeur) * 0.925); min-height: 0; max-width: none;
+  position: absolute; left: 50%; top: 0; display: block; width: var(--largeur); height: calc(var(--bandeau) + var(--image) + var(--largeur) * 0.02); min-height: 0; max-width: none;
   padding: 0; border: 0; border-radius: 6px; background: oklch(0.2 0.01 155); color: #fff; overflow: hidden; cursor: inherit;
   transform-origin: 50% 0; transition: none; will-change: transform; box-shadow: 0 -8px 26px oklch(0.06 0.01 155 / 0.6);
 }
@@ -334,11 +334,12 @@ button.boite-bac, button.boite-bac:hover, button.boite-bac:active {
   content: ""; position: absolute; inset: 0; opacity: 0.5;
   background: linear-gradient(95deg, color-mix(in oklch, var(--teinte-1), #000 20%), color-mix(in oklch, var(--teinte-2), #000 20%));
 }
-.boite-bac img { position: absolute; left: 7.5%; top: var(--bandeau); width: 90.5%; height: auto; -webkit-user-drag: none; }
+.boite-bac img { position: absolute; left: 7.5%; top: var(--bandeau); width: 90.5%; height: var(--image); object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity 0.3s; -webkit-user-drag: none; }
+.boite-bac img.chargee { opacity: 1; }
 .boite-bac .boitier { box-shadow: inset 0 0 0 1.5px #ffffff80, inset 0 10px 10px -8px #ffffff80, inset 0 0 22px #ffffff18; }
 .titre-bac {
   position: absolute; left: 10%; right: 5%; top: 0; height: var(--bandeau); display: flex; align-items: center; justify-content: space-between; gap: 0.7rem;
-  font-size: calc(var(--bandeau) * 0.43); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-align: left; text-shadow: 0 1px 5px #000a;
+  font-size: clamp(1rem, var(--bandeau) * 0.43, 1.6rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; text-align: left; text-shadow: 0 1px 5px #000a;
 }
 .titre-bac > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .titre-bac.long > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; font-size: 0.8em; line-height: 1.12; }
@@ -386,7 +387,6 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .cible-survolee { outline: 3px solid var(--accent); outline-offset: 3px; }
 .cd.cible-survolee { outline: none; }
 .cd.cible-survolee .disque { outline: 4px solid var(--accent); outline-offset: 4px; }
-.astuce, .aide-en-cours { color: var(--doux); font-size: 0.92rem; font-weight: 500; line-height: 1.5; max-width: 68ch; margin-top: 1rem; }
 
 /* Page chanson */
 .commandes, .boucle, .ligne-outils, .actions, .boutons-carte { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
@@ -699,7 +699,6 @@ button.ecouter { color: var(--accent-fonce); }
 .notes-saisies .puce.modifiable:hover { border-color: var(--accent); }
 .notes-saisies .puce.choisie { outline: 3px solid var(--accent); }
 .barre-selection { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0.5rem 0; }
-.barre-selection .aide { margin: 0; }
 .apercu { background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; margin: 0.6rem 0; }
 .apercu:empty { display: none; }
 .apercu > .aide { padding: 0 0.6rem; }

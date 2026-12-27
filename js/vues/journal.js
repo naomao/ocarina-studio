@@ -1,10 +1,10 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import * as journal from "../journal.js?v=35";
-import * as chrono from "../chrono.js?v=35";
-import { icone } from "../icones.js?v=35";
-import * as diff from "../difficulte.js?v=35";
+import { el, boutonConfirmation } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import * as journal from "../journal.js?v=36";
+import * as chrono from "../chrono.js?v=36";
+import { icone } from "../icones.js?v=36";
+import * as diff from "../difficulte.js?v=36";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 
@@ -107,7 +107,6 @@ export function vueJournal(racine) {
     const msg = el("span", { class: "message", role: "status" });
     return el("details", { class: "bloc" },
       el("summary", { text: "Ajouter une séance à la main" }),
-      el("p", { class: "aide", text: "Pour une séance jouée sans le chronomètre." }),
       el("div", { class: "formulaire-seance" },
         choixChanson, date, el("label", { class: "case" }, minutes, " min"), ressenti,
         el("button", {

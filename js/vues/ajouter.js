@@ -1,7 +1,7 @@
-import { el } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import { champDossier } from "./dossier.js?v=35";
-import { editeurClavier } from "./clavier.js?v=35";
+import { el } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import { champDossier } from "./dossier.js?v=36";
+import { editeurClavier } from "./clavier.js?v=36";
 
 export function vueAjouter(racine) {
   const titre = el("input", { type: "text", placeholder: "Titre (si l'ABC n'en a pas)", class: "champ" });
@@ -83,7 +83,7 @@ export function vueAjouter(racine) {
   }
 
   partieAbc.append(
-    el("p", { class: "aide", text: "Colle une partition ABC, ou choisis un fichier .abc. L'aperçu s'affiche en dessous : écoute-la ensuite sur sa page pour vérifier." }),
+    el("p", { class: "aide", text: "Colle une partition ABC." }),
     zone,
     el("label", { class: "aide" }, "Ou un fichier : ", fichier),
     apercu,

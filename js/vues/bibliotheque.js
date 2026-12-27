@@ -102,7 +102,9 @@ export function vueBibliotheque(racine, chemin = "") {
 
   function memoriser() {
     sessionStorage.setItem(CLE_CD, cats[actuel].chemin);
-    history.replaceState(null, "", lienDossier(cats[actuel].chemin));
+    try {
+      history.replaceState(null, "", lienDossier(cats[actuel].chemin));
+    } catch {} // Safari refuse au-delà de 100 changements d'adresse en 30 secondes
   }
 
   function choisir(i) {

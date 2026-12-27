@@ -1,6 +1,6 @@
 // Les CD de la bibliothèque : un disque par dossier, qui défile au doigt, au clavier ou avec les flèches.
 // Au milieu, le disque est sorti et posé à plat ; sur les côtés, chacun reste dans son boîtier.
-import { el } from "../outils.js?v=33";
+import { el } from "../outils.js?v=34";
 
 // Nom de l'image et couleurs des deux lueurs du fond.
 const DISQUES = {
@@ -47,10 +47,11 @@ function attribuer(categories) {
 const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
 const doux = (x) => x * x * (3 - 2 * x);
 
-// categories : [{ nom, chemin, chansons }] ; surChoix(index) est appelé quand un autre CD arrive au milieu.
+// categories : [{ nom, chemin, chansons }] ; surChoix(index) est appelé une fois le défilement fini, si le CD du milieu a changé.
 export function defileCd(categories, { depart = 0, surChoix }) {
   const images = attribuer(categories);
-  let courant = depart;
+  let courant = depart; // le CD le plus proche du milieu, pendant le défilement
+  let choisi = depart; // le dernier annoncé par surChoix
   let pas = 150;
   let mesures = {};
 
@@ -84,8 +85,10 @@ export function defileCd(categories, { depart = 0, surChoix }) {
     if (e.target.classList.contains("cd")) places[i].bouton.focus({ preventScroll: true });
   });
 
+  let largeur = 0;
   function mesurer() {
-    if (!piste.clientWidth) return;
+    if (!piste.clientWidth || piste.clientWidth === largeur) return;
+    largeur = piste.clientWidth;
     const s = getComputedStyle(element);
     const nombre = (nom) => parseFloat(s.getPropertyValue(nom));
     mesures = { disque: nombre("--disque"), boite: nombre("--boite"), ecart: nombre("--ecart"), suite: nombre("--suite") };
@@ -117,7 +120,6 @@ export function defileCd(categories, { depart = 0, surChoix }) {
     if (i !== courant) {
       courant = i;
       marquer();
-      surChoix(i);
     }
   }
 
@@ -130,8 +132,44 @@ export function defileCd(categories, { depart = 0, surChoix }) {
     document.documentElement.style.setProperty("--lueur-2", deux);
   }
 
+  // Safari arrête parfois l'élan entre deux CD, surtout si la page change pendant le défilement.
+  // On attend donc la fin pour changer la liste, et on recentre le CD s'il n'est pas au milieu.
+  const REPOS = 140; // ms sans mouvement
+  let doigt = false;
+  let essais = 0;
+  let minuteur = 0;
+  function attendreRepos() {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(auRepos, REPOS);
+  }
+  function auRepos() {
+    if (doigt || !element.isConnected) return;
+    if (Math.abs(piste.scrollLeft - courant * pas) > 1.5 && essais < 3) {
+      essais++;
+      allerA(courant, essais === 1); // en douceur, puis d'un coup si Safari n'a pas suivi
+      attendreRepos();
+      return;
+    }
+    essais = 0;
+    placer();
+    if (courant === choisi) return;
+    choisi = courant;
+    surChoix(courant);
+  }
+  piste.addEventListener("touchstart", () => {
+    doigt = true;
+    essais = 0;
+  }, { passive: true });
+  for (const fin of ["touchend", "touchcancel"]) {
+    piste.addEventListener(fin, (e) => {
+      doigt = e.touches.length > 0;
+      attendreRepos();
+    }, { passive: true });
+  }
+
   let prevu = 0;
   piste.addEventListener("scroll", () => {
+    attendreRepos();
     prevu ||= requestAnimationFrame(() => {
       prevu = 0;
       placer();
@@ -141,5 +179,8 @@ export function defileCd(categories, { depart = 0, surChoix }) {
   veille.observe(piste);
   marquer();
 
-  return { element, nettoyer: () => veille.disconnect() };
+  return { element, nettoyer: () => {
+    veille.disconnect();
+    clearTimeout(minuteur);
+  } };
 }

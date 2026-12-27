@@ -1,4 +1,4 @@
-import { icone } from "./icones.js?v=33";
+import { icone } from "./icones.js?v=34";
 
 // Petits outils pour construire les pages sans HTML brut (tout le texte passe par textContent).
 export function el(tag, attrs = {}, ...enfants) {

@@ -1,16 +1,16 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el, ecrire } from "../outils.js?v=33";
-import { LECONS, trouverLecon } from "../lecons.js?v=33";
-import { icone } from "../icones.js?v=33";
-import * as progres from "../progres-lecons.js?v=33";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=33";
-import { dessinOcarina } from "../dessin.js?v=33";
-import { creerVerificateur } from "../verif.js?v=33";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=33";
-import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=33";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=33";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=33";
-import { ecouterMicro } from "../hauteur.js?v=33";
+import { el, ecrire } from "../outils.js?v=34";
+import { LECONS, trouverLecon } from "../lecons.js?v=34";
+import { icone } from "../icones.js?v=34";
+import * as progres from "../progres-lecons.js?v=34";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=34";
+import { dessinOcarina } from "../dessin.js?v=34";
+import { creerVerificateur } from "../verif.js?v=34";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=34";
+import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=34";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=34";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=34";
+import { ecouterMicro } from "../hauteur.js?v=34";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;

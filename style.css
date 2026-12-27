@@ -11,6 +11,7 @@
   --carte: oklch(0.213 0.008 140);
   --haut: oklch(0.262 0.01 120);
   --creux: oklch(0.94 0.03 85 / 0.08);
+  --survol: oklch(0.31 0.014 110);
   --encre: oklch(0.944 0.021 85);
   --doux: oklch(0.79 0.024 85);
   --accent: oklch(0.803 0.143 66);
@@ -53,6 +54,8 @@
 .feuille, .touche, .apercu, .carte .ocarina, .tenue-corps .ocarina, .acc-dessin .ocarina {
   --papier: oklch(0.988 0.007 85);
   --carte: var(--papier);
+  --haut: oklch(0.955 0.012 85);
+  --survol: oklch(0.915 0.025 85);
   --creux: oklch(0.94 0.015 85);
   --encre: oklch(0.2609 0.0238 267.1);
   --doux: oklch(0.47 0.025 90);
@@ -65,6 +68,7 @@
   --ko: oklch(0.5433 0.174 29.7);
   --ko-clair: oklch(0.955 0.022 25);
   --trait: oklch(0.35 0.03 85 / 0.16);
+  --trait-fort: oklch(0.35 0.03 85 / 0.24);
   color: var(--encre);
   background-color: var(--papier);
   color-scheme: light;
@@ -177,7 +181,7 @@ button, .bouton {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
   transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s var(--glisse);
 }
-button:hover, .bouton:hover { background-color: oklch(0.31 0.014 110); color: var(--encre); }
+button:hover, .bouton:hover { background-color: var(--survol); color: var(--encre); }
 button:active, .bouton:active { transform: scale(0.97); }
 button.principal, .bouton.principal { background-color: var(--accent); color: var(--sur-accent); border-color: transparent; font-weight: 600; }
 button.principal:hover, .bouton.principal:hover { background-color: var(--accent-fonce); color: var(--sur-accent); }
@@ -338,30 +342,49 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .astuce, .aide-en-cours { color: var(--doux); font-size: 0.92rem; font-weight: 500; line-height: 1.5; max-width: 68ch; margin-top: 1rem; }
 
 /* Page chanson */
-.commandes, .options-ecoute, .boucle, .outils-chanson, .ligne-outils, .actions, .boutons-carte { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.commandes, .boucle, .ligne-outils, .actions, .boutons-carte { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 .commandes { margin: 0.6rem 0; }
-.options-ecoute, .boucle, .outils-chanson { margin: 0.5rem 0; }
-.options-ecoute { gap: 0.5rem 1rem; }
+.boucle { margin: 0.5rem 0; }
 .page-chanson .compositeur { display: flex; flex-wrap: wrap; gap: 0 0.8rem; }
-/* La barre d'écoute reste sous la main, posée au-dessus de la page (arrondi 17 = 11 + marge 6). */
-.page-chanson > .commandes { position: sticky; top: 4rem; z-index: 5; margin: 0.6rem 0 0.6rem -6px; padding: 6px; width: fit-content; background: var(--carte); border: 1px solid var(--trait); border-radius: 17px; box-shadow: var(--ombre-haute); }
+/* Une rangée de quatre boutons, collée en haut pendant qu'on lit la partition. */
+.page-chanson > .commandes {
+  position: sticky; top: 4rem; z-index: 5; gap: 4px; margin: 0.9rem 0; padding: 5px; width: fit-content; box-sizing: border-box;
+  background: var(--carte); border: 1px solid var(--trait); border-radius: 17px; box-shadow: var(--ombre);
+}
+.page-chanson > .commandes button { border-radius: 12px; }
+.page-chanson > .commandes button:not(.principal) { background-color: transparent; border-color: transparent; }
+.page-chanson > .commandes button:not(.principal):hover { background-color: var(--creux); }
+.page-chanson > .commandes button[aria-expanded="true"] { background-color: var(--accent-clair); color: var(--accent-fonce); }
+.panneau { animation: entree 0.26s var(--glisse); }
+.panneau > * { margin: 0.2rem 0 0.8rem; }
+.panneau h3, .reglages-ecoute h3 { margin: 0 0 0.6rem; font-size: 1.05rem; }
+.reglages-ecoute { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.4rem 2rem; padding-block: 1.1rem; }
+.reglages-ecoute .case { margin-top: 0.6rem; }
+.reglages-ecoute .boucle, .reglages-ecoute .boucle .case { margin: 0; }
+.tete-feuille { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; font-family: "Host Grotesk", var(--police-systeme); font-weight: 500; }
+.tete-feuille > button { margin-left: auto; flex: none; }
+.choix-style { flex: 0 1 auto; min-width: 0; }
+.quitter-pupitre { display: none; }
 .temoins { display: inline-flex; gap: 0.35rem; }
 .temoin { width: 14px; height: 14px; border-radius: 50%; background: var(--trait-fort); }
 .temoin.actif { background: var(--accent); }
 .boucle .num-mesure { width: 3.8rem; }
 .boucle .detail { flex-basis: 100%; }
-@media (max-width: 900px) { .page-chanson > .commandes { top: 0.5rem; } }
+@media (max-width: 900px) { .page-chanson > .commandes { top: max(0.5rem, env(safe-area-inset-top)); } }
 @media (max-width: 600px) {
-  .page-chanson > .onglets { display: grid; grid-template-columns: repeat(3, 1fr); width: auto; }
+  .page-chanson > .commandes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: auto; margin-inline: -0.65rem; border-radius: 20px; }
+  .page-chanson > .commandes button { flex-direction: column; gap: 0.2rem; min-height: 3.6rem; padding: 0.4rem 0; border-radius: 15px; font-size: 0.86rem; font-weight: 600; }
+  .page-chanson > .commandes .icone { width: 1.45rem; height: 1.45rem; }
   .statuts { width: auto; }
   .statut { padding-inline: 0.5rem; }
-  .outils-chanson > * { flex: 1 1 auto; }
 }
 
 /* Partition : ces règles donnent l'aspect des notes et des dessins.
    La feuille déborde d'autant que sa marge : la musique garde exactement la largeur de la page. */
 .feuille { margin: 0.8rem -1rem 1rem; padding: 1rem; border-radius: var(--rayon); font-family: var(--police-systeme); font-weight: 400; }
-@media (max-width: 900px) { .page-chanson .feuille { border-radius: 0; } }
+/* La feuille est posée sur le fond : coins ronds, ombre, et un peu de la lueur du CD autour. */
+.page-chanson .feuille { box-shadow: 0 18px 50px oklch(0.08 0.01 155 / 0.6), 0 0 90px -12px color-mix(in oklch, var(--lueur-1) 40%, transparent); }
+@media (max-width: 600px) { .page-chanson .feuille { margin-inline: -0.65rem; padding: 0.65rem 0.65rem 1rem; } }
 .portee { background: var(--carte); border-radius: 12px; padding: 0.4rem; margin-bottom: 0.8rem; box-sizing: border-box; }
 .portee .abcjs-note.joue, .portee .abcjs-rest.joue { fill: var(--lecture); }
 .grille { display: flex; flex-wrap: wrap; gap: 0.6rem 0; }
@@ -637,14 +660,13 @@ button.ecouter { color: var(--accent-fonce); }
 .apercu .abcjs-note, .apercu .abcjs-rest { cursor: pointer; }
 
 /* Mode pupitre */
-.mode-pupitre .entete, .mode-pupitre .hors-pupitre, .mode-pupitre .boucle, .mode-pupitre .infos,
-.mode-pupitre .outils-chanson > :not(.bouton-pupitre), .mode-pupitre .page-chanson .compositeur { display: none !important; }
+.mode-pupitre .entete, .mode-pupitre .hors-pupitre, .mode-pupitre .infos, .mode-pupitre .panneau:not(.panneau-karaoke),
+.mode-pupitre .commandes > :nth-child(n + 3), .mode-pupitre .tete-feuille > button, .mode-pupitre .page-chanson .compositeur { display: none !important; }
 .mode-pupitre main { max-width: none; padding-top: 0.5rem; padding-bottom: 1rem; }
 .mode-pupitre .page-chanson h2 { margin: 0.2rem 0; padding-right: 13rem; }
-.mode-pupitre .page-chanson > .commandes { position: static; float: left; margin-right: 1rem; }
-.mode-pupitre .options-ecoute { padding: 0.5rem 0; margin: 0; }
-.mode-pupitre .karaoke { clear: both; }
-.mode-pupitre .outils-chanson { position: fixed; top: max(0.6rem, env(safe-area-inset-top)); right: max(0.8rem, env(safe-area-inset-right)); z-index: 10; margin: 0; }
+.mode-pupitre .page-chanson > .commandes { position: static; display: flex; width: fit-content; margin: 0.4rem 0; }
+.mode-pupitre .page-chanson > .commandes button { flex-direction: row; min-height: 2.75rem; padding: 0.5rem 0.9rem; }
+.mode-pupitre .quitter-pupitre { display: inline-flex; position: fixed; top: max(0.6rem, env(safe-area-inset-top)); right: max(0.8rem, env(safe-area-inset-right)); z-index: 10; margin: 0; }
 .mode-pupitre .grille { font-size: 1.3rem; gap: 1rem 0; }
 .mode-pupitre .note .nom.petit { font-size: 1.3rem; }
 .mode-pupitre .style-combine .stl-note { font-size: 1.5rem; }
@@ -678,10 +700,10 @@ button.ecouter { color: var(--accent-fonce); }
 .impression { display: none; }
 
 @media print {
-  .entete, .hors-pupitre, .boucle, .options-ecoute, .karaoke, .outils-chanson, .commandes, .onglets, .alerte, .infos, .edition, button { display: none !important; }
+  .entete, .hors-pupitre, .panneau, .commandes, .tete-feuille, .alerte, .infos, .edition, button { display: none !important; }
   :root, body { background: #fff; color: #1f2430; color-scheme: light; }
   .lueurs { display: none; }
-  .feuille { margin: 0; padding: 0; background: none; }
+  .feuille, .page-chanson .feuille { margin: 0; padding: 0; background: none; box-shadow: none; }
   .en-pleine-page > :not(.pleine-page), .pleine-page > :not(.impression) { display: none !important; }
   .pleine-page { position: static; background: none; animation: none; }
   .pleine-page .impression { display: block; }
@@ -694,7 +716,7 @@ button.ecouter { color: var(--accent-fonce); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  main.entree, details[open] > :not(summary), .contenu-cd.change .nom-cd, .contenu-cd.change .liste-chansons, .pleine-page { animation: none; }
+  main.entree, details[open] > :not(summary), .panneau, .contenu-cd.change .nom-cd, .contenu-cd.change .liste-chansons, .pleine-page { animation: none; }
   button, .bouton, summary::after, .ligne-chanson, .carte-lecon, .lueurs, .lueurs i, #menu-plus, .barre-progres span { transition: none; }
   button:active, .bouton:active { transform: none; }
 }

@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=33";
-import * as stock from "../stockage.js?v=33";
-import { rendreGlissable } from "../glisser.js?v=33";
-import { ligne } from "./ligne-chanson.js?v=33";
-import { defileCd } from "./defile-cd.js?v=33";
-import * as diff from "../difficulte.js?v=33";
+import { el } from "../outils.js?v=34";
+import * as stock from "../stockage.js?v=34";
+import { rendreGlissable } from "../glisser.js?v=34";
+import { ligne } from "./ligne-chanson.js?v=34";
+import { defileCd } from "./defile-cd.js?v=34";
+import * as diff from "../difficulte.js?v=34";
 
 // Le dernier CD regardé, pour le retrouver au retour d'une chanson.
 const CLE_CD = "ocarina-studio.cd";
@@ -102,7 +102,9 @@ export function vueBibliotheque(racine, chemin = "") {
 
   function memoriser() {
     sessionStorage.setItem(CLE_CD, cats[actuel].chemin);
-    history.replaceState(null, "", lienDossier(cats[actuel].chemin));
+    try {
+      history.replaceState(null, "", lienDossier(cats[actuel].chemin));
+    } catch {} // Safari refuse au-delà de 100 changements d'adresse en 30 secondes
   }
 
   function choisir(i) {

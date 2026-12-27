@@ -16,8 +16,9 @@ const DISQUES = {
 // Quelques dossiers ont un disque dessiné pour eux.
 const RESERVES = [
   { motif: /ocarina/i, image: "ocarina", lueurs: ["oklch(0.6 0.17 45)", "oklch(0.52 0.08 175)"] },
-  { motif: /^musique$/i, image: "note", lueurs: ["oklch(0.6 0.17 40)", "oklch(0.5 0.14 260)"] },
-  { motif: /^réactions?$/i, image: "sourire", lueurs: ["oklch(0.62 0.11 195)", "oklch(0.48 0.15 258)"] },
+  { motif: /^musique$/i, image: "dore", lueurs: ["oklch(0.62 0.11 80)", "oklch(0.45 0.07 125)"] },
+  { motif: /^réactions?$/i, image: "halo", lueurs: ["oklch(0.58 0.17 5)", "oklch(0.55 0.09 180)"] },
+  { motif: /^films?$/i, image: "lave", lueurs: ["oklch(0.52 0.15 258)", "oklch(0.55 0.15 42)"] },
 ];
 const SANS_DOSSIER = ["oklch(0.55 0.03 170)", "oklch(0.55 0.05 60)"];
 

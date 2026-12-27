@@ -53,22 +53,6 @@ def cretes():
         w=np.exp(-((Y-l)/.0055)**2)[...,None];im=im*(1-w)+cm(np.full((1,1),i/25),["#CCD386","#EF9645","#E34526"])[0,0]*w
     return im
 def irise():return cm(.5+.5*np.cos(2*(A-.55)+.5*np.sin(R*3)),["#3c4340","#7f8781","#d9ddd6"])
-def chaleur(m,cols,seed,larg,flou=7,remous=30):
-    # carte de chaleur autour d'une forme : la couleur suit la distance au bord
-    d=DT(m)-DT(~m);d=G(d.astype('f4'),flou)+(bruit(seed,60)-.5)*remous;return cm(.5+d/larg,cols)
-def forme(dessin,angle=0):
-    im=Image.new('L',(S,S));dessin(ImageDraw.Draw(im),S/880);return np.asarray(im.rotate(angle,center=(S/2,S/2),resample=Image.BICUBIC))>127
-def note():
-    def f(q,k):
-        for x,y in((275,640),(590,570)):
-            e=Image.new('L',(S,S));ImageDraw.Draw(e).ellipse([k*(x-112),k*(y-80),k*(x+112),k*(y+80)],fill=255);q.bitmap((0,0),e.rotate(20,center=(k*x,k*y)),fill=255)
-        q.polygon([(k*a,k*b) for a,b in((318,250),(696,166),(696,300),(318,384))],fill=255);q.rectangle([k*318,k*300,k*384,k*640],fill=255);q.rectangle([k*633,k*220,k*699,k*570],fill=255)
-    return chaleur(forme(f),["#f1ead6","#efe6cf","#bcd0ea","#3f6fe0","#5a4fb0","#e2452a","#f79a3c","#fbe0a0","#fff6df"],101,190)
-def sourire():
-    def f(q,k):
-        for x in(300,580):q.ellipse([k*(x-58),k*175,k*(x+58),k*345],fill=255)
-        q.arc([k*170,k*150,k*710,k*720],18,162,fill=255,width=int(k*92))
-    return chaleur(forme(f,-8),["#0b1a3a","#12327e","#1f6fd6","#3fc0c4","#b8e07a","#fbd34a","#f5762b","#d92d22"],111,205)
 def disque(im,nom,ang=.6,force=.5):
     g=np.random.default_rng(1).normal(0,.045,(S,S,1));im=np.clip(im+g,0,1)
     # reflets de diffraction : des éventails dont la couleur change avec le rayon
@@ -86,7 +70,53 @@ def disque(im,nom,ang=.6,force=.5):
         q=np.exp(-((R-r)/w)**2)*k;im=im*(1-q[...,None])+q[...,None];a=np.maximum(a,q*(R<.98))
     a*=np.clip((R-.125)*S/2,0,1)
     Image.fromarray((np.dstack([np.clip(im,0,1),a])*255).astype('u1')).save(f'cd-{nom}.png')
-L=[('note',note,.6,.3),('sourire',sourire,.7,.32),('ocarina',ocarina,.5,.34),('liquide',lambda:liquide(11,COU+["#1c0a08"]),.9,.4),('niveaux',niveaux,.3,.45),('eclipse',eclipse,1.1,.4),('spirale',spirale,.7,.36),('irise',irise,.55,1.1),('braise',lambda:liquide(57,['#fdf0c9','#F9DB54','#ee6a2a','#40776A','#0E2C32']),.4,.4),('orbites',orbites,1.0,.42),('cretes',cretes,.35,.4),('foret',lambda:liquide(24,VER),.8,.4)]
+# Disques à matière : la fonction rend aussi la transparence.
+def hsvarc(h):return np.clip(np.stack([np.abs(h*6-3)-1,2-np.abs(h*6-2),2-np.abs(h*6-4)],-1),0,1)
+def ss(a,b,x):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
+def dore():
+    rng=np.random.default_rng(31);b=np.zeros((S,S),'f4');dens=np.clip(n1(tord(bruit(32,60),bruit(33,40),bruit(34,40),200)),0,1)
+    def pose(nb,r0,r1,i,fl):
+        nonlocal b
+        c=np.zeros((S,S),'f4')
+        for _ in range(nb):
+            x,y=rng.integers(0,S,2);r=rng.uniform(r0,r1)
+            if rng.random()>dens[y,x]**1.3:continue
+            k=int(r+3);a,e,g,h=max(0,x-k),min(S,x+k),max(0,y-k),min(S,y+k);d=np.hypot(xx[g:h,a:e]-x,yy[g:h,a:e]-y);c[g:h,a:e]+=np.clip(r-d,0,1)*(.6+.4*(d/r)**3)*rng.random()**2*i
+        b+=G(c,fl)
+    pose(420,10,24,.24,2.5);pose(6000,2.5,7,.55,1);pose(12000,.8,2.6,.95,.3)
+    f=G(b,14)*.8+b*.75;f=f/np.percentile(f,98.5);t=np.clip(.12+.42*n1(bruit(36,150))+.6*f*(.55+.6*n1(bruit(37,130))),0,1)
+    im=cm(t,["#12110c","#37301f","#7a6c4a","#b9a273","#e8dbb8","#fffcf4"])
+    d=np.angle(np.exp(1j*(A+.35)));arc=np.exp(-(d/1.05)**2)[...,None]
+    h=np.clip((R-.79)/.17,0,1);ar=hsvarc((h*.8)%1)*(np.exp(-((R-.875)/.055)**2))[...,None]
+    im=1-(1-im)*(1-np.clip(ar*arc*.55,0,1));d2=np.angle(np.exp(1j*(A+.35-np.pi)));im=1-(1-im)*(1-ar*np.exp(-(d2/.7)**2)[...,None]*.22);return im,np.clip(.5+t*.9,0,1)
+def halo():
+    r=R+(bruit(41,170)-.5)*.16+.02*np.cos(A*2+.7);t=np.clip((r-.2)/.8,0,1)
+    im=cm(t,["#f3f3dc","#a5dcc4","#4fb0a4","#8fb3a8","#e8839f","#e0438a","#f79a55","#f8cf94","#f4ead0","#f1e8d2"]);v=n1(bruit(43,190))[...,None]
+    return im*(.9+.14*v),np.ones((S,S))
+def lave():
+    h=G(tord(bruit(61,85),bruit(62,90),bruit(63,90),520),5);h=n1(h);z=np.sin(h*9.5);gy,gx=np.gradient(G(z,4)*46);n=np.sqrt(gx*gx+gy*gy+1);nx,ny,nz=-gx/n,-gy/n,1/n
+    def lum(lx,ly,lz,p):
+        q=np.sqrt(lx*lx+ly*ly+lz*lz);return np.clip((nx*lx+ny*ly+nz*lz)/q,0,1)**p
+    im=np.zeros((S,S,3),'f4')+hx("#05070c")
+    for l,c,k in((( -1,-.5,.35,3.2),"#2b63d8",.95),((-1,-.3,.12,9),"#9fd0ff",.8),((1,.7,.3,3),"#e2521d",.9),((1,.5,.1,10),"#ffd39a",.9),((.1,-1,.25,6),"#1f8f93",.55)):im+=lum(*l)[...,None]*hx(c)*k
+    im*=(.25+.95*n1(bruit(66,120)))[...,None];return 1-np.exp(-im*1.35),np.ones((S,S))
+def fini(im,al,nom,clair):
+    g=np.random.default_rng(1).normal(0,.028,(S,S,1));im=np.clip(im+g*(.4+im.mean(-1,keepdims=True)),0,1);o=np.zeros((S,S,3))
+    for a0,l,p,k in((.55,.16,0,1),(.55+np.pi,.2,.3,.9),(1.95,.08,.55,.5),(1.95+np.pi,.1,.8,.5)):
+        d=np.angle(np.exp(1j*(A-a0)));h=(R*1.15+d*1.3+p)%1;o+=np.exp(-(d/l)**2)[...,None]*(.5*hsvarc(h)+.5)*k
+    o*=np.clip((R-.3)*4,.3,1)[...,None]*(.2 if clair else .24);im=1-(1-im)*(1-np.clip(o,0,1));al=np.maximum(al,o.max(-1)*1.2)
+    # moyeu de plastique transparent, anneaux moulés
+    c=R<.3;gl=(.5+.5*np.cos(2*(A+.7)))**3;im[c]=(np.stack([gl]*3,-1)[c])*.55+.16;al=np.where(c,.2+.35*gl,al)
+    def anneau(r,w,k,s=1.):
+        nonlocal im,al
+        q=np.exp(-((R-r)/w)**2)*k*(1-s*.65*(1-(.5+.5*np.cos(2*(A+.7)))));im=im*(1-q[...,None])+q[...,None]*np.array([.97,.98,1]);al=np.maximum(al,q)
+    for r,w,k in((.3,.0055,.95),(.272,.012,.4),(.225,.005,.75),(.165,.004,.5),(.14,.008,1)):anneau(r,w,k)
+    anneau(.984,.0055,.95,.7);anneau(.962,.003,.4)
+    al=al*np.clip((R-.128)*S/2,0,1)*np.clip((.994-R)*S/2,0,1)
+    Image.fromarray((np.dstack([np.clip(im,0,1),al])*255).astype('u1')).save(f'cd-{nom}.png')
+L=[('ocarina',ocarina,.5,.34),('liquide',lambda:liquide(11,COU+["#1c0a08"]),.9,.4),('niveaux',niveaux,.3,.45),('eclipse',eclipse,1.1,.4),('spirale',spirale,.7,.36),('irise',irise,.55,1.1),('braise',lambda:liquide(57,['#fdf0c9','#F9DB54','#ee6a2a','#40776A','#0E2C32']),.4,.4),('orbites',orbites,1.0,.42),('cretes',cretes,.35,.4),('foret',lambda:liquide(24,VER),.8,.4)]
 import sys
 for n,f,a,k in L:
   if len(sys.argv)<2 or n in sys.argv:disque(f(),n,a,k)
+for n,f in(('dore',dore),('halo',halo),('lave',lave)):
+  if len(sys.argv)<2 or n in sys.argv:fini(*f(),n,n=='dore')

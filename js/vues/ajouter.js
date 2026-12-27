@@ -1,7 +1,7 @@
-import { el } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import { champDossier } from "./dossier.js?v=32";
-import { editeurClavier } from "./clavier.js?v=32";
+import { el } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import { champDossier } from "./dossier.js?v=33";
+import { editeurClavier } from "./clavier.js?v=33";
 
 export function vueAjouter(racine) {
   const titre = el("input", { type: "text", placeholder: "Titre (si l'ABC n'en a pas)", class: "champ" });
@@ -49,8 +49,8 @@ export function vueAjouter(racine) {
   const onglets = el("div", { class: "onglets" });
   function afficherMode() {
     localStorage.setItem(MODE, mode);
-    onglets.replaceChildren(...[["clavier", "🎹 Clavier d'ocarina"], ["abc", "📝 Texte ABC"]].map(([id, nom]) =>
-      el("button", { type: "button", class: `onglet${id === mode ? " actif" : ""}`, text: nom, onclick: () => { mode = id; afficherMode(); } })));
+    onglets.replaceChildren(...[["clavier", "Clavier d'ocarina", "note"], ["abc", "Texte ABC", "texte"]].map(([id, nom, ic]) =>
+      el("button", { type: "button", class: `onglet${id === mode ? " actif" : ""}`, icone: ic, text: nom, onclick: () => { mode = id; afficherMode(); } })));
     editeur.element.hidden = mode !== "clavier";
     partieAbc.hidden = mode !== "abc";
     titre.placeholder = mode === "clavier" ? "Titre de la chanson" : "Titre (si l'ABC n'en a pas)";
@@ -100,7 +100,7 @@ export function vueAjouter(racine) {
       editeur.element,
       el("div", {}, partieAbc),
       erreurs,
-      el("button", { type: "button", class: "principal", text: "Enregistrer dans ma bibliothèque", onclick: enregistrer }),
+      el("button", { type: "button", class: "principal grand", text: "Enregistrer dans ma bibliothèque", onclick: enregistrer }),
     ),
   );
   afficherMode();

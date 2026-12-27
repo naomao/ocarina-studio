@@ -2,32 +2,57 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ocarina Studio</title>
+  <meta name="description" content="Apprendre l'ocarina 12 trous : partitions avec les doigtés dessinés, leçons, accordeur et karaoké qui écoute les notes jouées.">
+  <link rel="canonical" href="https://naomao.github.io/ocarina-studio/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="Ocarina Studio">
+  <meta property="og:title" content="Ocarina Studio">
+  <meta property="og:description" content="Apprendre l'ocarina 12 trous : partitions avec les doigtés dessinés, leçons, accordeur et karaoké qui écoute les notes jouées.">
+  <meta property="og:url" content="https://naomao.github.io/ocarina-studio/">
+  <meta property="og:image" content="https://naomao.github.io/ocarina-studio/icones/partage.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Un CD aux couleurs chaudes avec un ocarina dessus, et le nom Ocarina Studio">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#2f6f8f">
+  <meta name="theme-color" content="#0c0f0d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Ocarina">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="icon" type="image/png" href="icones/icone-192.png">
   <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-  <link rel="stylesheet" href="style.css?v=32">
+  <link rel="preload" href="polices/host-grotesk-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="polices/host-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=33">
 </head>
 <body>
+  <div class="lueurs" aria-hidden="true"><i></i><i></i></div>
   <header class="entete">
-    <h1><a href="#/">Ocarina Studio</a> <a href="#/reglages" class="etat-synchro" hidden></a></h1>
-    <nav>
-      <a href="#/">Bibliothèque</a>
-      <a href="#/lecons">Leçons</a>
-      <a href="#/en-cours">En cours <span class="compteur" hidden></span></a>
-      <a href="#/journal">Journal</a>
-      <a href="#/ajouter">Ajouter</a>
-      <a href="#/accordeur">Accordeur</a>
-      <a href="#/doigtes">Doigtés</a>
-      <a href="#/reglages">Réglages</a>
+    <h1>
+      <a href="#/">
+        <svg class="marque" viewBox="10 10 236 130" aria-hidden="true"><path d="M18,58 C16,30 60,20 118,19 C170,18 236,14 238,34 C240,52 182,72 150,84 C134,90 124,96 120,108 C116,124 112,134 102,134 C92,134 90,122 88,110 C86,100 80,96 66,94 C36,92 20,82 18,58 Z"/><g><circle cx="42" cy="52" r="10"/><circle cx="68" cy="45" r="10"/><circle cx="94" cy="41" r="10"/><circle cx="120" cy="39" r="10"/><circle cx="142" cy="66" r="10"/><circle cx="168" cy="57" r="10"/><circle cx="194" cy="48" r="10"/></g></svg>
+        Ocarina Studio</a>
+      <a href="#/reglages" class="etat-synchro" hidden></a>
+    </h1>
+    <nav aria-label="Menu principal">
+      <a href="#/" data-icone="biblio">Bibliothèque</a>
+      <a href="#/lecons" data-icone="lecon">Leçons</a>
+      <a href="#/en-cours" data-icone="note">En cours <span class="compteur" hidden></span></a>
+      <a href="#/accordeur" data-icone="accordeur">Accordeur</a>
+      <button type="button" class="bouton-plus" data-icone="menu" aria-expanded="false" aria-controls="menu-plus">Plus</button>
+      <div id="menu-plus">
+        <a href="#/journal">Journal</a>
+        <a href="#/ajouter">Ajouter</a>
+        <a href="#/doigtes">Doigtés</a>
+        <a href="#/reglages">Réglages</a>
+      </div>
     </nav>
   </header>
   <main id="contenu"></main>
-  <script src="vendor/abcjs-basic-min.js?v=32"></script>
-  <script type="module" src="js/app.js?v=32"></script>
+  <script src="vendor/abcjs-basic-min.js?v=33"></script>
+  <script type="module" src="js/app.js?v=33"></script>
 </body>
 </html>

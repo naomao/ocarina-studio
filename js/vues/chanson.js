@@ -1,13 +1,15 @@
-import { el, boutonConfirmation } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import { champDossier } from "./dossier.js?v=32";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=32";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=32";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=32";
-import { cellule } from "./cellules.js?v=32";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=32";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import { champDossier } from "./dossier.js?v=33";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=33";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=33";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=33";
+import { icone } from "../icones.js?v=33";
+import { cellule } from "./cellules.js?v=33";
+import { ouvrirPleinePage } from "./pleine-page.js?v=33";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=33";
 
 const STYLES = [
   { id: "combine", nom: "Tout" },
@@ -43,7 +45,8 @@ export function vueChanson(racine, id) {
   // abcjs fixe la hauteur en % de la largeur du parent : on réduit ce cadre pour réduire la portée.
   const cadrePortee = el("div", { class: "cadre-portee" }, portee);
   const alerte = el("p", { class: "alerte", hidden: true });
-  const infos = el("p", { class: "infos" });
+  const infos = el("p", { class: "infos message", role: "status" });
+  const infoTempo = el("span", { class: "infos" });
   const temoins = el("span", { class: "temoins", "aria-hidden": "true" });
 
   let visuel;
@@ -77,14 +80,15 @@ export function vueChanson(racine, id) {
     grille.className = `grille style-${style}`;
     const qpm = tempoQpm(visuel);
     const mes = lireMesure(visuel);
-    infos.textContent = `Tempo ${qpm} · mesure ${mes.num}/${mes.den}`;
+    infos.textContent = "";
+    infoTempo.textContent = `Tempo ${qpm} · mesure ${mes.num}/${mes.den}`;
     const hors = notes.flat().filter((n) => n.type === "note" && !dansEtendue(n.midi)).length;
     alerte.hidden = !hors;
     alerte.replaceChildren();
     if (hors) {
       alerte.append(`${hors} note${hors > 1 ? "s sont" : " est"} hors de l'étendue de ton ocarina (La grave à Fa aigu) : elle${hors > 1 ? "s" : ""} apparai${hors > 1 ? "ssent" : "t"} en rouge. `);
       const t = meilleureTransposition(notes.flat().filter((n) => n.type === "note").map((n) => n.midi - (chanson.transposition || 0)));
-      if (t !== (chanson.transposition || 0)) alerte.append(el("button", { type: "button", text: "🎯 Adapter à mon ocarina", onclick: () => changerTon(t) }));
+      if (t !== (chanson.transposition || 0)) alerte.append(el("button", { type: "button", icone: "cible", text: "Adapter à mon ocarina", onclick: () => changerTon(t) }));
     }
     choixTon.value = String(chanson.transposition || 0);
     lecteur?.arreter();
@@ -120,7 +124,7 @@ export function vueChanson(racine, id) {
     const cibles = [portee, grille].filter((x) => !x.hidden);
     if (!cibles.length) return;
     const haut = cibles[0].getBoundingClientRect().top + window.scrollY;
-    const dispo = window.innerHeight - haut - 12;
+    const dispo = window.innerHeight - haut - 28; // la marge du bas de la feuille
     const pleineLargeur = cadrePortee.clientWidth;
     const appliquer = (e) => {
       if (!portee.hidden) {
@@ -147,12 +151,12 @@ export function vueChanson(racine, id) {
 
   function finLecture() {
     racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
-    boutonJouer.textContent = "▶ Écouter";
+    ecrire(boutonJouer, "Écouter", "lecture");
     enLecture = false;
   }
 
   let enLecture = false;
-  const boutonJouer = el("button", { type: "button", class: "principal", text: "▶ Écouter" });
+  const boutonJouer = el("button", { type: "button", class: "principal", icone: "lecture", text: "Écouter" });
   boutonJouer.addEventListener("click", async () => {
     if (enLecture) {
       lecteur.arreter();
@@ -163,7 +167,7 @@ export function vueChanson(racine, id) {
     arreterKaraoke();
     boutonMetro.textContent = "Métronome seul";
     enLecture = true;
-    boutonJouer.textContent = "■ Arrêter";
+    ecrire(boutonJouer, "Arrêter", "arret");
     boutonJouer.disabled = true;
     try {
       await lecteur.jouer({
@@ -192,7 +196,7 @@ export function vueChanson(racine, id) {
     lecteur.arreter();
     finLecture();
     metronome.demarrer({ qpm: Math.round((tempoQpm(visuel) * prefs.vitesse) / 100), mesure: lireMesure(visuel) });
-    boutonMetro.textContent = "■ Métronome";
+    ecrire(boutonMetro, "Métronome", "arret");
   });
 
   const choixInstrument = el("select", { "aria-label": "Instrument" },
@@ -260,8 +264,8 @@ export function vueChanson(racine, id) {
     boucleChangee();
   });
   const zoneBoucle = el("div", { class: "boucle" },
-    el("label", { class: "case" }, caseBoucle, " 🔁 Boucle de la mesure "), debutBoucle,
-    el("span", { text: " à " }), finBoucle,
+    el("label", { class: "case" }, caseBoucle, icone("boucle"), "Boucle, mesures"), debutBoucle,
+    el("span", { text: "à" }), finBoucle,
     el("span", { class: "detail", text: "Astuce : coche la boucle, puis clique sur la première et la dernière mesure du passage." }));
 
   // --- Karaoké : on joue, le micro écoute, les notes deviennent vertes ou rouges. ---
@@ -296,7 +300,7 @@ export function vueChanson(racine, id) {
     const mode = MODES.find((m) => m.id === prefs.karaokeMode) || MODES[0];
     explication.textContent = mode.aide + " Si une boucle est cochée, seul ce passage est joué.";
     optionsAvance.hidden = mode.id !== "avance";
-    if (!karaoke) boutonKaraoke.textContent = "🎤 Jouer en karaoké";
+    if (!karaoke) ecrire(boutonKaraoke, "Jouer en karaoké", "micro");
     afficherMeilleur();
   }
   const karaAttendue = el("span", { class: "kara-attendue" });
@@ -311,7 +315,8 @@ export function vueChanson(racine, id) {
   const cleScore = () => (prefs.karaokeMode === "avance" ? "karaoke" : "karaokeSimple");
   function afficherMeilleur() {
     const k = chanson[cleScore()];
-    karaMeilleur.textContent = k?.meilleur !== undefined ? `🏆 Meilleur score en mode ${prefs.karaokeMode === "avance" ? "avancé" : "simple"} : ${k.meilleur} %` : "";
+    if (k?.meilleur === undefined) karaMeilleur.replaceChildren();
+    else ecrire(karaMeilleur, `Meilleur score en mode ${prefs.karaokeMode === "avance" ? "avancé" : "simple"} : ${k.meilleur} %`, "trophee");
   }
 
   function nettoyerCouleurs() {
@@ -333,7 +338,7 @@ export function vueChanson(racine, id) {
     if (!karaoke) return;
     karaoke.arreter();
     karaoke = null;
-    boutonKaraoke.textContent = "🎤 Jouer en karaoké";
+    ecrire(boutonKaraoke, "Jouer en karaoké", "micro");
     karaDirect.hidden = true;
     boutonPasser.hidden = true;
     racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
@@ -368,7 +373,7 @@ export function vueChanson(racine, id) {
 
   function surFin(r, boucle) {
     karaoke = null;
-    boutonKaraoke.textContent = "🎤 Rejouer en karaoké";
+    ecrire(boutonKaraoke, "Rejouer en karaoké", "micro");
     karaDirect.hidden = true;
     boutonPasser.hidden = true;
     racine.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
@@ -412,7 +417,7 @@ export function vueChanson(racine, id) {
     } else {
       karaoke = new Karaoke(visuel, toutes, { surNote: surligner, surEcoute, surJugement, surFin: (r) => surFin(r, boucle) });
     }
-    boutonKaraoke.textContent = "■ Arrêter le karaoké";
+    ecrire(boutonKaraoke, "Arrêter le karaoké", "arret");
     boutonPasser.hidden = !simple;
     karaResultat.replaceChildren(el("p", { text: simple ? "Joue la note surlignée : l'appli t'attend." : "Prépare-toi : une mesure de décompte, puis joue !" }));
     karaDirect.hidden = false;
@@ -452,14 +457,14 @@ export function vueChanson(racine, id) {
       const record = k.meilleur === undefined || r.score > k.meilleur;
       chanson[cle] = { meilleur: record ? r.score : k.meilleur, dernier: r.score, date: new Date().toISOString() };
       stock.mettreAJour(chanson.id, { [cle]: chanson[cle] });
-      if (record && k.meilleur !== undefined) blocs.push(el("p", { text: "🏆 Nouveau record !" }));
+      if (record && k.meilleur !== undefined) blocs.push(el("p", { icone: "trophee", text: "Nouveau record !" }));
       afficherMeilleur();
     }
     if (mesuresRatees.length && mesuresRatees.length < notes.length) {
       const premiere = mesuresRatees[0];
       blocs.push(el("p", {},
         `À retravailler : mesure${mesuresRatees.length > 1 ? "s" : ""} ${mesuresRatees.slice(0, 8).map((m) => m + 1).join(", ")}${mesuresRatees.length > 8 ? "…" : ""}. `,
-        el("button", { type: "button", text: `🔁 Travailler la mesure ${premiere + 1} en boucle`, onclick: () => {
+        el("button", { type: "button", icone: "boucle", text: `Travailler la mesure ${premiere + 1} en boucle`, onclick: () => {
           caseBoucle.checked = true;
           debutBoucle.value = String(premiere + 1);
           finBoucle.value = String(Math.min(notes.length, premiere + 2));
@@ -472,7 +477,7 @@ export function vueChanson(racine, id) {
   }
 
   const zoneKaraoke = el("details", { class: "karaoke" },
-    el("summary", { text: "🎤 Karaoké : joue et vois tes notes justes" }),
+    el("summary", { icone: "micro", text: "Karaoké : joue et vois tes notes justes" }),
     choixMode,
     explication,
     el("div", { class: "commandes" }, boutonKaraoke, boutonPasser, optionsAvance),
@@ -497,7 +502,7 @@ export function vueChanson(racine, id) {
     construire();
   }
   choixTon.addEventListener("change", () => changerTon(+choixTon.value));
-  const boutonAdapter = el("button", { type: "button", text: "🎯 Adapter à mon ocarina", onclick: () => {
+  const boutonAdapter = el("button", { type: "button", icone: "cible", text: "Adapter à mon ocarina", onclick: () => {
     const t = meilleureTransposition(notes.flat().filter((n) => n.type === "note").map((n) => n.midi - (chanson.transposition || 0)));
     changerTon(t);
   } });
@@ -506,7 +511,7 @@ export function vueChanson(racine, id) {
   let verrouEcran = null;
   async function pupitre(actif) {
     document.body.classList.toggle("mode-pupitre", actif);
-    boutonPupitre.textContent = actif ? "✕ Quitter le pupitre" : "🖥 Mode pupitre";
+    ecrire(boutonPupitre, actif ? "Quitter le pupitre" : "Mode pupitre", actif ? "croix" : "pupitre");
     if (actif) {
       document.documentElement.requestFullscreen?.().catch(() => {});
       try {
@@ -521,16 +526,29 @@ export function vueChanson(racine, id) {
       ajusterPupitre();
     }
   }
-  const boutonPupitre = el("button", { type: "button", class: "bouton-pupitre", text: "🖥 Mode pupitre", onclick: () => pupitre(!document.body.classList.contains("mode-pupitre")) });
+  const boutonPupitre = el("button", { type: "button", class: "bouton-pupitre", icone: "pupitre", text: "Mode pupitre", onclick: () => pupitre(!document.body.classList.contains("mode-pupitre")) });
   const quitterPlein = () => {
     if (!document.fullscreenElement && document.body.classList.contains("mode-pupitre")) pupitre(false);
   };
   document.addEventListener("fullscreenchange", quitterPlein);
   const auRedimensionnement = () => requestAnimationFrame(ajusterPupitre);
   window.addEventListener("resize", auRedimensionnement);
-  const boutonImprimer = el("button", { type: "button", text: "🖨 Imprimer", onclick: () => window.print() });
+  const boutonImprimer = el("button", { type: "button", icone: "imprimer", text: "Imprimer", onclick: () => window.print() });
+  let pleinePage = null;
+  const boutonPleinePage = el("button", { type: "button", class: "principal", icone: "agrandir", text: "Pleine page", onclick: () => {
+    lecteur.arreter();
+    finLecture();
+    metronome.arreter();
+    arreterKaraoke();
+    pleinePage = ouvrirPleinePage(chanson, prefs, () => {
+      pleinePage = null;
+      sauverPreferences(prefs);
+      boutonPleinePage.focus();
+    });
+  } });
   const barreOutils = el("div", { class: "outils-chanson" },
-    el("label", { class: "ton" }, "🎼 ", choixTon), boutonAdapter, boutonPupitre, boutonImprimer);
+    boutonPleinePage,
+    choixTon, boutonAdapter, boutonPupitre, boutonImprimer);
 
   const onglets = el("div", { class: "onglets", role: "tablist" },
     STYLES.map((s) =>
@@ -586,26 +604,28 @@ export function vueChanson(racine, id) {
         text: "← " + (chanson.dossier ? chanson.dossier.split("/").pop() : "Bibliothèque"),
       })),
       el("h2", { text: stock.titreDepuisAbc(chanson.abc) }),
-      el("p", { class: "compositeur", text: stock.compositeurDepuisAbc(chanson.abc) }),
-      el("div", { class: "hors-pupitre" }, pratique.element, rangement),
+      el("p", { class: "compositeur" }, el("span", { text: stock.compositeurDepuisAbc(chanson.abc) }), infoTempo),
+      el("div", { class: "hors-pupitre" }, pratique.element),
       el("div", { class: "commandes" },
         boutonJouer,
-        choixInstrument,
         choixVitesse,
-        el("label", { class: "case" }, caseMetro, " Métronome pendant l'écoute"),
-        boutonMetro,
         temoins,
+      ),
+      infos,
+      el("div", { class: "options-ecoute" },
+        choixInstrument,
+        el("label", { class: "case" }, caseMetro, "Métronome pendant l'écoute"),
+        boutonMetro,
       ),
       zoneBoucle,
       zoneKaraoke,
       barreOutils,
-      infos,
       onglets,
       alerte,
-      cadrePortee,
-      grille,
-      el("div", { class: "hors-pupitre" }, blocNotes(chanson), enregistrements.element),
-      el("details", { class: "edition hors-pupitre" },
+      el("div", { class: "feuille" }, cadrePortee, grille),
+      el("div", { class: "hors-pupitre" }, blocNotes(chanson), enregistrements.element,
+        el("details", { class: "bloc" }, el("summary", { text: "Ranger dans un dossier" }), rangement)),
+      el("details", { class: "bloc edition hors-pupitre" },
         el("summary", { text: "Modifier la partition (ABC)" }),
         editeur,
         el("div", { class: "actions" },
@@ -633,6 +653,7 @@ export function vueChanson(racine, id) {
 
   // Nettoyage quand on quitte la page.
   return () => {
+    pleinePage?.fermer();
     lecteur?.arreter();
     metronome.arreter();
     arreterKaraoke();

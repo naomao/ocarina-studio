@@ -1,15 +1,16 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el } from "../outils.js?v=32";
-import { LECONS, trouverLecon } from "../lecons.js?v=32";
-import * as progres from "../progres-lecons.js?v=32";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { creerVerificateur } from "../verif.js?v=32";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=32";
-import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=32";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=32";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=32";
-import { ecouterMicro } from "../hauteur.js?v=32";
+import { el, ecrire } from "../outils.js?v=33";
+import { LECONS, trouverLecon } from "../lecons.js?v=33";
+import { icone } from "../icones.js?v=33";
+import * as progres from "../progres-lecons.js?v=33";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { creerVerificateur } from "../verif.js?v=33";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=33";
+import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=33";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=33";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=33";
+import { ecouterMicro } from "../hauteur.js?v=33";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;
@@ -17,34 +18,33 @@ function barre(faites, total) {
     el("span", { style: `width:${pc}%` }));
 }
 
+function raccourci(href, nomIcone, titre, detail) {
+  return el("a", { href, class: "carte-lecon raccourci" },
+    el("span", { class: "numero-lecon" }, icone(nomIcone)),
+    el("span", { class: "texte-lecon" }, el("span", { class: "titre", text: titre }), el("span", { class: "detail", text: detail })));
+}
+
 export function vueLecons(racine) {
   const conseillee = progres.prochaineLecon();
-  racine.replaceChildren(
+  racine.replaceChildren(el("section", { class: "page-lecons" },
     el("h2", { text: "Leçons" }),
-    el("a", { href: "#/entrainement", class: "carte-lecon entrainement" },
-      el("span", { class: "numero-lecon", text: "🎯" }),
-      el("span", { class: "corps" },
-        el("span", { class: "titre", text: "Entraînement ciblé" }),
-        el("span", { class: "detail", text: "Des exercices fabriqués à partir des notes et passages que tu rates le plus." }))),
-    el("a", { href: "#/souffle", class: "carte-lecon entrainement souffle" },
-      el("span", { class: "numero-lecon", text: "🌬️" }),
-      el("span", { class: "corps" },
-        el("span", { class: "titre", text: "Souffle" }),
-        el("span", { class: "detail", text: "Respiration guidée, souffle le plus long, notes longues et coups de langue en rythme." }))),
+    el("div", { class: "a-cote" },
+      raccourci("#/entrainement", "cible", "Entraînement ciblé", "Des exercices fabriqués à partir des notes et passages que tu rates le plus."),
+      raccourci("#/souffle", "souffle", "Souffle", "Respiration guidée, souffle le plus long, notes longues et coups de langue en rythme.")),
     el("p", { class: "aide", text: "Un parcours pas à pas : à chaque leçon, de nouvelles notes à vérifier au micro, puis des petits exercices. Un exercice est réussi à partir de 80 %." }),
     el("ol", { class: "liste-lecons" },
       LECONS.map((l, i) => {
         const p = progres.de(l.id);
         const { faites, total } = progres.avancement(l, p);
-        return el("li", {}, el("a", { href: `#/lecons/${l.id}`, class: `carte-lecon${p.terminee ? " terminee" : ""}` },
-          el("span", { class: "numero-lecon", text: p.terminee ? "✓" : String(i + 1) }),
-          el("span", { class: "corps" },
+        return el("li", {}, el("a", { href: `#/lecons/${l.id}`, class: `carte-lecon${p.terminee ? " terminee" : ""}${conseillee === l ? " conseillee" : ""}` },
+          el("span", { class: "numero-lecon" }, p.terminee ? icone("coche") : String(i + 1)),
+          el("span", { class: "texte-lecon" },
             el("span", { class: "titre", text: l.titre }, conseillee === l ? el("span", { class: "badge statut-en-cours", text: "À faire maintenant" }) : null),
             barre(faites, total),
             el("span", { class: "detail", text: `${faites} étape${faites > 1 ? "s" : ""} sur ${total}` }))));
       })),
-    conseillee ? null : el("p", { class: "conseil", text: "🎉 Tu as terminé toutes les leçons ! Tu connais maintenant toute l'étendue de ton ocarina." }),
-  );
+    conseillee ? null : el("p", { class: "conseil", text: "Tu as terminé toutes les leçons ! Tu connais maintenant toute l'étendue de ton ocarina." }),
+  ));
 }
 
 export function vueLecon(racine, id) {
@@ -74,8 +74,8 @@ export function vueLecon(racine, id) {
     finLecon.hidden = !p.terminee;
   }
   const finLecon = el("div", { class: "fin-lecon conseil", hidden: true },
-    el("p", { text: "🎉 Leçon terminée ! " }),
-    suivante ? el("a", { href: `#/lecons/${suivante.id}`, class: "bouton principal", text: `Leçon suivante : ${suivante.titre} →` })
+    el("p", { text: `Leçon terminée !${suivante ? ` La suite : ${suivante.titre}.` : ""}` }),
+    suivante ? el("a", { href: `#/lecons/${suivante.id}`, class: "bouton principal", text: "Leçon suivante" })
       : el("a", { href: "#/", class: "bouton principal", text: "Retour à mes chansons" }));
 
   // --- Les nouvelles notes ---
@@ -89,8 +89,8 @@ export function vueLecon(racine, id) {
       dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
       n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
       el("div", { class: "boutons-carte" },
-        el("button", { type: "button", class: "ecouter", text: "▶ Écouter", onclick: () => jouerSon(midi) }),
-        el("button", { type: "button", class: "verifier", text: "🎤 Vérifier", onclick: () => {
+        el("button", { type: "button", class: "ecouter", icone: "lecture", text: "Écouter", onclick: () => jouerSon(midi) }),
+        el("button", { type: "button", class: "verifier", icone: "micro", text: "Vérifier", onclick: () => {
           arretActif?.();
           arretActif = null;
           verif.ecouter({ note: n, carte, sortie, quandJuste: () => {
@@ -173,7 +173,7 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
   const grille = el("div", { class: "grille style-combine" });
   const direct = el("p", { class: "kara-direct" });
   const resultat = el("p", { class: "kara-resultat", role: "status" });
-  const element = el("div", { class: "exercice" }, titre, portee, grille, direct, resultat);
+  const element = el("div", { class: "exercice" }, titre, el("div", { class: "feuille" }, portee, grille), direct, resultat);
   const abcAffiche = ex.abc.replace(/^[TCSNZH]:.*(\r?\n|$)/gm, "");
   const visuel = preparer(abcAffiche, portee, { add_classes: true, staffwidth: 520 });
   const parMesure = mesures(visuel);
@@ -192,8 +192,8 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
   };
   const nettoyer = (...classes) => element.querySelectorAll(classes.map((c) => "." + c).join(",")).forEach((e) => e.classList.remove(...classes));
 
-  const boutonEcouter = el("button", { type: "button", text: "▶ Écouter" });
-  const boutonJouer = el("button", { type: "button", class: "principal", text: "🎤 Jouer" });
+  const boutonEcouter = el("button", { type: "button", icone: "lecture", text: "Écouter" });
+  const boutonJouer = el("button", { type: "button", class: "principal", icone: "micro", text: "Jouer" });
   const boutonPasser = el("button", { type: "button", text: "Passer cette note", hidden: true, onclick: () => karaoke?.passer() });
 
   function stop() {
@@ -201,8 +201,8 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
     karaoke = null;
     lecteur?.arreter();
     lecteur = null;
-    boutonJouer.textContent = "🎤 Jouer";
-    boutonEcouter.textContent = "▶ Écouter";
+    ecrire(boutonJouer, "Jouer", "micro");
+    ecrire(boutonEcouter, "Écouter", "lecture");
     boutonPasser.hidden = true;
     nettoyer("joue");
   }
@@ -218,7 +218,7 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
       },
       surFin: stop,
     });
-    boutonEcouter.textContent = "■ Arrêter";
+    ecrire(boutonEcouter, "Arrêter", "arret");
     try {
       await lecteur.jouer({ qpm: tempoQpm(visuel), instrument: 79, metronome: false, mesure: { num: 4, den: 4 } });
     } catch {
@@ -263,7 +263,7 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
         maj(surScore(r.score));
       },
     });
-    boutonJouer.textContent = "■ Arrêter";
+    ecrire(boutonJouer, "Arrêter", "arret");
     boutonPasser.hidden = false;
     resultat.textContent = "";
     direct.textContent = "Joue la note surlignée, à ton rythme.";
@@ -287,7 +287,7 @@ export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
   const barreTenue = el("div", { class: "barre-progres tenue" }, jauge);
   const direct = el("p", { class: "verif" });
   const resultat = el("p", { class: "kara-resultat", role: "status" });
-  const bouton = el("button", { type: "button", class: "principal", text: "🎤 Commencer" });
+  const bouton = el("button", { type: "button", class: "principal", icone: "micro", text: "Commencer" });
   let couper = null;
   let tenue = 0;
   let horsDepuis = 0;
@@ -297,7 +297,7 @@ export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
   function stop() {
     couper?.();
     couper = null;
-    bouton.textContent = "🎤 Commencer";
+    ecrire(bouton, "Commencer", "micro");
   }
 
   bouton.addEventListener("click", async () => {
@@ -308,7 +308,7 @@ export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
     fini = false;
     jauge.style.width = "0%";
     resultat.textContent = "";
-    bouton.textContent = "■ Arrêter";
+    ecrire(bouton, "Arrêter", "arret");
     direct.textContent = `Joue ${n.solfege.split(" / ")[0]} et tiens-la…`;
     try {
       couper = await ecouterMicro(contexteAudio(), (m, volume, t) => {
@@ -348,7 +348,7 @@ export function exerciceTenue(ex, { prendre, scoreInitial, surScore }) {
       dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
       el("div", {},
         el("p", { text: `Tiens ${texteNote(n, n.solfege.split(" / ")[0])} pendant ${ex.secondes} secondes, le plus stable possible. Respire avant de commencer !` }),
-        el("div", { class: "commandes" }, el("button", { type: "button", text: "▶ Écouter", onclick: () => jouerSon(ex.midi, 2) }), bouton),
+        el("div", { class: "commandes" }, el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerSon(ex.midi, 2) }), bouton),
         barreTenue, direct, resultat)));
   return { element };
 }

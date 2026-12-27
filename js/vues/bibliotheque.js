@@ -1,14 +1,18 @@
-import { el, telecharger } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import { rendreGlissable } from "../glisser.js?v=32";
-import * as journal from "../journal.js?v=32";
-import * as diff from "../difficulte.js?v=32";
+import { el } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import { rendreGlissable } from "../glisser.js?v=33";
+import { ligne } from "./ligne-chanson.js?v=33";
+import { defileCd } from "./defile-cd.js?v=33";
+import * as diff from "../difficulte.js?v=33";
+
+// Le dernier CD regardé, pour le retrouver au retour d'une chanson.
+const CLE_CD = "ocarina-studio.cd";
 
 export function vueBibliotheque(racine, chemin = "") {
   const liste = el("div", { class: "bibliotheque" });
   const recherche = el("input", {
     type: "search",
-    placeholder: "Rechercher une chanson…",
+    placeholder: "Rechercher…",
     class: "recherche",
     "aria-label": "Rechercher une chanson",
   });
@@ -31,16 +35,9 @@ export function vueBibliotheque(racine, chemin = "") {
   const sansAccents = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const lienDossier = (c) => (c ? `#/dossier/${encodeURIComponent(c)}` : "#/");
 
-  function carte(c, avecDossier = false) {
+  function ligneChanson(c, avecDossier = false) {
     const titre = stock.titreDepuisAbc(c.abc);
-    const lien = el(
-      "a",
-      { href: `#/chanson/${encodeURIComponent(c.id)}`, class: "carte-chanson" },
-      el("span", { class: "titre" }, titre, c.statut && c.statut !== "decouvrir" ? el("span", { class: `badge statut-${c.statut}`, text: stock.statut(c).nom }) : null),
-      el("span", { class: "compositeur", text: stock.compositeurDepuisAbc(c.abc) }),
-      el("span", { class: "etoiles", title: `Niveau ${diff.niveau(c)} sur 5`, text: diff.etoiles(diff.niveau(c)) }),
-      avecDossier && c.dossier ? el("span", { class: "chemin", text: c.dossier.replaceAll("/", " › ") }) : null,
-    );
+    const lien = ligne(c, avecDossier && c.dossier ? c.dossier.replaceAll("/", " › ") : "");
     rendreGlissable(lien, {
       etiquette: titre,
       auDepot(dossier) {
@@ -53,141 +50,134 @@ export function vueBibliotheque(racine, chemin = "") {
     return el("li", {}, lien);
   }
 
-  // Couleur stable par nom de dossier.
-  const TEINTES = [200, 150, 25, 280, 340, 45, 175, 230];
-  function teinte(nom) {
-    let h = 0;
-    for (const ch of nom) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-    return TEINTES[h % TEINTES.length];
+  // Un CD par dossier. Un petit sous-dossier (moins de 3 chansons) rejoint le CD de son dossier parent.
+  function categories(chansons) {
+    const parChemin = new Map();
+    for (const c of chansons) {
+      const d = c.dossier || "";
+      if (!parChemin.has(d)) parChemin.set(d, []);
+      parChemin.get(d).push(c);
+    }
+    const profondeur = (d) => d.split("/").length;
+    for (const d of [...parChemin.keys()].sort((a, b) => profondeur(b) - profondeur(a))) {
+      if (!d.includes("/") || parChemin.get(d).length >= 3) continue;
+      const parent = d.slice(0, d.lastIndexOf("/"));
+      parChemin.set(parent, [...(parChemin.get(parent) || []), ...parChemin.get(d)]);
+      parChemin.delete(d);
+    }
+    return [...parChemin.entries()]
+      .map(([c, l]) => ({ chemin: c, nom: c ? c.split("/").pop() : "Sans dossier", chansons: l }))
+      .sort((a, b) => !a.chemin - !b.chemin || a.nom.localeCompare(b.nom, "fr"));
   }
 
-  function caseDossier(nom, cheminComplet, nb) {
-    return el(
-      "li",
-      {},
-      el(
-        "a",
-        { href: lienDossier(cheminComplet), class: "case-dossier", style: `--teinte:${teinte(nom)}`, "data-cible": cheminComplet },
-        el("span", { class: "nom", text: nom }),
-        el("span", { class: "compte", text: `${nb} chanson${nb > 1 ? "s" : ""}` }),
-      ),
-    );
+  // Le CD demandé dans l'adresse, sinon celui de la dernière visite, sinon celui du milieu.
+  function indexDepart(cats, voulu, secours) {
+    if (voulu !== null) {
+      const exact = cats.findIndex((c) => c.chemin === voulu);
+      if (exact >= 0) return exact;
+      const proche = cats.findIndex((c) => c.chansons.some((x) => (x.dossier || "") === voulu) || (voulu && c.chemin.startsWith(voulu + "/")));
+      if (proche >= 0) return proche;
+    }
+    return Math.min(secours ?? Math.floor((cats.length - 1) / 2), cats.length - 1);
   }
 
-  function filAriane() {
-    const parties = chemin ? chemin.split("/") : [];
-    return el(
-      "div",
-      { class: "fil", role: "navigation", "aria-label": "Dossiers" },
-      el("a", { href: "#/", text: "Toutes", "data-cible": "" }),
-      parties.map((p, i) => [
-        el("span", { class: "sep", text: " › " }),
-        i === parties.length - 1
-          ? el("span", { class: "ici", text: p })
-          : el("a", { href: lienDossier(parties.slice(0, i + 1).join("/")), text: p, "data-cible": parties.slice(0, i + 1).join("/") }),
-      ]),
-    );
+  let cats = [];
+  let actuel = 0;
+  let cd = null;
+  const nomCd = el("h3", { class: "nom-cd" });
+  const compteCd = el("p", { class: "compte-cd" });
+  const chansonsCd = el("ul", { class: "liste-chansons" });
+  const contenuCd = el("div", { class: "contenu-cd" },
+    el("div", { class: "tete-cd" }, nomCd, compteCd, tri),
+    chansonsCd,
+    el("p", { class: "astuce", text: "Pour ranger une chanson ailleurs, fais-la glisser sur un autre CD. Sur iPhone, appuie longtemps dessus avant de la glisser." }));
+
+  function remplirCd() {
+    const c = cats[actuel];
+    const n = c.chansons.length;
+    nomCd.textContent = c.nom;
+    compteCd.textContent = `${n} chanson${n > 1 ? "s" : ""}, ${actuel + 1} / ${cats.length}`;
+    chansonsCd.replaceChildren(...trier(c.chansons).map((x) => ligneChanson(x, (x.dossier || "") !== c.chemin)));
+  }
+
+  function memoriser() {
+    sessionStorage.setItem(CLE_CD, cats[actuel].chemin);
+    history.replaceState(null, "", lienDossier(cats[actuel].chemin));
+  }
+
+  function choisir(i) {
+    actuel = i;
+    memoriser();
+    remplirCd();
+    contenuCd.classList.remove("change");
+    void contenuCd.offsetWidth; // relance l'apparition
+    contenuCd.classList.add("change");
   }
 
   function afficher() {
-    const filtre = sansAccents(recherche.value.trim());
     const chansons = stock.toutes();
+    const filtre = sansAccents(recherche.value.trim());
+    cd?.nettoyer();
+    cd = null;
     if (filtre) {
       const trouvees = chansons.filter((c) =>
         sansAccents(`${stock.titreDepuisAbc(c.abc)} ${stock.compositeurDepuisAbc(c.abc)} ${c.dossier || ""}`).includes(filtre),
       );
       liste.replaceChildren(
         trouvees.length
-          ? el("ul", { class: "liste-chansons" }, trier(trouvees).map((c) => carte(c, true)))
+          ? el("ul", { class: "liste-chansons" }, trier(trouvees).map((c) => ligneChanson(c, true)))
           : el("p", { class: "vide", text: "Aucune chanson trouvée." }),
       );
       return;
     }
-    // Sous-dossiers directs du dossier courant, et chansons rangées ici.
-    const prefixe = chemin ? chemin + "/" : "";
-    const sousDossiers = new Map();
-    const ici = [];
-    for (const c of chansons) {
-      const d = c.dossier || "";
-      if (d === chemin) ici.push(c);
-      else if (!chemin || d.startsWith(prefixe)) {
-        const nom = d.slice(prefixe.length).split("/")[0];
-        sousDossiers.set(nom, (sousDossiers.get(nom) || 0) + 1);
-      }
+    if (!chansons.length) {
+      liste.replaceChildren(el("p", { class: "vide", text: "Ta bibliothèque est vide. Ajoute une première chanson pour commencer." }));
+      return;
     }
-    const blocs = [];
-    if (sousDossiers.size) {
-      blocs.push(
-        el("ul", { class: "grille-dossiers" },
-          [...sousDossiers.entries()].sort((a, b) => a[0].localeCompare(b[0], "fr")).map(([nom, nb]) => caseDossier(nom, prefixe + nom, nb))),
-      );
-    }
-    if (ici.length) {
-      if (sousDossiers.size) blocs.push(el("h3", { class: "sous-titre", text: chemin ? "Dans ce dossier" : "Sans dossier", "data-cible": chemin }));
-      blocs.push(el("ul", { class: "liste-chansons" }, trier(ici).map((c) => carte(c))));
-    }
-    if (!blocs.length) blocs.push(el("p", { class: "vide", text: "Ce dossier est vide." }));
-    else if (ici.length && (sousDossiers.size || chemin)) {
-      blocs.push(el("p", { class: "astuce", text: "Astuce : fais glisser une chanson sur une case de dossier (ou sur le chemin en haut) pour l'y ranger. Sur iPhone, appuie longtemps sur la chanson avant de la glisser." }));
-    }
-    liste.replaceChildren(...blocs);
+    const avant = cats[actuel]?.chemin;
+    const voulu = avant ?? (chemin || sessionStorage.getItem(CLE_CD));
+    const secours = cats.length ? actuel : null; // CD vidé de sa dernière chanson : on passe à son voisin
+    cats = categories(chansons);
+    actuel = indexDepart(cats, voulu, secours);
+    if (avant !== undefined && cats[actuel].chemin !== avant) memoriser();
+    cd = defileCd(cats, { depart: actuel, surChoix: choisir });
+    remplirCd();
+    liste.replaceChildren(cd.element, contenuCd);
   }
   recherche.addEventListener("input", afficher);
 
-  const fichier = el("input", { type: "file", accept: ".json,application/json", hidden: true });
-  fichier.addEventListener("change", async () => {
-    const f = fichier.files[0];
-    if (!f) return;
-    try {
-      const texte = await f.text();
-      const { ajoutees: n, rangees: r, remplacees: m } = stock.importer(texte);
-      const s = journal.importerSeances(JSON.parse(texte).journal);
-      const morceaux = [];
-      if (n) morceaux.push(`${n} chanson${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}`);
-      if (m) morceaux.push(`${m} mise${m > 1 ? "s" : ""} à jour`);
-      if (s) morceaux.push(`${s} séance${s > 1 ? "s" : ""} ajoutée${s > 1 ? "s" : ""} au journal`);
-      if (r) morceaux.push(`${r} rangée${r > 1 ? "s" : ""} dans leur dossier`);
-      message.textContent = morceaux.length ? morceaux.join(", ") + "." : "Rien de nouveau : ces chansons sont déjà là.";
+  const zoneRecherche = el("div", { class: "barre-recherche", hidden: true }, recherche);
+  const boutonRecherche = el("button", {
+    type: "button", class: "rond", icone: "loupe", "aria-label": "Rechercher une chanson", "aria-expanded": "false",
+    onclick: () => {
+      zoneRecherche.hidden = !zoneRecherche.hidden;
+      boutonRecherche.setAttribute("aria-expanded", String(!zoneRecherche.hidden));
+      if (!zoneRecherche.hidden) return recherche.focus();
+      if (!recherche.value) return;
+      recherche.value = "";
       afficher();
-    } catch (e) {
-      message.textContent = "Import impossible : " + e.message;
-    }
-    fichier.value = "";
+    },
   });
 
+  const enDouble = stock.doublons().reduce((t, g) => t + g.length - 1, 0);
   racine.replaceChildren(
     el(
       "section",
-      {},
+      { class: "page-bibliotheque" },
       el("div", { class: "barre" },
-        el("h2", { text: chemin ? chemin.split("/").pop() : "Ma bibliothèque" }),
-        el("a", { href: "#/ajouter", class: "bouton principal", text: "+ Ajouter une chanson" }),
+        el("h2", { text: "Ma bibliothèque" }),
+        el("div", { class: "actions" },
+          boutonRecherche,
+          el("a", { href: "#/ajouter", class: "bouton", icone: "plus", text: "Ajouter" })),
       ),
-      chemin ? filAriane() : null,
-      (() => {
-        const n = stock.doublons().reduce((t, g) => t + g.length - 1, 0);
-        return n && !chemin
-          ? el("p", { class: "encart" }, `Tu as ${n} chanson${n > 1 ? "s" : ""} en double. `, el("a", { href: "#/doublons", text: "Voir et nettoyer" }))
-          : null;
-      })(),
-      el("div", { class: "barre-recherche" }, recherche, tri),
+      enDouble && !chemin
+        ? el("p", { class: "encart" }, `Tu as ${enDouble} chanson${enDouble > 1 ? "s" : ""} en double. `, el("a", { href: "#/doublons", text: "Voir et nettoyer" }))
+        : null,
+      zoneRecherche,
+      message,
       liste,
-      el("div", { class: "sauvegarde" },
-        el("h3", { text: "Sauvegarde" }),
-        el("p", { class: "aide", text: "Tes chansons et ton journal sont gardés dans ce navigateur. Exporte-les de temps en temps pour ne rien perdre, ou pour les passer sur un autre appareil (les enregistrements audio restent sur l'appareil)." }),
-        el("button", {
-          type: "button",
-          text: "Exporter mes chansons et mon journal",
-          onclick: () => {
-            const date = new Date().toISOString().slice(0, 10);
-            telecharger(`ocarina-studio-${date}.json`, stock.exporter(journal.seances()));
-          },
-        }),
-        el("button", { type: "button", text: "Importer un fichier", onclick: () => fichier.click() }),
-        fichier,
-        message,
-      ),
     ),
   );
   afficher();
+  return () => cd?.nettoyer();
 }

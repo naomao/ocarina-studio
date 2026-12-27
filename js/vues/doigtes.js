@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=32";
-import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=32";
-import { NOTES } from "../notes.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { contexteAudio } from "../lecteur.js?v=32";
-import { creerVerificateur } from "../verif.js?v=32";
+import { el } from "../outils.js?v=33";
+import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=33";
+import { NOTES } from "../notes.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { contexteAudio } from "../lecteur.js?v=33";
+import { creerVerificateur } from "../verif.js?v=33";
 
 function jouerNote(midiEcrit) {
   const ctx = contexteAudio();
@@ -57,7 +57,7 @@ export function vueDoigtes(racine) {
     } });
   }
 
-  const boutonDefi = el("button", { type: "button", class: "principal", text: "🎲 Défi : jouer des notes au hasard", onclick: () => {
+  const boutonDefi = el("button", { type: "button", class: "principal", icone: "de", text: "Défi : jouer des notes au hasard", onclick: () => {
     reussis = 0;
     zoneDefi.hidden = false;
     boutonDefi.hidden = true;
@@ -77,8 +77,8 @@ export function vueDoigtes(racine) {
         dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege} ${n.id}` }),
         n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
         el("div", { class: "boutons-carte" },
-          el("button", { type: "button", class: "ecouter", text: "▶ Écouter", onclick: () => jouerNote(n.midi) }),
-          el("button", { type: "button", class: "verifier", text: "🎤 Vérifier", onclick: () => {
+          el("button", { type: "button", class: "ecouter", icone: "lecture", text: "Écouter", onclick: () => jouerNote(n.midi) }),
+          el("button", { type: "button", class: "verifier", icone: "micro", text: "Vérifier", onclick: () => {
             if (!zoneDefi.hidden) {
               zoneDefi.hidden = true;
               boutonDefi.hidden = false;
@@ -99,7 +99,7 @@ export function vueDoigtes(racine) {
       {},
       el("h2", { text: "Les 21 doigtés" }),
       el("p", { class: "aide", text: "Rond noir = trou bouché, rond blanc = trou ouvert. L'accordeur affiche une octave au-dessus de la note écrite (Do grave = C5)." }),
-      el("p", { class: "aide", text: "🎤 « Vérifier » écoute ton ocarina : tiens la note une demi-seconde, la carte devient verte si elle est juste." }),
+      el("p", { class: "aide", text: "« Vérifier » écoute ton ocarina : tiens la note une demi-seconde, la carte devient verte si elle est juste." }),
       boutonDefi,
       zoneDefi,
       grille,

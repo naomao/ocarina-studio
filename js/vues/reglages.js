@@ -1,8 +1,48 @@
-import { el } from "../outils.js?v=32";
-import * as synchro from "../synchro.js?v=32";
+import { el, telecharger } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import * as journal from "../journal.js?v=33";
+import * as synchro from "../synchro.js?v=33";
 
 const LIEN_CLE = "https://github.com/settings/tokens/new?scopes=gist&description=Ocarina%20Studio";
 const FORMAT = new Intl.DateTimeFormat("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" });
+
+// Copie de sauvegarde : tout dans un fichier, ou l'inverse.
+function blocSauvegarde() {
+  const message = el("p", { class: "message", role: "status" });
+  const fichier = el("input", { type: "file", accept: ".json,application/json", hidden: true });
+  fichier.addEventListener("change", async () => {
+    const f = fichier.files[0];
+    if (!f) return;
+    try {
+      const texte = await f.text();
+      const { ajoutees: n, rangees: r, remplacees: m } = stock.importer(texte);
+      const s = journal.importerSeances(JSON.parse(texte).journal);
+      const morceaux = [];
+      if (n) morceaux.push(`${n} chanson${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""}`);
+      if (m) morceaux.push(`${m} mise${m > 1 ? "s" : ""} à jour`);
+      if (s) morceaux.push(`${s} séance${s > 1 ? "s" : ""} ajoutée${s > 1 ? "s" : ""} au journal`);
+      if (r) morceaux.push(`${r} rangée${r > 1 ? "s" : ""} dans leur dossier`);
+      message.textContent = morceaux.length ? morceaux.join(", ") + "." : "Rien de nouveau : ces chansons sont déjà là.";
+    } catch (e) {
+      message.textContent = "Import impossible : " + e.message;
+    }
+    fichier.value = "";
+  });
+  return el("div", { class: "reglages" },
+    el("p", { text: "Tes chansons et ton journal sont gardés dans ce navigateur. Exporte-les de temps en temps pour ne rien perdre, ou pour les passer sur un autre appareil. Les enregistrements audio restent sur l'appareil." }),
+    el("div", { class: "actions" },
+      el("button", {
+        type: "button",
+        text: "Exporter chansons et journal",
+        onclick: () => {
+          const date = new Date().toISOString().slice(0, 10);
+          telecharger(`ocarina-studio-${date}.json`, stock.exporter(journal.seances()));
+        },
+      }),
+      el("button", { type: "button", text: "Importer un fichier", onclick: () => fichier.click() })),
+    fichier,
+    message);
+}
 
 export function vueReglages(racine) {
   const zone = el("div", { class: "reglages" });
@@ -12,7 +52,7 @@ export function vueReglages(racine) {
     const r = synchro.reglages();
     const e = synchro.etat();
     if (e.etat === "en-cours") return "Synchronisation…";
-    if (e.etat === "erreur") return "⚠️ " + e.message;
+    if (e.etat === "erreur") return "Problème de synchro : " + e.message;
     return r?.derniere ? `✓ Dernière synchro : ${FORMAT.format(new Date(r.derniere))}` : "";
   }
 
@@ -20,7 +60,7 @@ export function vueReglages(racine) {
     const r = synchro.reglages();
     if (r?.jeton) {
       zone.replaceChildren(
-        el("p", {}, "✅ Cet appareil est synchronisé avec le compte GitHub ", el("strong", { text: r.compte || "" }), "."),
+        el("p", {}, "Cet appareil est synchronisé avec le compte GitHub ", el("strong", { text: r.compte || "" }), "."),
         el("p", { class: "etat-synchro-detail", text: texteEtat() }),
         el("p", { class: "aide", text: "Tes chansons, leurs statuts, tes notes, ton niveau, tes séances et ton objectif se mettent à jour tout seuls sur tous tes appareils connectés. Les enregistrements audio restent sur l'appareil où tu les as faits." }),
         el("div", { class: "actions" },
@@ -79,7 +119,8 @@ export function vueReglages(racine) {
     if (d) d.textContent = texteEtat();
   };
   window.addEventListener(synchro.EVENEMENT_ETAT, ecouter);
-  racine.replaceChildren(el("h2", { text: "Réglages" }), el("h3", { text: "Synchroniser mes appareils" }), zone, message);
+  racine.replaceChildren(el("h2", { text: "Réglages" }), el("h3", { text: "Synchroniser mes appareils" }), zone, message,
+    el("h3", { text: "Sauvegarde" }), blocSauvegarde());
   afficher();
   return () => window.removeEventListener(synchro.EVENEMENT_ETAT, ecouter);
 }

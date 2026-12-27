@@ -1,9 +1,10 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import * as journal from "../journal.js?v=32";
-import * as chrono from "../chrono.js?v=32";
-import * as diff from "../difficulte.js?v=32";
+import { el, boutonConfirmation } from "../outils.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import * as journal from "../journal.js?v=33";
+import * as chrono from "../chrono.js?v=33";
+import { icone } from "../icones.js?v=33";
+import * as diff from "../difficulte.js?v=33";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 
@@ -26,7 +27,7 @@ export function vueJournal(racine) {
     const temps = el("strong", { text: journal.texteChrono(chrono.secondes(e)) });
     if (e.depuis) minuteur = setInterval(() => (temps.textContent = journal.texteChrono(chrono.secondes())), 1000);
     return el("p", { class: "encart" },
-      `⏱ Séance en cours${e.depuis ? "" : " (en pause)"} : `, lienChanson(e.chanson), " · ", temps,
+      icone("chrono"), `Séance en cours${e.depuis ? "" : " (en pause)"} : `, lienChanson(e.chanson), " · ", temps,
       " · ", el("a", { href: `#/chanson/${encodeURIComponent(e.chanson)}`, text: "la terminer" }));
   }
 
@@ -49,12 +50,12 @@ export function vueJournal(racine) {
         el("span", { class: "valeur", text: journal.texteDuree(semaine * 60) }),
         el("div", { class: "barre-progres", role: "progressbar", "aria-valuenow": pourcent, "aria-valuemin": 0, "aria-valuemax": 100 },
           el("span", { style: `width:${pourcent}%` })),
-        el("span", { class: "detail" }, pourcent >= 100 ? "Objectif atteint 🎉 Objectif : " : `${pourcent} % de l'objectif : `, choix),
+        el("span", { class: "detail" }, pourcent >= 100 ? "Objectif atteint ! Objectif : " : `${pourcent} % de l'objectif : `, choix),
       ),
       el("div", { class: "stat" },
         el("span", { class: "etiquette", text: "Série" }),
         el("span", { class: "valeur", text: `${serie} jour${serie > 1 ? "s" : ""}` }),
-        el("span", { class: "detail", text: serie ? "d'affilée 🔥" : "Joue aujourd'hui pour la lancer" }),
+        el("span", { class: "detail", text: serie ? "d'affilée" : "Joue aujourd'hui pour la lancer" }),
       ),
       el("div", { class: "stat" },
         el("span", { class: "etiquette", text: "Au total" }),
@@ -86,7 +87,7 @@ export function vueJournal(racine) {
     const r = diff.recommandation();
     if (!r) return null;
     return el("p", { class: "conseil" },
-      "🎯 Chanson conseillée pour la suite : ",
+      icone("cible"), "Chanson conseillée pour la suite : ",
       el("a", { href: `#/chanson/${encodeURIComponent(r.chanson.id)}`, text: stock.titreDepuisAbc(r.chanson.abc) }),
       el("span", { class: "etoiles", text: ` ${diff.etoiles(r.niveau)}` }),
       r.nouvelles.length ? el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
@@ -147,7 +148,7 @@ export function vueJournal(racine) {
   }
 
   function historique(liste) {
-    if (!liste.length) return el("p", { class: "vide", text: "Aucune séance pour l'instant. Ouvre une chanson et appuie sur « ⏱ Commencer une séance »." });
+    if (!liste.length) return el("p", { class: "vide", text: "Aucune séance pour l'instant. Ouvre une chanson et appuie sur « Commencer une séance »." });
     const parJour = new Map();
     for (const s of [...liste].sort((a, b) => b.debut.localeCompare(a.debut))) {
       const k = journal.jourCle(s.debut);
@@ -167,11 +168,11 @@ export function vueJournal(racine) {
                 el("span", { class: "titre-seance" }, lienChanson(s.chanson)),
                 el("span", { class: "detail", text: journal.texteDuree(s.duree) }),
                 el("span", { class: "ressenti", title: r?.nom || "", text: r ? r.emoji : "" }),
-                el("button", { type: "button", class: "discret petit", title: "Modifier la séance", text: "✏️", onclick: () => modifier(s, ligne) }),
-                boutonConfirmation("✕", "Supprimer ?", () => {
+                el("button", { type: "button", class: "discret petit", title: "Modifier la séance", "aria-label": "Modifier la séance", icone: "crayon", onclick: () => modifier(s, ligne) }),
+                boutonConfirmation("Supprimer la séance", "Supprimer ?", () => {
                   journal.supprimerSeance(s.id);
                   afficher();
-                }, "discret petit"),
+                }, "discret petit", "croix"),
               );
               return ligne;
             })),

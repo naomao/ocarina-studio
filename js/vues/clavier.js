@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el } from "../outils.js?v=32";
-import { etiquetteStl, motOctave } from "./cellules.js?v=32";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { preparer } from "../partition.js?v=32";
-import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=32";
-import { ecouterMicro } from "../hauteur.js?v=32";
-import { jouerSon } from "./lecons.js?v=32";
+import { el, ecrire } from "../outils.js?v=33";
+import { etiquetteStl, motOctave } from "./cellules.js?v=33";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { preparer } from "../partition.js?v=33";
+import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=33";
+import { ecouterMicro } from "../hauteur.js?v=33";
+import { jouerSon } from "./lecons.js?v=33";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -207,7 +207,7 @@ export function editeurClavier({ titre, dossier }) {
 
   // Parties (Couplet, Refrain…) : un repère glissé entre les notes.
   const champPartie = el("input", { type: "text", placeholder: "Nom de la partie (ex. Refrain)", class: "champ-partie", "aria-label": "Nom de la partie" });
-  const boutonPartie = el("button", { type: "button", text: "➕ Commencer une partie", onclick: () => {
+  const boutonPartie = el("button", { type: "button", icone: "plus", text: "Commencer une partie", onclick: () => {
     const nom = champPartie.value.trim() || `Partie ${etat.notes.filter((n) => n.partie !== undefined).length + 1}`;
     champPartie.value = "";
     inserer({ partie: nom });
@@ -228,19 +228,19 @@ export function editeurClavier({ titre, dossier }) {
         choisir(i);
       },
     }, texteNote(n),
-      i === etat.notes.length - 1 && selection === null ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", text: "⌫", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
+      i === etat.notes.length - 1 && selection === null ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", icone: "croix", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
     // Barre d'outils de la note sélectionnée.
     if (selection === null) barreSelection.replaceChildren(el("p", { class: "aide", text: "Astuce : clique sur une note (ici ou sur la portée) pour la supprimer, changer sa durée ou ajouter des notes juste après." }));
     else if (selection < 0) barreSelection.replaceChildren(
       el("span", { text: "Les nouvelles notes s'ajoutent au tout début." }),
-      el("button", { type: "button", text: "✕ Écrire à la fin", onclick: () => { selection = null; majApercu(); } }));
+      el("button", { type: "button", icone: "croix", text: "Écrire à la fin", onclick: () => { selection = null; majApercu(); } }));
     else {
       const n = etat.notes[selection];
       barreSelection.replaceChildren(
         el("strong", { text: `Sélection : ${texteNote(n)}` }),
-        el("button", { type: "button", text: "🗑 Supprimer", onclick: supprimerChoisie }),
-        el("button", { type: "button", text: "⇤ Écrire avant", onclick: () => { selection--; majApercu(); } }),
-        el("button", { type: "button", text: "✕ Écrire à la fin", onclick: () => { selection = null; majApercu(); } }),
+        el("button", { type: "button", icone: "poubelle", text: "Supprimer", onclick: supprimerChoisie }),
+        el("button", { type: "button", icone: "debut", text: "Écrire avant", onclick: () => { selection--; majApercu(); } }),
+        el("button", { type: "button", icone: "croix", text: "Écrire à la fin", onclick: () => { selection = null; majApercu(); } }),
         el("span", { class: "detail", text: n.partie !== undefined ? "Les notes que tu tapes s'ajoutent juste après." : "Clique une durée en haut pour la changer. Les notes que tu tapes s'ajoutent juste après." }));
     }
     if (!etat.notes.some((n) => n.partie === undefined)) {
@@ -266,12 +266,12 @@ export function editeurClavier({ titre, dossier }) {
   const elementsNotes = (visuel) => visuel.lines.filter((l) => l.staff).flatMap((l) => l.staff[0].voices[0].filter((x) => x.el_type === "note" && x.duration > 0));
   const abc = () => versAbc({ titre: titre(), mesure: etat.mesure, tempo: etat.tempo, notes: etat.notes });
 
-  const boutonEcouter = el("button", { type: "button", text: "▶ Écouter" });
+  const boutonEcouter = el("button", { type: "button", icone: "lecture", text: "Écouter" });
   boutonEcouter.addEventListener("click", async () => {
     if (lecteur) {
       lecteur.arreter();
       lecteur = null;
-      boutonEcouter.textContent = "▶ Écouter";
+      ecrire(boutonEcouter, "Écouter", "lecture");
       return;
     }
     if (!etat.notes.some((n) => n.partie === undefined)) return;
@@ -284,11 +284,11 @@ export function editeurClavier({ titre, dossier }) {
       surFin: () => {
         lecteur?.arreter();
         lecteur = null;
-        boutonEcouter.textContent = "▶ Écouter";
+        ecrire(boutonEcouter, "Écouter", "lecture");
         apercu.querySelectorAll(".joue").forEach((e) => e.classList.remove("joue"));
       },
     });
-    boutonEcouter.textContent = "■ Arrêter";
+    ecrire(boutonEcouter, "Arrêter", "arret");
     try {
       await lecteur.jouer({ qpm: etat.tempo, instrument: 79, metronome: false, mesure: { num: 4, den: 4 } });
     } catch {
@@ -297,7 +297,7 @@ export function editeurClavier({ titre, dossier }) {
   });
 
   // Dicter au micro : chaque note tenue un quart de seconde est ajoutée avec la durée choisie.
-  const boutonMicro = el("button", { type: "button", text: "🎤 Dicter au micro" });
+  const boutonMicro = el("button", { type: "button", icone: "micro", text: "Dicter au micro" });
   const infoMicro = el("span", { class: "verif" });
   function stopMicro() {
     finirRythme?.();
@@ -306,7 +306,7 @@ export function editeurClavier({ titre, dossier }) {
     temoins.replaceChildren();
     couperMicro?.();
     couperMicro = null;
-    boutonMicro.textContent = "🎤 Dicter au micro";
+    ecrire(boutonMicro, "Dicter au micro", "micro");
     infoMicro.textContent = "";
   }
   // Option : la dictée mesure le rythme joué (au tempo choisi, avec un métronome visuel).
@@ -383,7 +383,7 @@ export function editeurClavier({ titre, dossier }) {
           } else ajouter(midi);
         }
       }, { intervalle: 0 });
-      boutonMicro.textContent = "■ Arrêter la dictée";
+      ecrire(boutonMicro, "Arrêter la dictée", "arret");
       if (rythme) {
         pulsation.demarrer({ qpm: etat.tempo, mesure: { num: +etat.mesure.split("/")[0], den: +etat.mesure.split("/")[1] } });
         infoMicro.textContent = `J'écoute… joue en suivant les points (tempo ${etat.tempo}). Les durées seront mesurées.`;

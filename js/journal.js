@@ -1,5 +1,5 @@
 // Journal d'entraînement : les séances, gardées dans le navigateur (localStorage).
-import { horodater } from "./fusion.js?v=32";
+import { horodater } from "./fusion.js?v=33";
 // Une séance = { id, debut (date ISO), duree (secondes), chanson (id ou ""), ressenti ("facile" | "moyen" | "dur" | "") }
 
 const CLE = "ocarina-studio.journal";
@@ -160,7 +160,7 @@ export function parChanson(liste = seances()) {
 
 export function texteDuree(secondes) {
   const min = Math.round(secondes / 60);
-  if (min < 1) return "moins d'1 min";
+  if (min < 1) return secondes > 0 ? "moins d'1 min" : "0 min";
   if (min < 60) return `${min} min`;
   const h = Math.floor(min / 60);
   const reste = min % 60;

@@ -1,13 +1,13 @@
 // Entraînement ciblé : des exercices fabriqués à partir des notes et passages que tu rates le plus.
-import { el } from "../outils.js?v=32";
-import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=32";
-import * as stats from "../stats-notes.js?v=32";
-import * as stock from "../stockage.js?v=32";
-import { NOTES } from "../notes.js?v=32";
-import { dessinOcarina } from "../dessin.js?v=32";
-import { creerVerificateur } from "../verif.js?v=32";
-import { preparer, mesures } from "../partition.js?v=32";
-import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=32";
+import { el } from "../outils.js?v=33";
+import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=33";
+import * as stats from "../stats-notes.js?v=33";
+import * as stock from "../stockage.js?v=33";
+import { NOTES } from "../notes.js?v=33";
+import { dessinOcarina } from "../dessin.js?v=33";
+import { creerVerificateur } from "../verif.js?v=33";
+import { preparer, mesures } from "../partition.js?v=33";
+import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=33";
 
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
 // Si♭ et Mi♭ plutôt que La♯ et Ré♯ (comme sur les partitions en Fa).
@@ -116,8 +116,8 @@ export function vueEntrainement(racine) {
         dessinOcarina(n.ouverts, { titre: `Doigté ${n.solfege}` }),
         n.remarque ? el("p", { class: "remarque", text: n.remarque }) : null,
         el("div", { class: "boutons-carte" },
-          el("button", { type: "button", class: "ecouter", text: "▶ Écouter", onclick: () => jouerSon(midi) }),
-          el("button", { type: "button", class: "verifier", text: "🎤 Vérifier", onclick: () => {
+          el("button", { type: "button", class: "ecouter", icone: "lecture", text: "Écouter", onclick: () => jouerSon(midi) }),
+          el("button", { type: "button", class: "verifier", icone: "micro", text: "Vérifier", onclick: () => {
             arretActif?.();
             arretActif = null;
             verif.ecouter({ note: n, carte, sortie });
@@ -168,9 +168,9 @@ export function vueEntrainement(racine) {
       el("div", { class: "exercices" }, exercices.map((ex) => (ex.type === "tenue" ? exerciceTenue(ex, options()) : exerciceMelodie(ex, options())).element)));
 
     racine.replaceChildren(
-      el("h2", { text: "🎯 Entraînement ciblé" }),
+      el("h2", { text: "Entraînement ciblé" }),
       ...blocs,
-      el("p", { class: "actions" }, el("button", { type: "button", text: "🔄 Nouvelle séance (avec tes derniers résultats)", onclick: construire })),
+      el("p", { class: "actions" }, el("button", { type: "button", icone: "actualiser", text: "Nouvelle séance", onclick: construire })),
     );
   }
 

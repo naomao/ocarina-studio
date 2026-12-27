@@ -1,7 +1,7 @@
 // Une chanson sur une ligne : le titre à gauche, l'état et le niveau à droite.
-import { el } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import * as diff from "../difficulte.js?v=35";
+import { el } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import * as diff from "../difficulte.js?v=36";
 
 export function ligne(c, detail = "", etat = null) {
   const statut = c.statut && c.statut !== "decouvrir" ? c.statut : "";

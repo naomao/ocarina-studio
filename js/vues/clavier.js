@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el, ecrire } from "../outils.js?v=35";
-import { etiquetteStl, motOctave } from "./cellules.js?v=35";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=35";
-import { dessinOcarina } from "../dessin.js?v=35";
-import { preparer } from "../partition.js?v=35";
-import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=35";
-import { ecouterMicro } from "../hauteur.js?v=35";
-import { jouerSon } from "./lecons.js?v=35";
+import { el, ecrire } from "../outils.js?v=36";
+import { etiquetteStl, motOctave } from "./cellules.js?v=36";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=36";
+import { dessinOcarina } from "../dessin.js?v=36";
+import { preparer } from "../partition.js?v=36";
+import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=36";
+import { ecouterMicro } from "../hauteur.js?v=36";
+import { jouerSon } from "./lecons.js?v=36";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
@@ -230,7 +230,7 @@ export function editeurClavier({ titre, dossier }) {
     }, texteNote(n),
       i === etat.notes.length - 1 && selection === null ? el("button", { type: "button", class: "suppr", "aria-label": "Effacer la dernière note", icone: "croix", onclick: () => { etat.notes.pop(); sauver(); majApercu(); } }) : null)));
     // Barre d'outils de la note sélectionnée.
-    if (selection === null) barreSelection.replaceChildren(el("p", { class: "aide", text: "Astuce : clique sur une note (ici ou sur la portée) pour la supprimer, changer sa durée ou ajouter des notes juste après." }));
+    if (selection === null) barreSelection.replaceChildren();
     else if (selection < 0) barreSelection.replaceChildren(
       el("span", { text: "Les nouvelles notes s'ajoutent au tout début." }),
       el("button", { type: "button", icone: "croix", text: "Écrire à la fin", onclick: () => { selection = null; majApercu(); } }));

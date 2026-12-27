@@ -1,11 +1,11 @@
 // Page « Accordeur » : la note jouée au micro, sa justesse, un conseil de souffle,
 // une note de référence et un exercice de note tenue.
-import { el, ecrire, preparerToile } from "../outils.js?v=35";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=35";
-import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=35";
-import { dessinOcarina } from "../dessin.js?v=35";
-import { contexteAudio } from "../lecteur.js?v=35";
-import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=35";
+import { el, ecrire, preparerToile } from "../outils.js?v=36";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=36";
+import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=36";
+import { dessinOcarina } from "../dessin.js?v=36";
+import { contexteAudio } from "../lecteur.js?v=36";
+import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=36";
 
 const CLE_RECORDS = "ocarina-studio.notes-tenues";
 const DUREE_TENUE = 8; // secondes
@@ -131,7 +131,6 @@ export function vueAccordeur(racine) {
     NOTES.map((n) => el("option", { value: n.midi, text: `${n.solfege} (${n.id})`, selected: n.midi === 60 })));
   const blocReference = el("div", { class: "bloc" },
     el("h3", { text: "Note de référence" }),
-    el("p", { class: "aide", text: "Le site joue la note, à la même hauteur que ton ocarina. Écoute-la, puis essaie de l'imiter." }),
     el("div", { class: "ligne-outils" }, choixRef,
       el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerReference(+choixRef.value) }),
       el("button", { type: "button", text: "Voir le doigté", onclick: () => {

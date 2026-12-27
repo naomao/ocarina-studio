@@ -1,12 +1,12 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, ecrire, boutonConfirmation } from "../outils.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import * as journal from "../journal.js?v=35";
-import * as chrono from "../chrono.js?v=35";
-import * as enr from "../enregistrements.js?v=35";
-import { icone } from "../icones.js?v=35";
-import * as diff from "../difficulte.js?v=35";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import * as journal from "../journal.js?v=36";
+import * as chrono from "../chrono.js?v=36";
+import * as enr from "../enregistrements.js?v=36";
+import { icone } from "../icones.js?v=36";
+import * as diff from "../difficulte.js?v=36";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {
@@ -308,7 +308,7 @@ export function blocEnregistrements(chanson) {
   return {
     element: el("details", { class: "bloc" },
       el("summary", { text: "Mes enregistrements" }),
-      el("p", { class: "aide", text: "Enregistre-toi pour réécouter et comparer tes progrès. Les enregistrements restent sur cet appareil (ils ne sont pas dans le fichier de sauvegarde)." }),
+      el("p", { class: "aide", text: "Gardés sur cet appareil seulement, pas dans le fichier de sauvegarde." }),
       bouton, message, liste),
     nettoyer: () => {
       clearInterval(minuteur);

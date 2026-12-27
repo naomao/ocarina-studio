@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=35";
-import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=35";
-import { NOTES } from "../notes.js?v=35";
-import { dessinOcarina } from "../dessin.js?v=35";
-import { contexteAudio } from "../lecteur.js?v=35";
-import { creerVerificateur } from "../verif.js?v=35";
+import { el } from "../outils.js?v=36";
+import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=36";
+import { NOTES } from "../notes.js?v=36";
+import { dessinOcarina } from "../dessin.js?v=36";
+import { contexteAudio } from "../lecteur.js?v=36";
+import { creerVerificateur } from "../verif.js?v=36";
 
 function jouerNote(midiEcrit) {
   const ctx = contexteAudio();
@@ -98,8 +98,7 @@ export function vueDoigtes(racine) {
       "section",
       {},
       el("h2", { text: "Les 21 doigtés" }),
-      el("p", { class: "aide", text: "Rond noir = trou bouché, rond blanc = trou ouvert. L'accordeur affiche une octave au-dessus de la note écrite (Do grave = C5)." }),
-      el("p", { class: "aide", text: "« Vérifier » écoute ton ocarina : tiens la note une demi-seconde, la carte devient verte si elle est juste." }),
+      el("p", { class: "aide", text: "Rond noir = trou bouché, rond blanc = trou ouvert." }),
       boutonDefi,
       zoneDefi,
       grille,

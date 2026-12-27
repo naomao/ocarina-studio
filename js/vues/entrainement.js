@@ -1,13 +1,13 @@
 // Entraînement ciblé : des exercices fabriqués à partir des notes et passages que tu rates le plus.
-import { el } from "../outils.js?v=35";
-import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=35";
-import * as stats from "../stats-notes.js?v=35";
-import * as stock from "../stockage.js?v=35";
-import { NOTES } from "../notes.js?v=35";
-import { dessinOcarina } from "../dessin.js?v=35";
-import { creerVerificateur } from "../verif.js?v=35";
-import { preparer, mesures } from "../partition.js?v=35";
-import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=35";
+import { el } from "../outils.js?v=36";
+import { etiquetteStl, motOctave, texteNote } from "./cellules.js?v=36";
+import * as stats from "../stats-notes.js?v=36";
+import * as stock from "../stockage.js?v=36";
+import { NOTES } from "../notes.js?v=36";
+import { dessinOcarina } from "../dessin.js?v=36";
+import { creerVerificateur } from "../verif.js?v=36";
+import { preparer, mesures } from "../partition.js?v=36";
+import { exerciceMelodie, exerciceTenue, jouerSon } from "./lecons.js?v=36";
 
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];
 // Si♭ et Mi♭ plutôt que La♯ et Ré♯ (comme sur les partitions en Fa).
@@ -95,8 +95,7 @@ export function vueEntrainement(racine) {
         fragiles.length ? el("p", {}, "Tes notes les plus fragiles : ",
           fragiles.map((f, i) => [i ? ", " : "", el("strong", { text: nomComplet(f.midi) }), ` (${Math.round(f.taux * 100)} % ratées sur ${f.essais})`])) : null,
         passages.length ? el("p", {}, "Tes passages les plus difficiles : ",
-          passages.map((p, i) => [i ? ", " : "", el("strong", { text: `${nomCourt(p.de)} → ${nomCourt(p.vers)}` }), ` (${p.ratees} raté${p.ratees > 1 ? "s" : ""} sur ${p.essais})`])) : null,
-        el("p", { class: "detail", text: "Ces chiffres viennent de tes karaokés (chansons et leçons). Plus tu joues, plus l'entraînement est précis." })));
+          passages.map((p, i) => [i ? ", " : "", el("strong", { text: `${nomCourt(p.de)} → ${nomCourt(p.vers)}` }), ` (${p.ratees} raté${p.ratees > 1 ? "s" : ""} sur ${p.essais})`])) : null));
     } else {
       blocs.push(el("div", { class: "intro-lecon" },
         el("p", { text: "Je n'ai pas encore assez de karaokés pour savoir quelles notes te posent problème. Joue quelques chansons en karaoké ou fais les leçons, et l'entraînement s'adaptera tout seul." }),

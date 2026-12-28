@@ -1,11 +1,12 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el, ecrire, preparerToile } from "../outils.js?v=37";
-import { texteNote } from "./cellules.js?v=37";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=37";
-import { contexteAudio, Metronome } from "../lecteur.js?v=37";
-import { ecouterMicro } from "../hauteur.js?v=37";
-import * as records from "../records-souffle.js?v=37";
-import { jouerSon } from "./lecons.js?v=37";
+import { el, ecrire, preparerToile } from "../outils.js?v=38";
+import { texteNote } from "./cellules.js?v=38";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
+import { contexteAudio, Metronome } from "../lecteur.js?v=38";
+import { ecouterMicro } from "../hauteur.js?v=38";
+import * as records from "../records-souffle.js?v=38";
+import { jouerSon } from "./lecons.js?v=38";
+import { creerRespiration } from "./respiration.js?v=38";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
@@ -48,58 +49,7 @@ export function vueSouffle(racine) {
   }
 
   // --- 1. Respiration guidée (sans ocarina) ---
-  const RYTHMES = [
-    { id: "4-2-6", nom: "Débutant : inspire 4 s, retiens 2 s, souffle 6 s", phases: [4, 2, 6] },
-    { id: "4-2-8", nom: "Moyen : inspire 4 s, retiens 2 s, souffle 8 s", phases: [4, 2, 8] },
-    { id: "4-4-12", nom: "Avancé : inspire 4 s, retiens 4 s, souffle 12 s", phases: [4, 4, 12] },
-  ];
-  const choixRythme = el("select", { "aria-label": "Rythme de respiration" }, RYTHMES.map((r) => el("option", { value: r.id, text: r.nom })));
-  const bulle = el("div", { class: "bulle-souffle" }, el("span", { class: "phase" }), el("span", { class: "compte" }));
-  const infoResp = el("p", { class: "detail" });
-  const boutonResp = el("button", { type: "button", class: "principal", icone: "lecture", text: "Commencer (5 respirations)" });
-  let minuteResp = null;
-  function stopResp() {
-    clearTimeout(minuteResp);
-    minuteResp = null;
-    bulle.className = "bulle-souffle";
-    bulle.querySelector(".phase").textContent = "";
-    bulle.querySelector(".compte").textContent = "";
-    ecrire(boutonResp, "Commencer (5 respirations)", "lecture");
-  }
-  boutonResp.addEventListener("click", () => {
-    if (minuteResp) return stopResp(), (arretActif = null);
-    prendre(stopResp);
-    const [ins, ret, exp] = RYTHMES.find((r) => r.id === choixRythme.value).phases;
-    const etapes = [];
-    for (let c = 1; c <= 5; c++) {
-      etapes.push({ nom: "Inspire par le nez…", classe: "inspire", duree: ins, cycle: c });
-      etapes.push({ nom: "Retiens…", classe: "retiens", duree: ret, cycle: c });
-      etapes.push({ nom: "Souffle doucement « sss »…", classe: "expire", duree: exp, cycle: c });
-    }
-    let i = 0;
-    let reste = 0;
-    ecrire(boutonResp, "Arrêter", "arret");
-    const tic = () => {
-      if (reste <= 0) {
-        if (i >= etapes.length) {
-          stopResp();
-          arretActif = null;
-          infoResp.textContent = "Bravo ! Tu peux refaire cet exercice chaque jour avant de jouer : 2 minutes suffisent.";
-          return;
-        }
-        const e = etapes[i++];
-        reste = e.duree;
-        bulle.style.setProperty("--duree", `${e.duree}s`);
-        bulle.className = `bulle-souffle ${e.classe}`;
-        bulle.querySelector(".phase").textContent = e.nom;
-        infoResp.textContent = `Respiration ${e.cycle} sur 5`;
-      }
-      bulle.querySelector(".compte").textContent = String(reste);
-      reste--;
-      minuteResp = setTimeout(tic, 1000);
-    };
-    tic();
-  });
+  const respiration = creerRespiration({ prendre });
 
   // --- 2. Le souffle le plus long (« sss » au micro) ---
   const affSss = el("p", { class: "grand-chrono", text: "0,0 s" });
@@ -357,7 +307,7 @@ export function vueSouffle(racine) {
       el("p", { text: "Respire par le ventre (il se gonfle quand tu inspires), garde les épaules basses et détendues. Quelques minutes de ces exercices avant de jouer font une vraie différence." })),
     el("div", { class: "exercices" },
       bloc("1. Respiration guidée (sans ocarina)", "Suis la bulle : elle grandit quand tu inspires et rétrécit quand tu souffles. Souffle lentement entre tes dents, sur un « sss » régulier.",
-        el("div", { class: "commandes" }, choixRythme, boutonResp), bulle, infoResp),
+        respiration),
       bloc("2. Le souffle le plus long", "Sans ocarina : après une grande inspiration, souffle « sssss » près du micro, le plus longtemps et le plus régulièrement possible.",
         el("div", { class: "commandes" }, boutonSss), barreSss, affSss, infoSss, recordSss),
       bloc("3. Note longue", "Tiens une note le plus longtemps possible en restant juste (dans la bande verte). C'est l'exercice préféré des joueurs d'instruments à vent !",

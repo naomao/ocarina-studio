@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=37";
-import * as stock from "../stockage.js?v=37";
-import { rendreGlissable } from "../glisser.js?v=37";
-import { ligne } from "./ligne-chanson.js?v=37";
-import { defileCd } from "./defile-cd.js?v=37";
-import * as diff from "../difficulte.js?v=37";
+import { el } from "../outils.js?v=38";
+import * as stock from "../stockage.js?v=38";
+import { rendreGlissable } from "../glisser.js?v=38";
+import { ligne } from "./ligne-chanson.js?v=38";
+import { defileCd } from "./defile-cd.js?v=38";
+import * as diff from "../difficulte.js?v=38";
 
 // Le dernier CD regardé, pour le retrouver au retour d'une chanson.
 const CLE_CD = "ocarina-studio.cd";

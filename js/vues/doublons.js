@@ -1,7 +1,7 @@
 // Page « Doublons » : chansons qui ont le même titre dans le même dossier.
-import { el } from "../outils.js?v=37";
-import * as stock from "../stockage.js?v=37";
-import * as journal from "../journal.js?v=37";
+import { el } from "../outils.js?v=38";
+import * as stock from "../stockage.js?v=38";
+import * as journal from "../journal.js?v=38";
 
 // Supprime les autres chansons du groupe, et rattache leurs séances à celle qu'on garde.
 function garder(garde, groupe) {

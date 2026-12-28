@@ -1,6 +1,7 @@
 // Parcours guidé : nos propres leçons, de la première note à toute l'étendue de l'ocarina.
 // Exercices en ABC (tonalité de Fa, comme les chiffres STL : 1 = Fa). Mélodies du domaine public.
-// Types d'exercice : "melodie" (karaoké simple) ou "tenue" (tenir une note bien stable).
+// Types d'exercice : "melodie" (karaoké simple ; sansDessin = doigtés cachés au départ),
+// "tenue" (tenir une note bien stable) ou "vibrato" (faire onduler une note en rythme).
 
 const entete = (titre, abc, tempo = 80, mesure = "4/4") =>
   `X:1\nT:${titre}\nM:${mesure}\nL:1/4\nQ:1/4=${tempo}\nK:F\n${abc}`;
@@ -91,7 +92,7 @@ export const LECONS = [
     intro: [
       "Entre certaines notes, il existe une note intermédiaire : par exemple Fa♯ entre Fa et Sol. Sur l'ocarina, on l'obtient avec un doigté « croisé » (un doigt levé, un autre posé).",
       "Ouvre la page Doigtés pour voir chacune de ces notes, puis vérifie-les ici une par une.",
-      "Avec ces notes, tu as toute l'étendue de ton ocarina : 21 notes, du La grave au Fa aigu.",
+      "Avec ces notes, tu as presque toute l'étendue de ton ocarina, du La grave au Fa aigu : il ne manque que le Si, à la leçon 8.",
     ],
     notes: [66, 68, 61, 63, 73, 75],
     exercices: [
@@ -114,6 +115,41 @@ export const LECONS = [
       { id: "tenue-fa", titre: "Note longue : Fa pendant 6 secondes", type: "tenue", midi: 65, secondes: 6 },
       { id: "tenue-do-aigu", titre: "Note longue : Do pendant 6 secondes", type: "tenue", midi: 72, secondes: 6 },
       { id: "langue-sauts", titre: "Coups de langue et sauts", type: "melodie", abc: entete("Coups de langue et sauts", "c c A A | F F A A | c c d d | c4 |]", 90) },
+    ],
+  },
+  {
+    id: "l8-doigts",
+    titre: "Gymnastique des doigts",
+    intro: [
+      "Ici, on part d'une note et on y revient sans cesse, en allant chaque fois un peu plus loin. Tes doigts retiennent ainsi le chemin entre les notes, et tu n'as plus besoin d'y penser dans les chansons.",
+      "Quand plusieurs doigts bougent, ils se lèvent et se posent exactement ensemble. Si tu entends une petite note parasite entre les deux, ralentis.",
+      "Une note s'ajoute : le Si, entre Si♭ et Do. C'est le doigté du Si♭, avec l'annulaire droit levé en plus.",
+    ],
+    notes: [71],
+    exercices: [
+      { id: "pivot-do", titre: "Main droite, en partant du Do", type: "melodie", abc: entete("Main droite depuis Do", "C D C E | C F C G | C F C E | C D C2 |]", 70) },
+      { id: "pivot-sol", titre: "Main droite, en partant du Sol", type: "melodie", abc: entete("Main droite depuis Sol", "G F G E | G D G C | G D G E | G F G2 |]", 70) },
+      { id: "pivot-gauche", titre: "Main gauche, en partant du Sol", type: "melodie", abc: entete("Main gauche depuis Sol", "G A G B | G c G B | G A G c | G4 |]", 70) },
+      { id: "si", titre: "Le Si entre La et Do", type: "melodie", abc: entete("Le Si", "c =B c A | A =B c2 | G A =B c | c4 |]", 70) },
+      { id: "pivot-pouces", titre: "Les pouces, en partant du Do", type: "melodie", abc: entete("Les pouces", "c d c e | c f c e | c d c2 | c4 |]", 70) },
+      { id: "sans-dessin", titre: "Sans regarder les doigtés", type: "melodie", sansDessin: true, abc: entete("Sans les doigtés", "C E D F | E G F A | G c A G | F4 |]", 70) },
+      { id: "chromatique", titre: "Toutes les notes, de Do à Do", type: "melodie", abc: entete("De Do à Do", "C ^C D _E | E F ^F G | ^G A _B =B | c4 |]", 60) },
+    ],
+  },
+  {
+    id: "l9-vibrato",
+    titre: "Le vibrato",
+    intro: [
+      "Le vibrato, c'est une note longue qui ondule doucement, comme une voix qui chante. Il se fait avec le souffle : les doigts et l'ocarina ne bougent pas.",
+      "Sans ocarina, souffle dans ta main en faisant « hou-hou-hou » sans couper l'air entre les « hou » : tu sens des petites vagues. Ce sont ces vagues qu'on met dans la note.",
+      "Commence par la note bien droite. Si elle tremble déjà toute seule, reviens aux notes longues de la leçon 7 : le vibrato vient plus facilement sur un son stable.",
+    ],
+    notes: [],
+    exercices: [
+      { id: "droite", titre: "D'abord une note bien droite", type: "tenue", midi: 69, secondes: 6 },
+      { id: "ondes-lentes", titre: "Une vague par seconde", type: "vibrato", midi: 69, ondes: 6, periode: 1000 },
+      { id: "ondes-moyennes", titre: "Un peu plus vite", type: "vibrato", midi: 67, ondes: 8, periode: 750 },
+      { id: "ondes-rapides", titre: "Deux vagues par seconde", type: "vibrato", midi: 72, ondes: 10, periode: 500 },
     ],
   },
 ];

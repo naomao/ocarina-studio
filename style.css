@@ -3,7 +3,7 @@
 @font-face { font-family: "Host Grotesk"; font-weight: 600 800; font-display: swap; src: url("polices/host-grotesk-latin-700-normal.woff2") format("woff2"); }
 @font-face { font-family: "DM Mono"; font-weight: 400 700; font-display: swap; src: url("polices/dm-mono-latin-500-normal.woff2") format("woff2"); }
 
-/* Couleurs : nuit presque noire, texte crème, orange chaud. Plus une surface est haute, plus elle est claire.
+/* Couleurs : nuit presque noire, texte et boutons crème ; la couleur vient des CD. Plus une surface est haute, plus elle est claire.
    Le vert et le rouge disent juste et faux. */
 [hidden] { display: none !important; }
 :root {
@@ -14,17 +14,17 @@
   --survol: oklch(0.31 0.014 110);
   --encre: oklch(0.944 0.021 85);
   --doux: oklch(0.79 0.024 85);
-  --accent: oklch(0.803 0.143 66);
-  --accent-fonce: oklch(0.855 0.115 74);
-  --accent-clair: oklch(0.803 0.143 66 / 0.16);
-  --sur-accent: oklch(0.2 0.03 55);
+  --accent: oklch(0.89 0.045 86);
+  --accent-fonce: oklch(0.945 0.034 86);
+  --accent-clair: oklch(0.89 0.045 86 / 0.15);
+  --sur-accent: oklch(0.22 0.02 80);
   --ok: oklch(0.77 0.12 155);
   --ok-clair: oklch(0.77 0.12 155 / 0.15);
   --ko: oklch(0.72 0.155 28);
   --ko-clair: oklch(0.72 0.155 28 / 0.15);
-  --ambre: oklch(0.855 0.115 78);
-  --ambre-clair: oklch(0.855 0.115 78 / 0.13);
-  --etoile: oklch(0.803 0.143 66);
+  --ambre: oklch(0.915 0.04 86);
+  --ambre-clair: oklch(0.89 0.045 86 / 0.12);
+  --etoile: oklch(0.89 0.045 86);
   --joue: oklch(0.8859 0.1539 91.2);
   --lueur-1: oklch(0.6 0.17 45);
   --lueur-2: oklch(0.52 0.08 175);
@@ -225,7 +225,7 @@ input[type="checkbox"] { width: 1.2rem; height: 1.2rem; margin: 0; flex: none; a
 .bloc h3 { margin-top: 0.2rem; }
 .carte-lecon { transition: border-color 0.2s, box-shadow 0.2s, transform 0.25s var(--glisse); }
 @media (hover: hover) {
-  .carte-lecon:hover { border-color: oklch(0.803 0.143 66 / 0.5); box-shadow: var(--ombre-haute); }
+  .carte-lecon:hover { border-color: oklch(0.89 0.045 86 / 0.5); box-shadow: var(--ombre-haute); }
 }
 summary { display: flex; align-items: center; gap: 0.5rem; list-style: none; cursor: pointer; font-weight: 650; min-height: 1.6rem; border-radius: 6px; }
 summary::-webkit-details-marker { display: none; }
@@ -495,7 +495,7 @@ body.en-glisser, body.en-glisser * { cursor: grabbing !important; }
 .boutons-carte { margin-top: auto; padding-top: 0.4rem; }
 .boutons-carte button { flex: 1 1 auto; padding-inline: 0.6rem; }
 button.ecouter { color: var(--accent-fonce); }
-.carte.verifie { outline: 3px solid oklch(0.803 0.143 66 / 0.4); }
+.carte.verifie { outline: 3px solid oklch(0.89 0.045 86 / 0.4); }
 .carte.reussie { background: var(--ok-clair); outline: 2px solid var(--ok); }
 .verif { margin: 0.6rem 0 0; font-weight: 600; color: var(--doux); }
 .verif.ok { color: var(--ok); }
@@ -550,7 +550,7 @@ button.ecouter { color: var(--accent-fonce); }
 .graphique-jours .colonne { flex: 1; width: min(70%, 3.2rem); display: flex; align-items: flex-end; background: var(--creux); border-radius: 8px; overflow: hidden; }
 .graphique-jours .colonne span {
   display: block; width: 100%; border-radius: 8px; background: var(--accent);
-  background: linear-gradient(in oklch, oklch(0.83 0.135 76), oklch(0.66 0.17 45));
+  background: linear-gradient(in oklch, oklch(0.92 0.04 86), oklch(0.72 0.05 80));
 }
 .graphique-jours .minutes { font-size: 0.82rem; font-weight: 600; color: var(--doux); min-height: 1.1rem; }
 .graphique-jours .nom { font-size: 0.85rem; font-weight: 550; color: var(--doux); margin-top: 0.3rem; }
@@ -635,7 +635,7 @@ button.ecouter { color: var(--accent-fonce); }
 .carte-lecon .titre { font-weight: 650; font-size: 1.1rem; line-height: 1.3; }
 .carte-lecon .detail, .etat-lecon .detail { margin: 0; }
 .numero-lecon { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--accent-clair); color: var(--accent-fonce); font-weight: 700; }
-.carte-lecon.conseillee { border-color: oklch(0.803 0.143 66 / 0.5); }
+.carte-lecon.conseillee { border-color: oklch(0.89 0.045 86 / 0.5); }
 .carte-lecon.conseillee .numero-lecon { background: var(--accent); color: var(--sur-accent); }
 .carte-lecon.terminee .numero-lecon { background: var(--ok); color: var(--sur-accent); }
 .etat-lecon { max-width: 420px; margin-bottom: 1rem; }
@@ -659,9 +659,9 @@ button.ecouter { color: var(--accent-fonce); }
 .bulle-souffle {
   --duree: 4s; width: 190px; height: 190px; margin: 1rem auto; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  color: oklch(0.24 0.05 45); background: oklch(0.8 0.13 66);
-  background: radial-gradient(in oklch circle at 40% 32%, oklch(0.94 0.075 92), oklch(0.8 0.14 66) 50%, oklch(0.62 0.17 42));
-  box-shadow: 0 0 60px oklch(0.6 0.17 45 / 0.35);
+  color: var(--sur-accent); background: var(--accent);
+  background: radial-gradient(in oklch circle at 40% 32%, oklch(0.965 0.025 88), oklch(0.88 0.045 86) 50%, oklch(0.68 0.055 78));
+  box-shadow: 0 0 60px oklch(0.89 0.045 86 / 0.22);
   transform: scale(0.6); transition: transform var(--duree) ease-in-out;
 }
 .bulle-souffle.inspire, .bulle-souffle.retiens { transform: scale(1); }

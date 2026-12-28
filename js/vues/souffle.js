@@ -1,11 +1,11 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el, ecrire, preparerToile } from "../outils.js?v=36";
-import { texteNote } from "./cellules.js?v=36";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=36";
-import { contexteAudio, Metronome } from "../lecteur.js?v=36";
-import { ecouterMicro } from "../hauteur.js?v=36";
-import * as records from "../records-souffle.js?v=36";
-import { jouerSon } from "./lecons.js?v=36";
+import { el, ecrire, preparerToile } from "../outils.js?v=37";
+import { texteNote } from "./cellules.js?v=37";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=37";
+import { contexteAudio, Metronome } from "../lecteur.js?v=37";
+import { ecouterMicro } from "../hauteur.js?v=37";
+import * as records from "../records-souffle.js?v=37";
+import { jouerSon } from "./lecons.js?v=37";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
@@ -197,7 +197,7 @@ export function vueSouffle(racine) {
     ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(L, H / 2); ctx.stroke();
     if (!points.length) return;
     const duree = Math.max(10, points[points.length - 1].t + 1);
-    ctx.strokeStyle = "#ffa94a";
+    ctx.strokeStyle = "#e8d9bb";
     ctx.lineWidth = 3;
     ctx.beginPath();
     points.forEach((p, i) => (i ? ctx.lineTo((p.t / duree) * L, y(p.c)) : ctx.moveTo((p.t / duree) * L, y(p.c))));

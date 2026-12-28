@@ -1,10 +1,10 @@
-import { el } from "../outils.js?v=37";
-import * as stock from "../stockage.js?v=37";
-import * as journal from "../journal.js?v=37";
-import * as diff from "../difficulte.js?v=37";
-import { ligne } from "./ligne-chanson.js?v=37";
-import { bacCd } from "./bac-cd.js?v=37";
-import * as chrono from "../chrono.js?v=37";
+import { el } from "../outils.js?v=38";
+import * as stock from "../stockage.js?v=38";
+import * as journal from "../journal.js?v=38";
+import * as diff from "../difficulte.js?v=38";
+import { ligne } from "./ligne-chanson.js?v=38";
+import { bacCd } from "./bac-cd.js?v=38";
+import * as chrono from "../chrono.js?v=38";
 
 let derniere = ""; // la chanson laissée devant, pour la retrouver en revenant sur la page
 

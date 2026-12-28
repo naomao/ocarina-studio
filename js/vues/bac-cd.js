@@ -1,6 +1,6 @@
 // Le bac à CD des chansons en cours : les boîtiers sont rangés l'un derrière l'autre, le titre sur le bandeau du haut.
 // On tire celui de devant vers le bas pour voir le suivant, vers le haut pour revenir ; le bac tourne en rond.
-import { el } from "../outils.js?v=37";
+import { el } from "../outils.js?v=38";
 
 // Nom de l'image et couleurs des deux lueurs du fond (elles teintent aussi le bandeau).
 const POCHETTES = {

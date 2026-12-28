@@ -1,19 +1,20 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=37";
-import { vueAjouter } from "./vues/ajouter.js?v=37";
-import { vueChanson } from "./vues/chanson.js?v=37";
-import { vueDoigtes } from "./vues/doigtes.js?v=37";
-import { vueJournal } from "./vues/journal.js?v=37";
-import { vueAccordeur } from "./vues/accordeur.js?v=37";
-import { vueDoublons } from "./vues/doublons.js?v=37";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=37";
-import { vueEntrainement } from "./vues/entrainement.js?v=37";
-import { vueSouffle } from "./vues/souffle.js?v=37";
-import { vueReglages } from "./vues/reglages.js?v=37";
-import * as synchro from "./synchro.js?v=37";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=37";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=38";
+import { vueAjouter } from "./vues/ajouter.js?v=38";
+import { vueChanson } from "./vues/chanson.js?v=38";
+import { vueDoigtes } from "./vues/doigtes.js?v=38";
+import { vueJournal } from "./vues/journal.js?v=38";
+import { vueAccordeur } from "./vues/accordeur.js?v=38";
+import { vueDoublons } from "./vues/doublons.js?v=38";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=38";
+import { vueEntrainement } from "./vues/entrainement.js?v=38";
+import { vueSouffle } from "./vues/souffle.js?v=38";
+import { vueEchauffement } from "./vues/echauffement.js?v=38";
+import { vueReglages } from "./vues/reglages.js?v=38";
+import * as synchro from "./synchro.js?v=38";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=38";
 
-import { ecrire } from "./outils.js?v=37";
-import { icone } from "./icones.js?v=37";
+import { ecrire } from "./outils.js?v=38";
+import { icone } from "./icones.js?v=38";
 
 const racine = document.querySelector("#contenu");
 const boutonPlus = document.querySelector(".bouton-plus");
@@ -26,7 +27,7 @@ function router() {
   const [, page, param] = chemin.split("/");
   document.querySelectorAll(".entete nav a").forEach((a) => {
     const cible = a.getAttribute("href").replace(/^#\//, "");
-    const actif = cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)) || (cible === "lecons" && ["entrainement", "souffle"].includes(page));
+    const actif = cible === (page || "") || (cible === "" && ["chanson", "dossier", "doublons"].includes(page)) || (cible === "lecons" && ["entrainement", "souffle", "echauffement"].includes(page));
     a.classList.toggle("actif", actif);
     if (actif) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
@@ -40,6 +41,7 @@ function router() {
   else if (page === "lecons" && param) nettoyer = vueLecon(racine, decodeURIComponent(param)) || nettoyer;
   else if (page === "lecons") vueLecons(racine);
   else if (page === "souffle") nettoyer = vueSouffle(racine) || nettoyer;
+  else if (page === "echauffement") nettoyer = vueEchauffement(racine) || nettoyer;
   else if (page === "entrainement") nettoyer = vueEntrainement(racine) || nettoyer;
   else if (page === "reglages") nettoyer = vueReglages(racine) || nettoyer;
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;

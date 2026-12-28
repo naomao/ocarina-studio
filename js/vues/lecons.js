@@ -1,16 +1,18 @@
 // Parcours guidé : liste des leçons, et page d'une leçon (notes à vérifier + exercices au micro).
-import { el, ecrire } from "../outils.js?v=37";
-import { LECONS, trouverLecon } from "../lecons.js?v=37";
-import { icone } from "../icones.js?v=37";
-import * as progres from "../progres-lecons.js?v=37";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=37";
-import { dessinOcarina } from "../dessin.js?v=37";
-import { creerVerificateur } from "../verif.js?v=37";
-import { preparer, mesures, tempoQpm } from "../partition.js?v=37";
-import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=37";
-import { Lecteur, contexteAudio } from "../lecteur.js?v=37";
-import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=37";
-import { ecouterMicro } from "../hauteur.js?v=37";
+import { el, ecrire } from "../outils.js?v=38";
+import { LECONS, trouverLecon } from "../lecons.js?v=38";
+import { icone } from "../icones.js?v=38";
+import * as progres from "../progres-lecons.js?v=38";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
+import { dessinOcarina } from "../dessin.js?v=38";
+import { creerVerificateur } from "../verif.js?v=38";
+import { preparer, mesures, tempoQpm } from "../partition.js?v=38";
+import { cellule, etiquetteStl, motOctave, texteNote } from "./cellules.js?v=38";
+import { Lecteur, contexteAudio } from "../lecteur.js?v=38";
+import { KaraokeSimple, TOLERANCE } from "../karaoke.js?v=38";
+import { ecouterMicro } from "../hauteur.js?v=38";
+import { exerciceVibrato } from "./vibrato.js?v=38";
+import { faitAujourdhui } from "../records-souffle.js?v=38";
 
 function barre(faites, total) {
   const pc = total ? Math.round((100 * faites) / total) : 0;
@@ -18,8 +20,8 @@ function barre(faites, total) {
     el("span", { style: `width:${pc}%` }));
 }
 
-function raccourci(href, nomIcone, titre, detail) {
-  return el("a", { href, class: "carte-lecon raccourci" },
+function raccourci(href, nomIcone, titre, detail, classe = "") {
+  return el("a", { href, class: `carte-lecon raccourci ${classe}` },
     el("span", { class: "numero-lecon" }, icone(nomIcone)),
     el("span", { class: "texte-lecon" }, el("span", { class: "titre", text: titre }), el("span", { class: "detail", text: detail })));
 }
@@ -29,6 +31,7 @@ export function vueLecons(racine) {
   racine.replaceChildren(el("section", { class: "page-lecons" },
     el("h2", { text: "Leçons" }),
     el("div", { class: "a-cote" },
+      raccourci("#/echauffement", "chrono", "Échauffement", faitAujourdhui() ? "✓ Fait aujourd'hui" : "5 minutes avant de jouer : souffle, note longue, doigts et langue.", "large"),
       raccourci("#/entrainement", "cible", "Entraînement ciblé", "Des exercices fabriqués à partir des notes et passages que tu rates le plus."),
       raccourci("#/souffle", "souffle", "Souffle", "Respiration guidée, souffle le plus long, notes longues et coups de langue en rythme.")),
     el("p", { class: "aide", text: "Un exercice est réussi à partir de 80 %." }),
@@ -113,7 +116,7 @@ export function vueLecon(racine, id) {
         return p.exercices[ex.id];
       },
     };
-    return ex.type === "tenue" ? exerciceTenue(ex, options) : exerciceMelodie(ex, options);
+    return creerExercice(ex, options);
   });
 
   // Un seul exercice actif à la fois (le micro et le son sont partagés).
@@ -155,7 +158,11 @@ export function jouerSon(midiEcrit, duree = 1.2) {
   osc.stop(t + duree + 0.05);
 }
 
-function enTeteExercice(ex, score) {
+export function creerExercice(ex, options) {
+  return (ex.type === "tenue" ? exerciceTenue : ex.type === "vibrato" ? exerciceVibrato : exerciceMelodie)(ex, options);
+}
+
+export function enTeteExercice(ex, score) {
   const badge = el("span", { class: "badge-ex" });
   const maj = (s) => {
     badge.textContent = s === undefined ? "" : s >= progres.REUSSITE ? `✓ ${s} %` : `${s} %`;
@@ -170,14 +177,26 @@ function enTeteExercice(ex, score) {
 export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
   const { titre, maj } = enTeteExercice(ex, scoreInitial);
   const portee = el("div", { class: "portee" });
-  const grille = el("div", { class: "grille style-combine" });
+  const grille = el("div", { class: "grille" });
   const direct = el("p", { class: "kara-direct" });
   const resultat = el("p", { class: "kara-resultat", role: "status" });
   const element = el("div", { class: "exercice" }, titre, el("div", { class: "feuille" }, portee, grille), direct, resultat);
   const abcAffiche = ex.abc.replace(/^[TCSNZH]:.*(\r?\n|$)/gm, "");
   const visuel = preparer(abcAffiche, portee, { add_classes: true, staffwidth: 520 });
   const parMesure = mesures(visuel);
-  grille.append(...parMesure.map((m, i) => el("div", { class: "mesure", dataset: { mesure: i } }, m.map((n) => cellule(n, "combine")))));
+  function remplirGrille(style) {
+    grille.className = `grille style-${style}`;
+    grille.replaceChildren(...parMesure.map((m, i) => el("div", { class: "mesure", dataset: { mesure: i } }, m.map((n) => cellule(n, style)))));
+  }
+  remplirGrille(ex.sansDessin ? "solfege" : "combine");
+  const boutonDessins = ex.sansDessin ? el("button", { type: "button", text: "Voir les doigtés", "aria-pressed": "false", onclick: () => {
+    stop();
+    const montrer = grille.classList.contains("style-solfege");
+    remplirGrille(montrer ? "combine" : "solfege");
+    nettoyer("kara-juste", "kara-faux", "kara-erreur");
+    boutonDessins.textContent = montrer ? "Cacher les doigtés" : "Voir les doigtés";
+    boutonDessins.setAttribute("aria-pressed", String(montrer));
+  } }) : null;
   const toutes = parMesure.flatMap((m, i) => m.map((n) => ({ ...n, mesure: i })));
   let karaoke = null;
   let lecteur = null;
@@ -275,7 +294,7 @@ export function exerciceMelodie(ex, { prendre, scoreInitial, surScore }) {
     }
   });
 
-  element.insertBefore(el("div", { class: "commandes" }, boutonEcouter, boutonJouer, boutonPasser), direct);
+  element.insertBefore(el("div", { class: "commandes" }, boutonEcouter, boutonJouer, boutonPasser, boutonDessins), direct);
   return { element };
 }
 

@@ -627,7 +627,8 @@ button.ecouter { color: var(--accent-fonce); }
 .options-avance { display: inline-flex; flex-wrap: wrap; gap: 0.3rem 1rem; }
 
 /* Leçons */
-.a-cote { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.a-cote { display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); }
+.a-cote .large { grid-column: 1 / -1; }
 .liste-lecons { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.6rem; }
 .carte-lecon { display: flex; gap: 0.9rem; align-items: center; text-decoration: none; color: var(--encre); }
 .carte-lecon:hover { color: var(--encre); }
@@ -668,6 +669,16 @@ button.ecouter { color: var(--accent-fonce); }
 .bulle-souffle.expire { transform: scale(0.6); }
 .bulle-souffle .phase { font-weight: 700; font-size: 1rem; padding: 0 0.8rem; }
 .bulle-souffle .compte { font-size: 2rem; font-weight: 700; }
+.vibrato .tenue-corps { align-items: flex-start; }
+.vibrato .bulle-souffle { width: 110px; height: 110px; margin-block: 0.4rem; }
+.bulle-souffle.vague { animation: vague var(--duree) ease-in-out infinite alternate; }
+@keyframes vague { from { transform: scale(0.72); } to { transform: scale(0.95); } }
+.tete-echauffement { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; }
+.tete-echauffement .grand-chrono { margin: 0; }
+.semaine-echauffement { display: flex; gap: 0.5rem; margin: 0.8rem 0; padding: 0; list-style: none; }
+.semaine-echauffement li { width: 2.4rem; height: 2.4rem; border-radius: 50%; display: grid; place-items: center; background: var(--creux); color: var(--doux); font-weight: 700; }
+.semaine-echauffement .fait { background: var(--ok); color: var(--sur-accent); }
+.semaine-echauffement .jour { outline: 2px solid var(--trait-fort); outline-offset: 2px; }
 .grand-chrono { font-size: 2.2rem; font-weight: 700; letter-spacing: -0.02em; margin: 0.6rem 0 0; font-variant-numeric: tabular-nums; }
 .temps-langue { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0 0.2rem; }
 .temps-langue .temps { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--creux); box-shadow: inset 0 0 0 1px var(--trait); color: var(--sur-accent); font-weight: 700; font-size: 0.95rem; }

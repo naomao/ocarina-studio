@@ -1,19 +1,19 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=36";
-import { vueAjouter } from "./vues/ajouter.js?v=36";
-import { vueChanson } from "./vues/chanson.js?v=36";
-import { vueDoigtes } from "./vues/doigtes.js?v=36";
-import { vueJournal } from "./vues/journal.js?v=36";
-import { vueAccordeur } from "./vues/accordeur.js?v=36";
-import { vueDoublons } from "./vues/doublons.js?v=36";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=36";
-import { vueEntrainement } from "./vues/entrainement.js?v=36";
-import { vueSouffle } from "./vues/souffle.js?v=36";
-import { vueReglages } from "./vues/reglages.js?v=36";
-import * as synchro from "./synchro.js?v=36";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=36";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=37";
+import { vueAjouter } from "./vues/ajouter.js?v=37";
+import { vueChanson } from "./vues/chanson.js?v=37";
+import { vueDoigtes } from "./vues/doigtes.js?v=37";
+import { vueJournal } from "./vues/journal.js?v=37";
+import { vueAccordeur } from "./vues/accordeur.js?v=37";
+import { vueDoublons } from "./vues/doublons.js?v=37";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=37";
+import { vueEntrainement } from "./vues/entrainement.js?v=37";
+import { vueSouffle } from "./vues/souffle.js?v=37";
+import { vueReglages } from "./vues/reglages.js?v=37";
+import * as synchro from "./synchro.js?v=37";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=37";
 
-import { ecrire } from "./outils.js?v=36";
-import { icone } from "./icones.js?v=36";
+import { ecrire } from "./outils.js?v=37";
+import { icone } from "./icones.js?v=37";
 
 const racine = document.querySelector("#contenu");
 const boutonPlus = document.querySelector(".bouton-plus");

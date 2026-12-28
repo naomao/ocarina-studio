@@ -1,11 +1,11 @@
 // Page « Accordeur » : la note jouée au micro, sa justesse, un conseil de souffle,
 // une note de référence et un exercice de note tenue.
-import { el, ecrire, preparerToile } from "../outils.js?v=36";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=36";
-import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=36";
-import { dessinOcarina } from "../dessin.js?v=36";
-import { contexteAudio } from "../lecteur.js?v=36";
-import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=36";
+import { el, ecrire, preparerToile } from "../outils.js?v=37";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=37";
+import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=37";
+import { dessinOcarina } from "../dessin.js?v=37";
+import { contexteAudio } from "../lecteur.js?v=37";
+import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=37";
 
 const CLE_RECORDS = "ocarina-studio.notes-tenues";
 const DUREE_TENUE = 8; // secondes
@@ -218,7 +218,7 @@ export function vueAccordeur(racine) {
     ctx.fillText("-50", 4, H - 6);
     const m = tenue?.mesures || [];
     if (!m.length) return;
-    ctx.strokeStyle = "#ffa94a";
+    ctx.strokeStyle = "#e8d9bb";
     ctx.lineWidth = 3;
     ctx.beginPath();
     m.forEach((p, i) => {

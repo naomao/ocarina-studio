@@ -1,5 +1,5 @@
-import { el } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
+import { el } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
 
 // Champ texte avec la liste des dossiers existants ; "/" crée un sous-dossier.
 export function champDossier(valeur = "") {

@@ -1,11 +1,11 @@
 // Page « Accordeur » : la note jouée au micro, sa justesse, un conseil de souffle,
 // une note de référence et un exercice de note tenue.
-import { el, ecrire, preparerToile } from "../outils.js?v=38";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
-import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=38";
-import { dessinOcarina } from "../dessin.js?v=38";
-import { contexteAudio } from "../lecteur.js?v=38";
-import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=38";
+import { el, ecrire, preparerToile } from "../outils.js?v=39";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=39";
+import { solfege, lettreOctave, texteStl, doigte, dansEtendue } from "../notation.js?v=39";
+import { dessinOcarina } from "../dessin.js?v=39";
+import { contexteAudio } from "../lecteur.js?v=39";
+import { ecouterMicro, frequenceDepuisMidi } from "../hauteur.js?v=39";
 
 const CLE_RECORDS = "ocarina-studio.notes-tenues";
 const DUREE_TENUE = 8; // secondes
@@ -199,7 +199,7 @@ export function vueAccordeur(racine) {
       localStorage.setItem(CLE_RECORDS, JSON.stringify(tous));
     }
     const tendance = moyenne > 8 ? " En moyenne un peu haut : souffle plus doucement." : moyenne < -8 ? " En moyenne un peu bas : souffle un peu plus fort." : "";
-    resultatTenue.textContent = `Stabilité : ${score} % du temps juste (à ±10 cents).${tendance}${score > ancien ? (ancien ? " Nouveau record ! 🎉" : "") : ` Ton record : ${ancien} %.`}`;
+    resultatTenue.textContent = `Stabilité : ${score} % du temps juste (à ±10 cents).${tendance}${score > ancien ? (ancien ? " Nouveau record." : "") : ` Ton record : ${ancien} %.`}`;
   }
 
   function dessinerCourbe() {

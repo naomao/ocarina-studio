@@ -1,10 +1,10 @@
-import { el } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
-import * as journal from "../journal.js?v=38";
-import * as diff from "../difficulte.js?v=38";
-import { ligne } from "./ligne-chanson.js?v=38";
-import { bacCd } from "./bac-cd.js?v=38";
-import * as chrono from "../chrono.js?v=38";
+import { el } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
+import * as journal from "../journal.js?v=39";
+import * as diff from "../difficulte.js?v=39";
+import { ligne } from "./ligne-chanson.js?v=39";
+import { bacCd } from "./bac-cd.js?v=39";
+import * as chrono from "../chrono.js?v=39";
 
 let derniere = ""; // la chanson laissée devant, pour la retrouver en revenant sur la page
 
@@ -46,7 +46,7 @@ export function vueEnCours(racine) {
           },
         });
     fiche.replaceChildren(
-      el("h3", { class: "nom-bac", text: stock.titreDepuisAbc(c.abc) }),
+      el("h3", { class: "nom-bac", text: stock.titreDepuisAbc(c.abc).replace(/-(?=\S)/g, "-\u2060") }) /* « dirai-je » reste sur une ligne */,
       el("p", { class: "detail-bac" }, stats.has(c.id) ? [el("span", { class: "prefixe", text: "Dernière fois : " }), detail(c).replace("Dernière fois : ", "")] : detail(c)),
       el("div", { class: "actions-bac" },
         el("button", { type: "button", class: "principal", icone: "lecture", text: stats.has(c.id) ? "Reprendre" : "Commencer", onclick: () => ouvrir(c.id) }),

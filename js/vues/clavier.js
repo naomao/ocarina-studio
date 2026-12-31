@@ -1,13 +1,13 @@
 // Écrire une partition sans ABC : on choisit une durée, puis on tape les notes sur un
 // clavier de doigtés d'ocarina (ou on les joue au micro). L'ABC est fabriqué tout seul.
-import { el, ecrire } from "../outils.js?v=38";
-import { etiquetteStl, motOctave } from "./cellules.js?v=38";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
-import { dessinOcarina } from "../dessin.js?v=38";
-import { preparer } from "../partition.js?v=38";
-import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=38";
-import { ecouterMicro } from "../hauteur.js?v=38";
-import { jouerSon } from "./lecons.js?v=38";
+import { el, ecrire } from "../outils.js?v=39";
+import { etiquetteStl, motOctave } from "./cellules.js?v=39";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=39";
+import { dessinOcarina } from "../dessin.js?v=39";
+import { preparer } from "../partition.js?v=39";
+import { Lecteur, Metronome, contexteAudio } from "../lecteur.js?v=39";
+import { ecouterMicro } from "../hauteur.js?v=39";
+import { jouerSon } from "./lecons.js?v=39";
 
 const CLE_BROUILLON = "ocarina-studio.brouillon";
 const PAS = ["C", "^C", "D", "_E", "E", "F", "^F", "G", "^G", "A", "_B", "B"];

@@ -1,9 +1,9 @@
 // Échauffement de 5 minutes : cinq étapes minutées, qui changent un peu chaque jour.
-import { el } from "../outils.js?v=38";
-import { trouverLecon } from "../lecons.js?v=38";
-import * as records from "../records-souffle.js?v=38";
-import { creerExercice } from "./lecons.js?v=38";
-import { creerRespiration } from "./respiration.js?v=38";
+import { el } from "../outils.js?v=39";
+import { trouverLecon } from "../lecons.js?v=39";
+import * as records from "../records-souffle.js?v=39";
+import { creerExercice } from "./lecons.js?v=39";
+import { creerRespiration } from "./respiration.js?v=39";
 
 const melodie = (id, titre, notes) => ({ id, titre, type: "melodie", abc: `X:1\nT:${titre}\nM:4/4\nL:1/4\nQ:1/4=80\nK:F\n${notes}` });
 
@@ -80,7 +80,7 @@ export function vueEchauffement(racine) {
     if (i >= etapes.length) {
       records.proposer(["echauffements", records.cleJour()], 1);
       page(
-        el("p", { class: "conseil", text: "Échauffement terminé, tu peux jouer !" }),
+        el("p", { class: "conseil", text: "Échauffement terminé, tu peux jouer." }),
         semaine(),
         el("a", { href: "#/en-cours", class: "bouton principal", text: "Mes chansons en cours" }));
       window.scrollTo(0, 0);

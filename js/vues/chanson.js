@@ -1,15 +1,15 @@
-import { el, ecrire, boutonConfirmation } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
-import { champDossier } from "./dossier.js?v=38";
-import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=38";
-import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=38";
-import { dessinOcarina } from "../dessin.js?v=38";
-import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=38";
-import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=38";
-import { cellule } from "./cellules.js?v=38";
-import { ouvrirPleinePage } from "./pleine-page.js?v=38";
-import * as chrono from "../chrono.js?v=38";
-import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=38";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
+import { champDossier } from "./dossier.js?v=39";
+import { preparer, mesures, tempoQpm, mesure as lireMesure, meilleureTransposition } from "../partition.js?v=39";
+import { solfege, lettre, chiffreStl, doigte, dansEtendue } from "../notation.js?v=39";
+import { dessinOcarina } from "../dessin.js?v=39";
+import { Lecteur, Metronome, INSTRUMENTS } from "../lecteur.js?v=39";
+import { Karaoke, KaraokeSimple, TOLERANCE } from "../karaoke.js?v=39";
+import { cellule } from "./cellules.js?v=39";
+import { ouvrirPleinePage } from "./pleine-page.js?v=39";
+import * as chrono from "../chrono.js?v=39";
+import { barrePratique, blocNotes, blocEnregistrements } from "./pratique.js?v=39";
 
 const STYLES = [
   { id: "combine", nom: "Portée et dessins" },
@@ -457,7 +457,7 @@ export function vueChanson(racine, id) {
     const ratees = r.notes.filter((a) => !a.juste);
     const silences = ratees.filter((a) => a.silence).length;
     const mesuresRatees = [...new Set(ratees.map((a) => a.note.mesure))].sort((a, b) => a - b);
-    const bravo = r.score >= 95 ? "Parfait ! 🎉" : r.score >= 80 ? "Très bien ! 👏" : r.score >= 50 ? "Bien, continue comme ça 🙂" : "Courage, ça vient avec la pratique 💪";
+    const bravo = r.score >= 95 ? "Presque tout est juste." : r.score >= 80 ? "Très bien." : r.score >= 50 ? "Plus de la moitié, c'est en bonne voie." : "Reprends-la plus lentement, ou par petits passages.";
     const blocs = [
       el("p", { class: "kara-score" }, el("strong", { text: `${r.score} %` }),
         ` (${r.justes} note${r.justes > 1 ? "s" : ""} ${prefs.karaokeMode === "avance" ? "juste" : "trouvée"}${r.justes > 1 ? "s" : ""}${prefs.karaokeMode === "avance" ? "" : " du premier coup"} sur ${r.total}). ${bravo}`),

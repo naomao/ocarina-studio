@@ -1,6 +1,6 @@
 // Les CD de la bibliothèque : un disque par dossier, qui défile au doigt, au clavier ou avec les flèches.
 // Au milieu, le disque est sorti et posé à plat ; sur les côtés, chacun reste dans son boîtier.
-import { el } from "../outils.js?v=38";
+import { el } from "../outils.js?v=39";
 
 // Nom de l'image et couleurs des deux lueurs du fond.
 const DISQUES = {

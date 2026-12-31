@@ -1,12 +1,18 @@
-import { icone } from "./icones.js?v=38";
+import { icone } from "./icones.js?v=39";
+
+// En français, l'espace avant « : ; ! ? % » et dans les guillemets ne doit pas passer à la ligne.
+export const typo = (t) => String(t).replace(/« /g, "«\u00a0").replace(/ (?=[»:;!?%])/g, "\u00a0");
+// Dans ces éléments, le texte sert aussi de valeur : on n'y touche pas.
+const BRUTS = ["textarea", "option", "code", "pre"];
 
 // Petits outils pour construire les pages sans HTML brut (tout le texte passe par textContent).
 export function el(tag, attrs = {}, ...enfants) {
   const e = document.createElement(tag);
+  const brut = BRUTS.includes(tag);
   for (const [k, v] of Object.entries(attrs)) {
     if (v === undefined || v === null || v === false) continue;
     if (k === "class") e.className = v;
-    else if (k === "text") e.textContent = v;
+    else if (k === "text") e.textContent = brut ? v : typo(v);
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else if (k === "icone") continue; // posée à la fin, devant le texte
     else if (k === "dataset") Object.assign(e.dataset, v);
@@ -15,14 +21,14 @@ export function el(tag, attrs = {}, ...enfants) {
   if (attrs.icone) e.prepend(icone(attrs.icone));
   for (const enfant of enfants.flat(Infinity)) {
     if (enfant === null || enfant === undefined || enfant === false) continue;
-    e.append(enfant instanceof Node ? enfant : document.createTextNode(String(enfant)));
+    e.append(enfant instanceof Node ? enfant : document.createTextNode(brut ? String(enfant) : typo(enfant)));
   }
   return e;
 }
 
 // Change le texte d'un bouton, avec son icône devant.
 export function ecrire(e, texte, nomIcone) {
-  e.textContent = texte;
+  e.textContent = typo(texte);
   if (nomIcone) e.prepend(icone(nomIcone));
 }
 

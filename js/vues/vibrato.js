@@ -1,13 +1,13 @@
 // Exercice de vibrato : faire onduler une note au rythme de la bulle, le micro dessine les vagues.
-import { el, ecrire, preparerToile } from "../outils.js?v=38";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
-import { dessinOcarina } from "../dessin.js?v=38";
-import { contexteAudio } from "../lecteur.js?v=38";
-import { ecouterMicro } from "../hauteur.js?v=38";
-import { analyserVibrato } from "../vibrato.js?v=38";
-import { REUSSITE } from "../progres-lecons.js?v=38";
-import { texteNote } from "./cellules.js?v=38";
-import { enTeteExercice } from "./lecons.js?v=38";
+import { el, ecrire, preparerToile } from "../outils.js?v=39";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=39";
+import { dessinOcarina } from "../dessin.js?v=39";
+import { contexteAudio } from "../lecteur.js?v=39";
+import { ecouterMicro } from "../hauteur.js?v=39";
+import { analyserVibrato } from "../vibrato.js?v=39";
+import { REUSSITE } from "../progres-lecons.js?v=39";
+import { texteNote } from "./cellules.js?v=39";
+import { enTeteExercice } from "./lecons.js?v=39";
 
 const NOTE_PERDUE_MS = 500;
 
@@ -92,7 +92,7 @@ export function exerciceVibrato(ex, { prendre, scoreInitial, surScore }) {
       resultat.textContent = "La note est restée droite : pousse un peu plus l'air sur chaque « hou ».";
       return;
     }
-    const conseil = score >= REUSSITE ? "Exercice réussi ! 🎉"
+    const conseil = score >= REUSSITE ? "Exercice réussi."
       : a.periodeMoyenne > ex.periode * 1.2 ? "Tes vagues sont un peu lentes : suis la bulle."
       : a.periodeMoyenne && a.periodeMoyenne < ex.periode * 0.8 ? "Tes vagues sont un peu rapides : suis la bulle."
       : "Essaie de faire des vagues toutes pareilles, sans couper l'air.";

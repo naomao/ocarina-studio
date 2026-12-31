@@ -1,10 +1,10 @@
 // Page « Journal » : séances, progrès de la semaine, série de jours, chansons les plus travaillées.
-import { el, boutonConfirmation } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
-import * as journal from "../journal.js?v=38";
-import * as chrono from "../chrono.js?v=38";
-import { icone } from "../icones.js?v=38";
-import * as diff from "../difficulte.js?v=38";
+import { el, boutonConfirmation } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
+import * as journal from "../journal.js?v=39";
+import * as chrono from "../chrono.js?v=39";
+import { icone } from "../icones.js?v=39";
+import * as diff from "../difficulte.js?v=39";
 
 const OBJECTIFS = [15, 30, 60, 90, 120, 180, 240, 300];
 
@@ -44,29 +44,18 @@ export function vueJournal(racine) {
     const serie = journal.serie(liste);
     const total = liste.reduce((t, s) => t + s.duree, 0);
     const maitrisees = stock.toutes().filter((c) => c.statut === "maitrisee").length;
-    return el("div", { class: "cartes-stats" },
-      el("div", { class: "stat large" },
-        el("span", { class: "etiquette", text: "Cette semaine" }),
-        el("span", { class: "valeur", text: journal.texteDuree(semaine * 60) }),
-        el("div", { class: "barre-progres", role: "progressbar", "aria-valuenow": pourcent, "aria-valuemin": 0, "aria-valuemax": 100 },
-          el("span", { style: `width:${pourcent}%` })),
-        el("span", { class: "detail" }, pourcent >= 100 ? "Objectif atteint ! Objectif : " : `${pourcent} % de l'objectif : `, choix),
-      ),
-      el("div", { class: "stat" },
-        el("span", { class: "etiquette", text: "Série" }),
-        el("span", { class: "valeur", text: `${serie} jour${serie > 1 ? "s" : ""}` }),
-        el("span", { class: "detail", text: serie ? "d'affilée" : "Joue aujourd'hui pour la lancer" }),
-      ),
-      el("div", { class: "stat" },
-        el("span", { class: "etiquette", text: "Au total" }),
-        el("span", { class: "valeur", text: journal.texteDuree(total) }),
-        el("span", { class: "detail", text: `${liste.length} séance${liste.length > 1 ? "s" : ""}` }),
-      ),
-      el("div", { class: "stat" },
-        el("span", { class: "etiquette", text: "Maîtrisées" }),
-        el("span", { class: "valeur", text: String(maitrisees) }),
-        el("span", { class: "detail", text: `chanson${maitrisees > 1 ? "s" : ""}` }),
-      ),
+    const pl = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
+    const bilan = [
+      serie ? `${pl(serie, "jour")} d'affilée` : null,
+      liste.length ? `${pl(liste.length, "séance")} en tout, soit ${journal.texteDuree(total)}` : null,
+      maitrisees ? pl(maitrisees, "chanson") + (maitrisees > 1 ? " maîtrisées" : " maîtrisée") : null,
+    ].filter(Boolean).join(", ");
+    return el("div", { class: "semaine" },
+      el("p", { class: "valeur", text: journal.texteDuree(semaine * 60) }),
+      el("div", { class: "barre-progres", role: "progressbar", "aria-label": "Objectif de la semaine", "aria-valuenow": pourcent, "aria-valuemin": 0, "aria-valuemax": 100 },
+        el("span", { style: `width:${pourcent}%` })),
+      el("div", { class: "detail" }, pourcent >= 100 ? "cette semaine, objectif atteint :" : "cette semaine, sur un objectif de", choix),
+      bilan ? el("p", { class: "bilan", text: `${bilan}.` }) : null,
     );
   }
 
@@ -89,8 +78,8 @@ export function vueJournal(racine) {
     return el("p", { class: "conseil" },
       icone("cible"), "Chanson conseillée pour la suite : ",
       el("a", { href: `#/chanson/${encodeURIComponent(r.chanson.id)}`, text: stock.titreDepuisAbc(r.chanson.abc) }),
-      el("span", { class: "etoiles", text: ` ${diff.etoiles(r.niveau)}` }),
-      r.nouvelles.length ? el("span", { class: "detail", text: ` · nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
+      el("span", { class: "detail", text: `, niveau ${r.niveau}` }),
+      r.nouvelles.length ? el("span", { class: "detail", text: `, nouveau pour toi : ${r.nouvelles.slice(0, 3).map((x) => x.nom).join(", ")}` }) : null,
     );
   }
 
@@ -139,8 +128,8 @@ export function vueJournal(racine) {
         lignes.map((r) => {
           const c = stock.trouver(r.chanson);
           return el("li", {},
-            el("div", {}, lienChanson(r.chanson), c ? el("span", { class: `badge statut-${stock.statut(c).id}`, text: stock.statut(c).nom }) : null),
-            el("span", { class: "detail", text: `${r.nombre} séance${r.nombre > 1 ? "s" : ""} · ${journal.texteDuree(r.duree)} · depuis le ${journal.texteDate(r.premiere)}` }),
+            lienChanson(r.chanson),
+            el("span", { class: "detail", text: `${r.nombre} séance${r.nombre > 1 ? "s" : ""} · ${journal.texteDuree(r.duree)} · depuis le ${journal.texteDate(r.premiere)}${c && c.statut === "maitrisee" ? " · maîtrisée" : ""}` }),
           );
         })),
     );

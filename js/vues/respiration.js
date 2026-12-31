@@ -1,5 +1,5 @@
 // Respiration guidée (sans ocarina) : une bulle qui grandit et rétrécit. Sert à Souffle et à l'échauffement.
-import { el, ecrire } from "../outils.js?v=38";
+import { el, ecrire } from "../outils.js?v=39";
 
 // Renvoie les éléments à poser dans la page. prendre(arret) coupe l'exercice en cours ailleurs.
 export function creerRespiration({ prendre }) {
@@ -38,7 +38,7 @@ export function creerRespiration({ prendre }) {
       if (reste <= 0) {
         if (i >= etapes.length) {
           stopResp();
-          infoResp.textContent = "Bravo ! Tu peux refaire cet exercice chaque jour avant de jouer : 2 minutes suffisent.";
+          infoResp.textContent = "C'est fini. Tu peux refaire cet exercice chaque jour avant de jouer : 2 minutes suffisent.";
           return;
         }
         const e = etapes[i++];

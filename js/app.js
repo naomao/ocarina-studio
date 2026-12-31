@@ -1,20 +1,20 @@
-import { vueBibliotheque } from "./vues/bibliotheque.js?v=38";
-import { vueAjouter } from "./vues/ajouter.js?v=38";
-import { vueChanson } from "./vues/chanson.js?v=38";
-import { vueDoigtes } from "./vues/doigtes.js?v=38";
-import { vueJournal } from "./vues/journal.js?v=38";
-import { vueAccordeur } from "./vues/accordeur.js?v=38";
-import { vueDoublons } from "./vues/doublons.js?v=38";
-import { vueLecons, vueLecon } from "./vues/lecons.js?v=38";
-import { vueEntrainement } from "./vues/entrainement.js?v=38";
-import { vueSouffle } from "./vues/souffle.js?v=38";
-import { vueEchauffement } from "./vues/echauffement.js?v=38";
-import { vueReglages } from "./vues/reglages.js?v=38";
-import * as synchro from "./synchro.js?v=38";
-import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=38";
+import { vueBibliotheque } from "./vues/bibliotheque.js?v=39";
+import { vueAjouter } from "./vues/ajouter.js?v=39";
+import { vueChanson } from "./vues/chanson.js?v=39";
+import { vueDoigtes } from "./vues/doigtes.js?v=39";
+import { vueJournal } from "./vues/journal.js?v=39";
+import { vueAccordeur } from "./vues/accordeur.js?v=39";
+import { vueDoublons } from "./vues/doublons.js?v=39";
+import { vueLecons, vueLecon } from "./vues/lecons.js?v=39";
+import { vueEntrainement } from "./vues/entrainement.js?v=39";
+import { vueSouffle } from "./vues/souffle.js?v=39";
+import { vueEchauffement } from "./vues/echauffement.js?v=39";
+import { vueReglages } from "./vues/reglages.js?v=39";
+import * as synchro from "./synchro.js?v=39";
+import { vueEnCours, nombreEnCours } from "./vues/en-cours.js?v=39";
 
-import { ecrire } from "./outils.js?v=38";
-import { icone } from "./icones.js?v=38";
+import { ecrire } from "./outils.js?v=39";
+import { icone } from "./icones.js?v=39";
 
 const racine = document.querySelector("#contenu");
 const boutonPlus = document.querySelector(".bouton-plus");
@@ -47,6 +47,7 @@ function router() {
   else if (page === "accordeur") nettoyer = vueAccordeur(racine) || nettoyer;
   else if (page === "journal") nettoyer = vueJournal(racine) || nettoyer;
   else nettoyer = vueBibliotheque(racine) || nettoyer;
+  document.body.classList.toggle("avec-lueurs", page === "chanson"); // la page d'une chanson garde un reste de la couleur de son CD
   document.body.classList.toggle("avec-cd", !page || page === "dossier" || (page === "en-cours" && nombreEnCours() > 0)); // lueurs du fond plus fortes
   boutonPlus.classList.toggle("actif", !!document.querySelector("#menu-plus .actif"));
   majCompteur();
@@ -82,8 +83,14 @@ document.addEventListener("keydown", (e) => {
 });
 
 // Petite apparition en douceur, seulement quand on change de page.
+const profondeur = (hash) => hash.split("/").filter((x) => x && x !== "#").length + (/^#\/(souffle|entrainement|echauffement|doublons)/.test(hash) ? 1 : 0);
+let avant = profondeur(location.hash);
 function animerEntree() {
+  const ici = profondeur(location.hash);
   racine.classList.remove("entree");
+  racine.classList.toggle("avance", ici > avant);
+  racine.classList.toggle("recule", ici < avant);
+  avant = ici;
   void racine.offsetWidth; // relance l'animation
   racine.classList.add("entree");
 }

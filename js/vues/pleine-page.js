@@ -1,9 +1,9 @@
 // La partition seule sur une page blanche, comme un PDF : portée ou dessins, page par page.
-import { el, ecrire } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
-import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=38";
-import { Lecteur } from "../lecteur.js?v=38";
-import { cellule } from "./cellules.js?v=38";
+import { el, ecrire } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
+import { preparer, mesures, tempoQpm, mesure as lireMesure } from "../partition.js?v=39";
+import { Lecteur } from "../lecteur.js?v=39";
+import { cellule } from "./cellules.js?v=39";
 
 // Les retours à la ligne de l'ABC sont retirés : abcjs coupe les lignes selon la largeur de l'écran.
 function abcContinu(abc) {

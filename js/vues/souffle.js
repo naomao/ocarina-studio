@@ -1,12 +1,12 @@
 // Section Souffle : respiration guidée, souffle le plus long, note longue, coups de langue en rythme.
-import { el, ecrire, preparerToile } from "../outils.js?v=38";
-import { texteNote } from "./cellules.js?v=38";
-import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=38";
-import { contexteAudio, Metronome } from "../lecteur.js?v=38";
-import { ecouterMicro } from "../hauteur.js?v=38";
-import * as records from "../records-souffle.js?v=38";
-import { jouerSon } from "./lecons.js?v=38";
-import { creerRespiration } from "./respiration.js?v=38";
+import { el, ecrire, preparerToile } from "../outils.js?v=39";
+import { texteNote } from "./cellules.js?v=39";
+import { NOTES, DECALAGE_OCTAVE_SON } from "../notes.js?v=39";
+import { contexteAudio, Metronome } from "../lecteur.js?v=39";
+import { ecouterMicro } from "../hauteur.js?v=39";
+import * as records from "../records-souffle.js?v=39";
+import { jouerSon } from "./lecons.js?v=39";
+import { creerRespiration } from "./respiration.js?v=39";
 
 const LATENCE_MS = 90;
 const texteSec = (s) => `${s.toFixed(1).replace(".", ",")} s`;
@@ -91,7 +91,7 @@ export function vueSouffle(racine) {
       }
       affSss.textContent = texteSec(duree);
       const ancien = records.proposer(["expiration"], duree);
-      infoSss.textContent = duree > ancien && ancien ? "Nouveau record ! 🎉" : duree > ancien ? "Bien joué ! C'est ton premier record." : "Bien ! Essaie de souffler encore plus lentement.";
+      infoSss.textContent = duree > ancien && ancien ? "Nouveau record." : duree > ancien ? "C'est ton premier record." : "Essaie de souffler encore plus lentement.";
       infoSss.className = "verif ok";
       majRecordSss();
     };
@@ -184,7 +184,7 @@ export function vueSouffle(racine) {
       affLongue.textContent = texteSec(duree);
       const moyenne = points.reduce((s, p) => s + p.c, 0) / points.length;
       const conseil = moyenne > 10 ? " Tu étais souvent un peu haut : souffle plus doucement." : moyenne < -10 ? " Tu étais souvent un peu bas : souffle un peu plus." : "";
-      infoLongue.textContent = `${texteSec(duree)}, juste ${stabilite} % du temps.${duree > ancien && ancien ? " Nouveau record ! 🎉" : ""}${conseil}`;
+      infoLongue.textContent = `${texteSec(duree)}, juste ${stabilite} % du temps.${duree > ancien && ancien ? " Nouveau record." : ""}${conseil}`;
       infoLongue.className = "verif ok";
       majRecordLongue();
     };
@@ -291,7 +291,7 @@ export function vueSouffle(racine) {
       const moyenne = ecarts.length ? ecarts.reduce((s, x) => s + x, 0) / ecarts.length : 0;
       const tendance = ecarts.length >= 3 && moyenne > 60 ? " Tu as tendance à être un peu en retard." : ecarts.length >= 3 && moyenne < -60 ? " Tu as tendance à être un peu en avance." : "";
       const ancien = records.proposer(["langue", String(tempo)], score);
-      infoLangue.textContent = `${reussis} coups de langue sur ${NB} bien en rythme (${score} %).${tendance}${score > ancien && ancien ? " Nouveau record ! 🎉" : ""}`;
+      infoLangue.textContent = `${reussis} coups de langue sur ${NB} bien en rythme (${score} %).${tendance}${score > ancien && ancien ? " Nouveau record." : ""}`;
       infoLangue.className = `verif ${score >= 75 ? "ok" : ""}`;
       majRecordLangue();
     }, 100 + (4 + NB) * beat + 400);
@@ -303,14 +303,14 @@ export function vueSouffle(racine) {
     el("p", {}, el("a", { href: "#/lecons", text: "← Leçons" })),
     el("h2", { text: "Souffle" }),
     el("div", { class: "intro-lecon" },
-      el("p", { text: "À l'ocarina, c'est le souffle qui règle la justesse : trop fort, la note monte ; trop faible, elle baisse. Un souffle calme et régulier, c'est la clé d'un beau son." }),
-      el("p", { text: "Respire par le ventre (il se gonfle quand tu inspires), garde les épaules basses et détendues. Quelques minutes de ces exercices avant de jouer font une vraie différence." })),
+      el("p", { text: "À l'ocarina, c'est le souffle qui règle la justesse : trop fort, la note monte ; trop faible, elle baisse." }),
+      el("p", { text: "Respire par le ventre (il se gonfle quand tu inspires), garde les épaules basses et détendues." })),
     el("div", { class: "exercices" },
       bloc("1. Respiration guidée (sans ocarina)", "Suis la bulle : elle grandit quand tu inspires et rétrécit quand tu souffles. Souffle lentement entre tes dents, sur un « sss » régulier.",
         respiration),
       bloc("2. Le souffle le plus long", "Sans ocarina : après une grande inspiration, souffle « sssss » près du micro, le plus longtemps et le plus régulièrement possible.",
         el("div", { class: "commandes" }, boutonSss), barreSss, affSss, infoSss, recordSss),
-      bloc("3. Note longue", "Tiens une note le plus longtemps possible en restant juste (dans la bande verte). C'est l'exercice préféré des joueurs d'instruments à vent !",
+      bloc("3. Note longue", "Tiens une note le plus longtemps possible en restant juste (dans la bande verte).",
         el("div", { class: "commandes" }, noteLongue, el("button", { type: "button", icone: "lecture", text: "Écouter", onclick: () => jouerSon(+noteLongue.value, 1.5) }), boutonLongue),
         toile, affLongue, infoLongue, recordLongue),
       bloc("4. Coups de langue en rythme", "Joue une note courte sur chaque clic du métronome en donnant un coup de langue (« tu »), sans couper ton souffle entre les notes.",

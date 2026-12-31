@@ -1,12 +1,12 @@
 // Blocs « pratique » de la page d'une chanson : statut, chronomètre de séance, notes perso,
 // enregistrements.
-import { el, ecrire, boutonConfirmation } from "../outils.js?v=38";
-import * as stock from "../stockage.js?v=38";
-import * as journal from "../journal.js?v=38";
-import * as chrono from "../chrono.js?v=38";
-import * as enr from "../enregistrements.js?v=38";
-import { icone } from "../icones.js?v=38";
-import * as diff from "../difficulte.js?v=38";
+import { el, ecrire, boutonConfirmation } from "../outils.js?v=39";
+import * as stock from "../stockage.js?v=39";
+import * as journal from "../journal.js?v=39";
+import * as chrono from "../chrono.js?v=39";
+import * as enr from "../enregistrements.js?v=39";
+import { icone } from "../icones.js?v=39";
+import * as diff from "../difficulte.js?v=39";
 
 // Statut + chronomètre + résumé des séances. Renvoie { element, nettoyer }.
 export function barrePratique(chanson) {
@@ -75,7 +75,7 @@ export function barrePratique(chanson) {
             stock.mettreAJour(chanson.id, { statut: s.id });
             majStatuts();
             majConseil();
-            message.textContent = s.id === "maitrisee" ? "Bravo ! 🎉" : "";
+            message.textContent = s.id === "maitrisee" ? "Une de plus que tu connais." : "";
           },
         }),
       ),

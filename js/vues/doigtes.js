@@ -1,9 +1,9 @@
-import { el } from "../outils.js?v=38";
-import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=38";
-import { NOTES } from "../notes.js?v=38";
-import { dessinOcarina } from "../dessin.js?v=38";
-import { contexteAudio } from "../lecteur.js?v=38";
-import { creerVerificateur } from "../verif.js?v=38";
+import { el } from "../outils.js?v=39";
+import { etiquetteStl, motOctave, stlSansPoints } from "./cellules.js?v=39";
+import { NOTES } from "../notes.js?v=39";
+import { dessinOcarina } from "../dessin.js?v=39";
+import { contexteAudio } from "../lecteur.js?v=39";
+import { creerVerificateur } from "../verif.js?v=39";
 
 function jouerNote(midiEcrit) {
   const ctx = contexteAudio();
